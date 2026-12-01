@@ -1,0 +1,52 @@
+# Free-tier development slate (see Dev_vs_Production_Change_Log.md section 3).
+# STATUS: adapters are written but NOT yet run against live endpoints (no keys yet).
+# Model IDs must be verified in each provider console before the first live call.
+# Test data rule: synthetic or public packages only (Google/Mistral free tiers may train on inputs).
+profile: dev-free
+is_development: true
+chair: LLM1
+max_provider_retries: 3
+max_repairs: 2
+backoff_base_s: 2.0
+evaluators:
+  - id: LLM1
+    provider: gemini
+    model: gemini-3.5-flash          # verify in AI Studio
+    api_key_env: GEMINI_API_KEY
+    temperature: null                # provider default, recorded in audit
+    max_tokens: 8000
+    timeout_s: 180
+  - id: LLM2
+    provider: openai_compat
+    model: openai/gpt-oss-120b
+    api_key_env: GROQ_API_KEY
+    options: {vendor: groq, strict_schema: true}
+    temperature: 0.2
+    max_tokens: 4000
+    rpm: 30
+    tpm: 8000                        # Groq free plan; packages must stay short
+  - id: LLM3
+    provider: openai_compat
+    model: qwen/qwen3.8-27b          # verify in Groq console
+    api_key_env: GROQ_API_KEY
+    options: {vendor: groq, strict_schema: true}
+    temperature: 0.2
+    max_tokens: 4000
+    rpm: 30
+    tpm: 8000
+  - id: LLM4
+    provider: openai_compat
+    model: baidu/ernie-5.5-flash-preview:free
+    api_key_env: OPENROUTER_API_KEY
+    options: {vendor: openrouter, json_mode_only: true}
+    temperature: 0.2
+    max_tokens: 6000
+    rpm: 20
+  - id: LLM5
+    provider: openai_compat
+    model: nvidia/nemotron-3-ultra-550b-a55b:free   # e.g. an OpenRouter ':free' model; check list first
+    api_key_env: OPENROUTER_API_KEY
+    options: {vendor: openrouter, json_mode_only: true}   # no strict schema assumed -> repair loop
+    temperature: 0.2
+    max_tokens: 6000
+    rpm: 20

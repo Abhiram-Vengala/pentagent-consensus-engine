@@ -1,0 +1,8 @@
+# Runtime dependencies (tested with Python 3.13; pyproject.toml allows Python >= 3.11)
+pydantic>=2.6,<3
+PyYAML>=6,<7
+numpy>=1.26
+scipy>=1.11
+httpx>=0.27,<1
+typer>=0.12
+Jinja2>=3.1,<4

@@ -1,0 +1,406 @@
+{
+  "package_id": "horizon-ria-soil-001",
+  "package_version": "1.0.0",
+  "title": "Horizon Europe-style synthetic proposal: climate-resilient irrigation through adaptive soil intelligence",
+  "subject": "SOILWISE: Evidence-driven, low-cost soil-moisture intelligence for climate-resilient irrigation in European and Mediterranean farming systems",
+  "package_type": "synthetic_horizon_europe_ria_full_proposal",
+  "synthetic_notice": "Entirely fictional test data. No real call, organisation, person, dataset, letter, quotation, market study, or field result is represented. This is structured to resemble a collaborative Horizon Europe RIA Part A/Part B package; it is not an official application template and must not be submitted to the Funding & Tenders Portal.",
+  "evaluation_context": {
+    "programme": "Horizon Europe",
+    "action_type": "Research and Innovation Action (RIA)",
+    "call_identifier": "HORIZON-CL6-2027-XX-FAKE-01",
+    "call_title": "Synthetic test topic: climate-resilient and resource-efficient agricultural systems",
+    "call_status": "FICTIONAL_NOT_A_REAL_CALL",
+    "topic_scope_as_supplied_to_evaluators": [
+      "Develop and validate affordable digital technologies that improve water-use efficiency in agriculture.",
+      "Demonstrate solutions under diverse soil, climate, farm-size and connectivity conditions.",
+      "Enable uptake by farmers, advisors, cooperatives and relevant public authorities.",
+      "Generate reusable evidence and data that can support climate adaptation and sustainable water management."
+    ],
+    "expected_outcomes_as_supplied_to_evaluators": [
+      "EO1: Farmers and agricultural advisors have access to validated, affordable decision-support tools for irrigation scheduling.",
+      "EO2: Demonstration farms show measurable improvements in water-use efficiency without unacceptable yield penalties.",
+      "EO3: Public and private actors can reuse interoperable evidence, methods and data for climate-resilient water management."
+    ],
+    "expected_destination_impacts_as_supplied_to_evaluators": [
+      "DI1: More resilient and sustainable agricultural production under increasing water stress.",
+      "DI2: Reduced pressure on freshwater resources and improved resource efficiency.",
+      "DI3: Increased uptake of trustworthy digital technologies by European agricultural ecosystems."
+    ],
+    "evaluation_scope_warning": "The call text above is invented for this test. Evaluators must assess fit against this supplied synthetic scope only and must not claim that the proposal matches a real Horizon Europe topic.",
+    "assessment_criteria": [
+      {
+        "criterion": "Excellence",
+        "aspects": ["clarity and pertinence of objectives", "ambition and advancement beyond state of the art", "soundness of methodology", "underlying concepts, models and assumptions", "interdisciplinarity", "gender dimension where relevant", "open science and research-output management"]
+      },
+      {
+        "criterion": "Impact",
+        "aspects": ["credibility of pathways to topic outcomes and longer-term impacts", "specificity of target groups and quantified contribution", "barriers and assumptions beyond project control", "quality of dissemination, exploitation and communication measures"]
+      },
+      {
+        "criterion": "Quality and efficiency of implementation",
+        "aspects": ["work-plan logic and effectiveness", "tasks, deliverables and milestones", "risk identification and mitigation", "appropriateness of resources and person-months", "capacity and role of each participant", "complementarity of the consortium"]
+      }
+    ],
+    "pentagent_mapping": "Use the twelve Pentagent dimensions required by the supplied grant-evaluation wrapper. Map each dimension to the three Horizon-style criteria above. Do not replace the Pentagent 0-10 dimension scale with an EU evaluator score scale. The package does not prescribe dimension weights."
+  },
+  "part_a": {
+    "general_information": {
+      "acronym": "SOILWISE",
+      "proposal_title": "Evidence-driven, low-cost soil-moisture intelligence for climate-resilient irrigation",
+      "duration_months": 36,
+      "requested_eu_contribution_eur": 4200000,
+      "estimated_total_eligible_costs_eur": 4800000,
+      "project_start_assumption": "Month 1 after grant agreement signature",
+      "keywords": ["soil moisture", "precision irrigation", "water-use efficiency", "edge computing", "agricultural digitalisation", "climate adaptation"],
+      "abstract": "SOILWISE will develop and test an affordable soil-moisture sensing and irrigation decision-support system for farms facing increasing water stress. The project combines low-power multi-depth sensor nodes, adaptive sampling, local weather and soil information, and a farmer-facing decision-support service. It will conduct laboratory validation and multi-site demonstrations in three contrasting agricultural regions. The consortium targets a 20% reduction in irrigation water applied while maintaining crop yield within a pre-defined non-inferiority margin. It will publish reusable protocols and non-personal research datasets and prepare an exploitation route involving agricultural cooperatives and irrigation technology providers. The project is positioned as an RIA with research, integration and field-validation activities; commercial-scale manufacturing is outside the project scope.",
+      "previous_similar_submission": {
+        "answer": "No",
+        "evidence_status": "applicant_declaration_only",
+        "note": "No independent submission-history verification is supplied."
+      }
+    },
+    "participants": [
+      {"participant_no": 1, "short_name": "NORDLAB", "legal_name": "Northern Institute for Agro-Environmental Systems (fictional)", "country": "Denmark", "organisation_type": "public research institute", "role": ["coordinator", "soil science", "field experimental design", "project management"], "key_capacity_claim": "Operates two long-term agricultural research farms and has published work on soil-water dynamics.", "evidence_refs": ["E-ORG-01", "E-STAFF-01"], "capacity_gap": "No audited record of coordinating a project of this budget and complexity is supplied."},
+      {"participant_no": 2, "short_name": "SENSIFY", "legal_name": "Sensify Instruments GmbH (fictional)", "country": "Germany", "organisation_type": "SME", "role": ["sensor electronics", "embedded firmware", "prototype integration", "manufacturing cost model"], "key_capacity_claim": "Has delivered two commercial environmental sensor products, with cumulative production of approximately 8,000 units.", "evidence_refs": ["E-ORG-02", "E-STAFF-02"], "capacity_gap": "Neither product was designed for multi-depth soil deployment or three-year unattended operation."},
+      {"participant_no": 3, "short_name": "AGRODATA", "legal_name": "European Centre for Agricultural Data Methods (fictional)", "country": "Netherlands", "organisation_type": "university", "role": ["adaptive algorithms", "data architecture", "model validation", "open science"], "key_capacity_claim": "Research group has prior publications on time-series modelling and edge analytics.", "evidence_refs": ["E-ORG-03", "E-PUB-01", "E-STAFF-03"], "capacity_gap": "No independent benchmark report for the proposed adaptive sampling method is supplied."},
+      {"participant_no": 4, "short_name": "FIELDNET", "legal_name": "Mediterranean Farm Innovation Network (fictional)", "country": "Spain", "organisation_type": "non-profit farmer network", "role": ["farmer engagement", "pilot recruitment", "training", "adoption assessment"], "key_capacity_claim": "Claims access to 30 farms through member cooperatives.", "evidence_refs": ["E-ORG-04", "E-LET-01", "E-LET-02"], "capacity_gap": "Only two non-binding expressions of interest are supplied; signed pilot access agreements are absent."},
+      {"participant_no": 5, "short_name": "WATERPOL", "legal_name": "Institute for Water Policy and Governance (fictional)", "country": "Belgium", "organisation_type": "public policy research organisation", "role": ["water policy analysis", "impact assessment", "stakeholder engagement", "policy recommendations"], "key_capacity_claim": "Has experience evaluating water-efficiency programmes and conducting stakeholder studies.", "evidence_refs": ["E-ORG-05", "E-STAFF-04"], "capacity_gap": "The package provides project descriptions but no independently verified impact evaluation or named prior deliverables."}
+    ],
+    "declarations_and_administrative_flags": {
+      "participant_consent": "declared_yes_not_independently_verified",
+      "ethics_compliance": "declared_yes_subject_to_ethics_screening",
+      "civil_application_focus": "declared_yes",
+      "financial_and_operational_capacity": "not_verified_in_this_synthetic_package",
+      "participant_pic_numbers": "intentionally_omitted_synthetic_data",
+      "eligibility_status": "not_assessed_no_real_call_or_legal_entity_validation"
+    },
+    "budget_summary": {
+      "currency": "EUR",
+      "total_eligible_costs": 4800000,
+      "requested_eu_contribution": 4200000,
+      "other_contribution_or_receipts": 600000,
+      "cost_categories": {
+        "personnel": 2760000,
+        "travel_and_subsistence": 180000,
+        "equipment_depreciation_and_access": 520000,
+        "consumables": 260000,
+        "subcontracting": 310000,
+        "other_goods_works_and_services": 420000,
+        "indirect_costs_estimate": 350000
+      },
+      "budget_notes": [
+        "The figures are synthetic estimates, not an eligibility calculation or approved EU contribution.",
+        "The proposal narrative states that 520,000 EUR of equipment/access costs are required, but the package does not include a sufficiently detailed asset-by-asset justification.",
+        "The budget table and work-package allocation are intended to be reconciled by evaluators; the supplied figures contain a deliberate discrepancy described in the data-quality notes."
+      ],
+      "partner_budget_eur": [
+        {"participant_no": 1, "total_cost": 1420000, "personnel": 870000, "other_direct_and_indirect": 550000},
+        {"participant_no": 2, "total_cost": 1120000, "personnel": 560000, "other_direct_and_indirect": 560000},
+        {"participant_no": 3, "total_cost": 980000, "personnel": 690000, "other_direct_and_indirect": 290000},
+        {"participant_no": 4, "total_cost": 710000, "personnel": 430000, "other_direct_and_indirect": 280000},
+        {"participant_no": 5, "total_cost": 570000, "personnel": 210000, "other_direct_and_indirect": 360000}
+      ]
+    }
+  },
+  "part_b": {
+    "participants_list": ["NORDLAB (Denmark)", "SENSIFY (Germany)", "AGRODATA (Netherlands)", "FIELDNET (Spain)", "WATERPOL (Belgium)"],
+    "section_1_excellence": {
+      "1_1_objectives_and_ambition": {
+        "problem_statement": "Water scarcity and increasingly variable rainfall make irrigation scheduling difficult for farms with limited access to reliable soil-moisture measurements. Existing commercial probes used in the consortium's preliminary desk review are reported to cost 80-200 EUR per measurement point, while low-cost devices often provide limited calibration information or require manual interpretation. These price and usability barriers are presented as the rationale for a lower-cost, interoperable system.",
+        "objectives": [
+          {"id": "O1", "objective": "Develop a modular, low-power soil-moisture node capable of measuring at two soil depths and transmitting data over a low-power wide-area network.", "success_metric": "Integrated prototype operates for 12 months under the defined duty cycle with sensor error no greater than 5 volumetric percentage points against reference measurements.", "verification": "Laboratory test protocol, calibration dataset and independent test report by M18.", "baseline": "No integrated prototype exists at project start.", "target_month": 18},
+          {"id": "O2", "objective": "Develop an adaptive sampling algorithm that adjusts measurement frequency based on soil-moisture dynamics, weather forecasts and uncertainty.", "success_metric": "At least 25% lower energy consumption than a fixed 30-minute sampling baseline while maintaining pre-defined irrigation-decision accuracy.", "verification": "Pre-registered benchmark comparing adaptive and fixed sampling on the same replay and field datasets.", "baseline": "A preliminary simulation reports 18% energy reduction, but the benchmark scripts and raw data are not supplied.", "target_month": 20},
+          {"id": "O3", "objective": "Validate the system in three agricultural regions with contrasting soil and climate conditions.", "success_metric": "At least 24 farms and 120 plots enrolled; irrigation water applied reduced by at least 20% relative to matched control plots, with yield non-inferiority margin of -3%.", "verification": "Pre-specified statistical analysis plan, site-level datasets and external evaluation report.", "baseline": "No signed farm access agreements or field trial data are supplied at submission.", "target_month": 34},
+          {"id": "O4", "objective": "Establish a credible route for reuse and uptake by agricultural advisors, cooperatives and technology providers.", "success_metric": "At least 3 documented post-project adoption or integration commitments and 2 training packages tested with end users.", "verification": "Signed letters, integration records, training attendance and user feedback.", "baseline": "Two non-binding letters of interest are supplied; no purchase or deployment commitment exists.", "target_month": 36}
+        ],
+        "state_of_the_art": {
+          "claimed_baseline": "Commercial probes provide established measurement accuracy but are described as costly; low-cost research devices are described as having limited robustness, calibration transparency or connectivity.",
+          "proposed_advance": "Combine multi-depth sensing, uncertainty-aware adaptive sampling, interoperable data exchange and farmer-facing irrigation recommendations in one field-tested system.",
+          "comparison_table": [
+            {"approach": "Commercial single-point probes", "reported_price_eur": "80-200 per point", "strength": "Established products and documented specifications", "limitation_claimed_by_applicant": "High cost for dense deployment", "evidence_ref": "E-MARKET-01"},
+            {"approach": "Low-cost academic sensor prototypes", "reported_price_eur": "5-30 per node (range cited by applicant)", "strength": "Low hardware cost", "limitation_claimed_by_applicant": "Often limited field validation and maintenance evidence", "evidence_ref": "E-LIT-01"},
+            {"approach": "SOILWISE proposed system", "target_price_eur": "under 25 per node at 5,000-unit production volume", "strength": "Integrated sensing, adaptive sampling and decision support", "limitation": "Target price and performance are not yet demonstrated", "evidence_ref": "E-COST-01"}
+          ],
+          "patent_and_publication_search": "The applicants state that a preliminary literature and patent search found no directly equivalent combination. Search strings, databases, search date, inclusion criteria and results are not attached.",
+          "technology_readiness": {"start_trl_claimed": 3, "end_trl_target": 6, "basis": "Applicant estimate. TRL evidence is incomplete: the current prototype is a sensor-front-end bench assembly, not a complete field-ready system."}
+        },
+        "ambition_and_novelty_claim": "The main novelty is claimed to be the joint optimisation of measurement frequency, uncertainty and irrigation decision timing at edge level, rather than the sensor hardware alone. The applicant expects adaptive sampling to reduce energy demand by 25-35%, but the upper end is not supported by supplied comparative data.",
+        "evidence_refs": ["E-LIT-01", "E-MARKET-01", "E-PROT-01", "E-SIM-01", "E-COST-01"]
+      },
+      "1_2_methodology": {
+        "overall_concept": "SOILWISE combines soil physics, embedded electronics, time-series modelling, agronomy and farmer-centred design. Sensor readings are quality-controlled locally, combined with weather and crop-stage information, and used to estimate soil-water status and irrigation need. The decision-support service will present recommendations with uncertainty indicators rather than a single unqualified irrigation command.",
+        "methodological_workstreams": [
+          {"id": "M1", "name": "Sensor design and calibration", "description": "Develop capacitive sensor probes, temperature compensation and two-depth installation. Calibrate against gravimetric reference samples across three soil texture classes. Include drift, salinity and temperature tests.", "evidence_status": "bench evidence supplied for one soil type only; multi-soil calibration is planned"},
+          {"id": "M2", "name": "Adaptive sampling and edge intelligence", "description": "Compare fixed 10-minute, 30-minute and 60-minute sampling with an adaptive policy. The algorithm will use moisture-rate change, forecast uncertainty and battery state. A safety fallback will revert to fixed sampling when confidence is low.", "evidence_status": "simulation claim supplied without raw data, code or independent replication"},
+          {"id": "M3", "name": "Irrigation recommendation model", "description": "Combine soil-water balance, crop stage, weather forecasts and user constraints. Recommendations will be advisory; farmers retain control. Model performance will be assessed against agronomist recommendations and observed plot outcomes.", "evidence_status": "concept described; no prospective validation supplied"},
+          {"id": "M4", "name": "Multi-site field validation", "description": "Use matched treatment and control plots on farms in Denmark, Spain and Greece. Record irrigation volume, yield, soil moisture, device uptime and farmer acceptance. Site protocols will define crop, soil, irrigation method and confounder recording.", "evidence_status": "protocol outline supplied; farm access and statistical power justification incomplete"},
+          {"id": "M5", "name": "Interoperability and open science", "description": "Expose sensor and recommendation outputs through documented APIs and machine-readable formats. Publish non-personal datasets, calibration procedures and algorithm documentation where licensing and partner background IP allow.", "evidence_status": "principles stated; detailed data management plan is not yet supplied"}
+        ],
+        "experimental_design": {
+          "sites": [
+            {"site_id": "SITE-DK", "country": "Denmark", "environment": "temperate sandy loam", "crop_system": "winter cereals and vegetables", "farms_target": 8, "plots_target": 40},
+            {"site_id": "SITE-ES", "country": "Spain", "environment": "Mediterranean clay loam with seasonal water stress", "crop_system": "olive and horticulture", "farms_target": 8, "plots_target": 40},
+            {"site_id": "SITE-GR", "country": "Greece", "environment": "Mediterranean calcareous soils", "crop_system": "open-field vegetables", "farms_target": 8, "plots_target": 40}
+          ],
+          "allocation": "Within each participating farm, comparable plots will be assigned to decision-support treatment and farmer-practice control where operationally feasible. Randomisation is proposed but not fully specified for farms where irrigation infrastructure prevents random allocation.",
+          "primary_endpoint": "Percentage change in irrigation water applied per hectare between treatment and control over the defined growing season.",
+          "secondary_endpoints": ["crop yield per hectare", "water productivity", "sensor uptime", "soil-moisture estimation error", "recommendation acceptance", "maintenance events"],
+          "statistical_plan_status": "incomplete", 
+          "statistical_plan_gap": "No sample-size or power calculation, missing-data strategy, cluster-adjusted analysis specification or multiplicity approach is supplied.",
+          "confounders_to_record": ["rainfall", "soil texture", "crop variety", "planting date", "irrigation method", "irrigation restrictions", "farm management practices", "sensor placement", "extreme weather events"]
+        },
+        "interdisciplinarity": "Soil scientists define calibration and water-balance requirements; electronics engineers develop robust nodes; data scientists develop adaptive sampling and uncertainty estimates; agronomists design field trials; social scientists assess adoption barriers and user needs; policy researchers connect results to water-management governance.",
+        "gender_and_inclusion_dimension": "The project will collect sex-disaggregated participation data where lawful and voluntary, include women and young farmers in co-design sessions, and examine whether device usability and access barriers differ across farm roles. The proposal does not explain whether sex/gender variables are relevant to the agronomic research questions themselves; this is left for evaluators to assess.",
+        "open_science": {
+          "planned_practices": ["open-access publications", "pre-registration of the field evaluation protocol", "public calibration procedures", "FAIR metadata", "open API documentation", "release of non-personal datasets after quality checks"],
+          "data_management_plan": "A detailed DMP is promised by M6 but no draft is attached.",
+          "software_and_data_licensing": "Applicant proposes permissive licensing for core algorithms and APIs, subject to partner background-IP review. No signed consortium IP agreement is supplied.",
+          "limitations": "Farm-level operational and commercially sensitive data may require aggregation or controlled access. The package does not specify the access-control process."
+        },
+        "external_research_links": "The proposal refers generally to prior EU soil-monitoring and precision-agriculture projects but supplies no project identifiers, datasets, letters of collaboration or explicit reuse plan.",
+        "methodological_assumptions": [
+          "A 25% energy reduction can be achieved without materially reducing the agronomic value of the measurements.",
+          "Soil-moisture measurements at two depths are sufficient for the initial target crops and irrigation systems.",
+          "Weather forecasts are sufficiently reliable at the relevant farm scale to improve recommendations.",
+          "Farmers will follow at least some recommendations when uncertainty and rationale are clearly displayed."
+        ],
+        "evidence_refs": ["E-PROT-01", "E-SIM-01", "E-TRIAL-01", "E-DMP-01"]
+      }
+    },
+    "section_2_impact": {
+      "2_1_pathways_towards_impact": {
+        "specific_need": "Farmers in water-stressed regions need affordable, reliable and understandable information to avoid unnecessary irrigation while protecting yield. Existing tools may be too expensive for dense deployment or may not translate sensor readings into actionable advice.",
+        "project_results_by_end": [
+          {"result_id": "R1", "result": "Integrated multi-depth soil-moisture sensor prototype", "target": "At least 60 field-capable nodes manufactured for validation", "due_month": 20},
+          {"result_id": "R2", "result": "Adaptive sampling algorithm and benchmark dataset", "target": "At least 25% energy reduction versus fixed 30-minute sampling in the agreed test conditions", "due_month": 22},
+          {"result_id": "R3", "result": "Validated irrigation decision-support prototype", "target": "At least 24 farms and 120 plots across three regions", "due_month": 34},
+          {"result_id": "R4", "result": "Open protocols, API documentation and research datasets", "target": "At least 3 public technical outputs and 2 curated datasets, subject to consent and data protection review", "due_month": 36}
+        ],
+        "outcome_pathways": [
+          {"outcome_id": "EO1", "target_group": "farmers and agricultural advisors", "mechanism": "Validated soil-moisture information and understandable recommendations support better irrigation timing.", "project_contribution_target": "At least 20% reduction in irrigation water applied in treatment plots, with yield within -3% non-inferiority margin.", "time_horizon": "during pilots and 1-3 years after project", "assumptions": ["pilot results generalise beyond participating farms", "recommendations are trusted and operationally feasible", "water allocation rules allow farmers to adjust irrigation"]},
+          {"outcome_id": "EO2", "target_group": "cooperatives, irrigation providers and agricultural technology SMEs", "mechanism": "Open interfaces and manufacturing documentation enable integration into advisory and irrigation services.", "project_contribution_target": "Three documented integration or adoption commitments by M36.", "time_horizon": "1-4 years after project", "assumptions": ["SME partner can meet reliability and cost requirements", "commercial partners allocate integration resources"]},
+          {"outcome_id": "EO3", "target_group": "researchers, public authorities and water agencies", "mechanism": "Reusable datasets and protocols support evidence synthesis and regional water planning.", "project_contribution_target": "Two reusable datasets and three public protocols or technical reports.", "time_horizon": "project end to 5 years after project", "assumptions": ["data are sufficiently representative", "public authorities can use the outputs in planning workflows"]}
+        ],
+        "long_term_impacts": [
+          {"impact_id": "DI1", "impact": "More climate-resilient agricultural production", "contribution_logic": "Improved irrigation decisions may reduce vulnerability to water stress while maintaining production.", "quantification_status": "not quantified at regional scale"},
+          {"impact_id": "DI2", "impact": "Reduced freshwater abstraction and improved water-use efficiency", "contribution_logic": "Farm-level water savings could aggregate if the system is adopted across a meaningful area.", "quantification_status": "not quantified; no regional adoption model supplied"},
+          {"impact_id": "DI3", "impact": "Greater uptake of interoperable agricultural digital technologies", "contribution_logic": "Open interfaces and validated evidence may lower integration barriers.", "quantification_status": "qualitative only"}
+        ],
+        "barriers_beyond_project": [
+          {"barrier": "Farmers may not adopt recommendations if they conflict with labour availability, water rights or established practice.", "mitigation": "Co-design, training, transparent uncertainty and farmer-controlled recommendations.", "residual_gap": "No adoption baseline or behavioural study is supplied."},
+          {"barrier": "Water savings may be constrained by local irrigation infrastructure and allocation rules.", "mitigation": "Select sites with different water-governance settings and document constraints.", "residual_gap": "No formal engagement with water authorities is evidenced."},
+          {"barrier": "Hardware cost and maintenance may prevent uptake by small farms.", "mitigation": "Design for modular repair and publish a costed bill of materials.", "residual_gap": "No supplier quotations or service-cost model are supplied."},
+          {"barrier": "Extreme weather and crop differences may reduce transferability of pilot results.", "mitigation": "Use three contrasting regions and report site-specific effects.", "residual_gap": "Three regions may still be insufficient to support broad European generalisation."}
+        ],
+        "impact_measurement": "The proposal defines project-level indicators but does not supply a validated baseline for regional water use, an adoption forecast, or a quantified estimate of the project's contribution to destination-level impacts. Evaluators should distinguish pilot-level outcomes from wider impacts."
+      },
+      "2_2_dissemination_exploitation_communication": {
+        "dissemination": [
+          {"activity": "Open-access scientific publications", "target_group": "research community", "target": "4 publications by M36", "owner": "NORDLAB and AGRODATA", "evidence_of_commitment": "planned only"},
+          {"activity": "Technical workshops and conference demonstrations", "target_group": "researchers, technology providers and advisors", "target": "6 events with at least 250 total participants", "owner": "NORDLAB", "evidence_of_commitment": "planned only"},
+          {"activity": "Open calibration protocols and API documentation", "target_group": "developers and research organisations", "target": "3 public releases", "owner": "AGRODATA and SENSIFY", "evidence_of_commitment": "planned only"}
+        ],
+        "exploitation": [
+          {"route": "SME product integration", "lead": "SENSIFY", "target": "A costed product roadmap and two integration trials by M36", "commercial_evidence": "No customer contracts or purchase commitments supplied."},
+          {"route": "Cooperative/advisory service adoption", "lead": "FIELDNET", "target": "Three documented adoption or service-integration commitments", "commercial_evidence": "Two non-binding letters of interest supplied."},
+          {"route": "Research and public-sector reuse", "lead": "WATERPOL", "target": "Policy brief and reusable evidence package", "commercial_evidence": "No formal authority uptake commitment supplied."}
+        ],
+        "communication": [
+          {"activity": "Public project website and accessible explainer material", "target_group": "general public and farming communities", "target": "Website by M4; 12 explainers by M36", "owner": "FIELDNET"},
+          {"activity": "Farmer field days", "target_group": "farmers and advisors", "target": "9 field days across three regions", "owner": "FIELDNET and NORDLAB"},
+          {"activity": "Policy roundtables", "target_group": "water agencies and regional authorities", "target": "3 roundtables", "owner": "WATERPOL"}
+        ],
+        "intellectual_property_strategy": "The applicants intend to publish algorithms and interfaces openly while protecting selected hardware know-how and product design where justified. A background/foreground IP register and consortium agreement are planned for M6 but are not attached. The proposed split between open and protected outputs is therefore not yet operationally resolved.",
+        "dissemination_exploitation_communication_plan_status": "outline_supplied_detailed_plan_not_attached",
+        "evidence_refs": ["E-LET-01", "E-LET-02", "E-IP-01"]
+      },
+      "2_3_impact_summary_canvas": {
+        "specific_needs": "Affordable, dependable and interpretable irrigation information for farms facing water stress.",
+        "expected_results": "Integrated sensor prototype; adaptive sampling algorithm; field-validated decision-support prototype; open protocols and datasets.",
+        "dissemination_exploitation_communication": "Scientific publications, technical workshops, open technical outputs, SME integration roadmap, cooperative engagement, farmer field days and policy roundtables.",
+        "outcomes": "Improved irrigation decisions, technology integration and reuse of evidence by researchers and public authorities.",
+        "impacts": "Potential contribution to climate-resilient agriculture, reduced freshwater pressure and uptake of interoperable digital technologies.",
+        "causal_chain_caveat": "The link from 24 farms to region-wide water savings and adoption is not quantified. Evaluators should not treat the long-term impacts as achieved results."
+      }
+    },
+    "section_3_implementation": {
+      "3_1_work_plan_and_resources": {
+        "work_plan_logic": "WP1 governs the project and quality system. WP2 develops and calibrates the sensor node. WP3 develops adaptive sampling and decision-support algorithms. WP4 integrates the system and prepares the field protocol. WP5 conducts multi-site pilots and evaluates outcomes. WP6 manages data, dissemination, exploitation and communication. WP2 and WP3 feed WP4; WP4 gates the start of WP5; WP6 runs throughout.",
+        "work_packages": [
+          {"wp_id": "WP1", "title": "Project coordination, governance and quality assurance", "lead_participant": 1, "start_month": 1, "end_month": 36, "person_months": 18, "objectives": ["Maintain scientific, financial and administrative coordination", "Operate risk, quality, ethics and decision-management processes"], "tasks": [{"task_id": "T1.1", "description": "Project governance, reporting and consortium meetings", "months": "M1-M36"}, {"task_id": "T1.2", "description": "Quality assurance, risk register and internal reviews", "months": "M1-M36"}], "deliverables": ["D1.1 Project handbook and quality plan (M3)", "D1.2 Periodic progress and risk reports (M18, M36)"], "milestones": ["MS1 Governance and quality system operational (M3)"], "risk_links": ["RK1", "RK2", "RK6"]},
+          {"wp_id": "WP2", "title": "Multi-depth sensor node design and validation", "lead_participant": 2, "start_month": 1, "end_month": 18, "person_months": 42, "objectives": ["Design and integrate sensor, radio, power and enclosure components", "Validate calibration and environmental robustness"], "tasks": [{"task_id": "T2.1", "description": "Requirements, architecture and component selection", "months": "M1-M4"}, {"task_id": "T2.2", "description": "Prototype electronics, firmware and enclosure", "months": "M4-M12"}, {"task_id": "T2.3", "description": "Calibration, power and environmental testing", "months": "M10-M18"}], "deliverables": ["D2.1 System requirements and architecture (M4)", "D2.2 Integrated prototype batch and test report (M12)", "D2.3 Calibration and power validation report (M18)"], "milestones": ["MS2 Integrated prototype passes laboratory gate (M12)", "MS3 Calibration and 12-month projected power profile accepted (M18)"], "risk_links": ["RK1", "RK2", "RK3"]},
+          {"wp_id": "WP3", "title": "Adaptive sampling and irrigation decision-support algorithms", "lead_participant": 3, "start_month": 2, "end_month": 22, "person_months": 48, "objectives": ["Develop adaptive sampling and uncertainty estimation", "Develop and benchmark irrigation recommendation models"], "tasks": [{"task_id": "T3.1", "description": "Data pipeline, baseline methods and benchmark protocol", "months": "M2-M7"}, {"task_id": "T3.2", "description": "Adaptive sampling and edge implementation", "months": "M6-M16"}, {"task_id": "T3.3", "description": "Irrigation decision-support model and usability tests", "months": "M10-M22"}], "deliverables": ["D3.1 Benchmark protocol and baseline implementation (M7)", "D3.2 Adaptive sampling software and test report (M16)", "D3.3 Decision-support prototype and validation report (M22)"], "milestones": ["MS4 Adaptive algorithm meets energy/accuracy gate (M16)", "MS5 Decision-support prototype ready for field integration (M22)"], "risk_links": ["RK2", "RK4", "RK7"]},
+          {"wp_id": "WP4", "title": "System integration, interoperability and field-trial preparation", "lead_participant": 1, "start_month": 12, "end_month": 24, "person_months": 24, "objectives": ["Integrate hardware, software and user interface", "Prepare site protocols, data flows and field deployment procedures"], "tasks": [{"task_id": "T4.1", "description": "Hardware/software integration and interoperability testing", "months": "M12-M20"}, {"task_id": "T4.2", "description": "Field protocol, training and site readiness", "months": "M16-M24"}], "deliverables": ["D4.1 Integrated system release (M20)", "D4.2 Field protocol, statistical analysis plan and site-readiness report (M24)"], "milestones": ["MS6 Three pilot sites approved for deployment (M24)"], "risk_links": ["RK3", "RK4", "RK5"]},
+          {"wp_id": "WP5", "title": "Multi-site demonstration and impact evaluation", "lead_participant": 4, "start_month": 20, "end_month": 36, "person_months": 56, "objectives": ["Deploy and operate the system across three regions", "Evaluate water-use, yield, reliability and user outcomes"], "tasks": [{"task_id": "T5.1", "description": "Recruit farms, install nodes and train users", "months": "M20-M26"}, {"task_id": "T5.2", "description": "Run field demonstrations and collect data", "months": "M25-M34"}, {"task_id": "T5.3", "description": "Analyse results and conduct external review", "months": "M32-M36"}], "deliverables": ["D5.1 Pilot deployment report (M26)", "D5.2 Multi-site dataset and interim performance report (M32)", "D5.3 Final field validation and impact report (M36)"], "milestones": ["MS7 At least 24 farms and 120 plots enrolled (M26)", "MS8 Field dataset complete and quality checked (M34)"], "risk_links": ["RK3", "RK5", "RK6"]},
+          {"wp_id": "WP6", "title": "Data management, dissemination, exploitation and communication", "lead_participant": 5, "start_month": 1, "end_month": 36, "person_months": 22, "objectives": ["Ensure responsible research data management and open science", "Maximise uptake and communicate project results"], "tasks": [{"task_id": "T6.1", "description": "Data management, ethics and open-science coordination", "months": "M1-M36"}, {"task_id": "T6.2", "description": "Dissemination, exploitation and communication activities", "months": "M1-M36"}], "deliverables": ["D6.1 Data management plan (M6; update M24 and M36)", "D6.2 Dissemination, exploitation and communication plan (M6; update M24 and M36)", "D6.3 Exploitation and sustainability roadmap (M34)"], "milestones": ["MS9 DMP and DEC plan approved by consortium (M6)", "MS10 Exploitation routes reviewed with target users (M30)"], "risk_links": ["RK6", "RK7"]}
+        ],
+        "deliverables_register": [
+          {"id": "D1.1", "title": "Project handbook and quality plan", "wp": "WP1", "due_month": 3, "type": "report", "dissemination": "SEN"},
+          {"id": "D2.1", "title": "System requirements and architecture", "wp": "WP2", "due_month": 4, "type": "report", "dissemination": "SEN"},
+          {"id": "D3.1", "title": "Benchmark protocol and baseline implementation", "wp": "WP3", "due_month": 7, "type": "other", "dissemination": "PU"},
+          {"id": "D6.1", "title": "Data management plan", "wp": "WP6", "due_month": 6, "type": "DMP", "dissemination": "PU"},
+          {"id": "D6.2", "title": "Dissemination, exploitation and communication plan", "wp": "WP6", "due_month": 6, "type": "report", "dissemination": "PU"},
+          {"id": "D2.2", "title": "Integrated prototype batch and test report", "wp": "WP2", "due_month": 12, "type": "demonstrator", "dissemination": "SEN"},
+          {"id": "D3.2", "title": "Adaptive sampling software and test report", "wp": "WP3", "due_month": 16, "type": "software", "dissemination": "PU"},
+          {"id": "D2.3", "title": "Calibration and power validation report", "wp": "WP2", "due_month": 18, "type": "report", "dissemination": "PU"},
+          {"id": "D4.1", "title": "Integrated system release", "wp": "WP4", "due_month": 20, "type": "demonstrator", "dissemination": "SEN"},
+          {"id": "D3.3", "title": "Decision-support prototype and validation report", "wp": "WP3", "due_month": 22, "type": "software", "dissemination": "PU"},
+          {"id": "D4.2", "title": "Field protocol, statistical analysis plan and site-readiness report", "wp": "WP4", "due_month": 24, "type": "report", "dissemination": "SEN"},
+          {"id": "D5.1", "title": "Pilot deployment report", "wp": "WP5", "due_month": 26, "type": "report", "dissemination": "PU"},
+          {"id": "D6.3", "title": "Exploitation and sustainability roadmap", "wp": "WP6", "due_month": 34, "type": "report", "dissemination": "PU"},
+          {"id": "D5.3", "title": "Final field validation and impact report", "wp": "WP5", "due_month": 36, "type": "report", "dissemination": "PU"}
+        ],
+        "milestones_register": [
+          {"id": "MS1", "description": "Governance and quality system operational", "due_month": 3, "verification": "Approved project handbook"},
+          {"id": "MS2", "description": "Integrated prototype passes laboratory gate", "due_month": 12, "verification": "Integration test report"},
+          {"id": "MS3", "description": "Calibration and projected power profile accepted", "due_month": 18, "verification": "Independent validation report"},
+          {"id": "MS4", "description": "Adaptive algorithm meets energy/accuracy gate", "due_month": 16, "verification": "Benchmark report"},
+          {"id": "MS5", "description": "Decision-support prototype ready for field integration", "due_month": 22, "verification": "User and technical test report"},
+          {"id": "MS6", "description": "Three pilot sites approved for deployment", "due_month": 24, "verification": "Site agreements and readiness checklist"},
+          {"id": "MS7", "description": "At least 24 farms and 120 plots enrolled", "due_month": 26, "verification": "Enrolment register"},
+          {"id": "MS8", "description": "Field dataset complete and quality checked", "due_month": 34, "verification": "Data-quality report"}
+        ],
+        "critical_risks": [
+          {"id": "RK1", "risk": "Integrated node power consumption exceeds the design envelope, reducing battery life.", "likelihood": "medium", "severity": "high", "mitigation": "Measure component-level and integrated power early; optimise radio duty cycle; maintain a replaceable battery option.", "contingency": "Reduce transmission frequency and revise the battery-life target if agreed performance gates cannot be met.", "owner": "SENSIFY", "residual_risk": "medium"},
+          {"id": "RK2", "risk": "Adaptive sampling reduces energy use but misses rapid soil-moisture changes or degrades irrigation decisions.", "likelihood": "medium", "severity": "high", "mitigation": "Benchmark against fixed intervals and uncertainty-triggered sampling; retain a safe fixed-rate fallback.", "contingency": "Use a conservative sampling policy for high-risk crop stages.", "owner": "AGRODATA", "residual_risk": "medium"},
+          {"id": "RK3", "risk": "Sensor drift, salinity or installation variability reduces measurement accuracy across sites.", "likelihood": "medium", "severity": "high", "mitigation": "Multi-soil calibration, reference probes and periodic field checks.", "contingency": "Restrict validated use cases and recalibrate site-specific models.", "owner": "NORDLAB", "residual_risk": "medium"},
+          {"id": "RK4", "risk": "Integration between hardware, data platform and decision-support software is delayed.", "likelihood": "medium", "severity": "medium", "mitigation": "Freeze interfaces early and run monthly integration tests.", "contingency": "Deploy a reduced-feature offline prototype for pilot readiness.", "owner": "NORDLAB", "residual_risk": "low"},
+          {"id": "RK5", "risk": "Farm recruitment or site access is insufficient for the planned field sample.", "likelihood": "high", "severity": "high", "mitigation": "Recruit through multiple cooperatives and secure written site agreements before M18.", "contingency": "Add reserve farms and extend recruitment to a fourth region.", "owner": "FIELDNET", "residual_risk": "medium"},
+          {"id": "RK6", "risk": "Field data are incomplete or not comparable across regions.", "likelihood": "medium", "severity": "high", "mitigation": "Common protocol, data dictionary, training and central quality checks.", "contingency": "Use pre-defined missing-data procedures and report site-specific results.", "owner": "WATERPOL", "residual_risk": "medium"},
+          {"id": "RK7", "risk": "Adoption and exploitation are slower than expected because the price, service model or IP arrangements are unattractive.", "likelihood": "medium", "severity": "medium", "mitigation": "Early user co-design, supplier quotations and partner IP agreement.", "contingency": "Prioritise open research outputs and licensing to third-party integrators.", "owner": "SENSIFY", "residual_risk": "medium"}
+        ],
+        "person_months_by_partner": [
+          {"participant_no": 1, "short_name": "NORDLAB", "person_months": 48},
+          {"participant_no": 2, "short_name": "SENSIFY", "person_months": 42},
+          {"participant_no": 3, "short_name": "AGRODATA", "person_months": 48},
+          {"participant_no": 4, "short_name": "FIELDNET", "person_months": 34},
+          {"participant_no": 5, "short_name": "WATERPOL", "person_months": 26}
+        ],
+        "person_months_total_declared": 198,
+        "subcontracting": [
+          {"participant_no": 1, "service": "Independent field-trial statistical review", "amount_eur": 65000, "justification": "Specialist independent review not available within the consortium."},
+          {"participant_no": 2, "service": "Environmental chamber testing and radio certification pre-tests", "amount_eur": 90000, "justification": "Access to specialist facilities and equipment."},
+          {"participant_no": 4, "service": "Local installation and translation support", "amount_eur": 55000, "justification": "Local-language and site-specific deployment support."}
+        ],
+        "equipment_and_other_cost_notes": "The proposal requests equipment and access costs but does not provide an itemised list, depreciation assumptions, usage allocation or clear link to specific work-package tasks for all items.",
+        "workplan_budget_consistency": "The sum of partner total costs is 4,800,000 EUR and matches the stated total eligible costs. However, the person-months in the WP list sum to 210, while the partner person-month table and declared total sum to 198. This is an intentional internal inconsistency for evaluators to detect. In addition, the sum of WP person-months should be reconciled to partner-level effort before any real submission.",
+        "dependencies_and_gates": [
+          {"from": "WP2", "to": "WP4", "dependency": "Integrated sensor prototype and calibration results are required for system integration."},
+          {"from": "WP3", "to": "WP4", "dependency": "Stable algorithm and API are required for system integration."},
+          {"from": "WP4", "to": "WP5", "dependency": "Site readiness, field protocol and integrated system are required before pilot deployment."},
+          {"from": "WP5", "to": "WP6", "dependency": "Validated field results feed the exploitation and impact roadmap."}
+        ]
+      },
+      "3_2_capacity_of_participants_and_consortium": {
+        "consortium_complementarity": "The consortium combines soil science and field experimentation, sensor engineering, algorithm development, farmer-network access and water-policy analysis. The roles are broadly complementary and cover the main technical and uptake activities.",
+        "partner_capacities": [
+          {"participant_no": 1, "strength": "Research farms and soil-water expertise", "evidence": "Two farm facilities described; no facility access agreements attached.", "gap": "Coordination experience at comparable scale not demonstrated."},
+          {"participant_no": 2, "strength": "Embedded electronics and prior sensor manufacturing", "evidence": "Two product summaries and staff CV extracts supplied.", "gap": "No costed bill of materials or evidence of target-volume manufacturing at the proposed price."},
+          {"participant_no": 3, "strength": "Time-series analytics and edge software", "evidence": "Three publication references and staff CV extracts supplied.", "gap": "No independent benchmark or open code repository supplied."},
+          {"participant_no": 4, "strength": "Farmer network and user engagement", "evidence": "Two letters of interest supplied.", "gap": "No signed pilot access agreements or quantified recruitment commitment."},
+          {"participant_no": 5, "strength": "Water governance and impact assessment", "evidence": "Two prior project summaries supplied.", "gap": "No named water-authority partner or formal policy uptake commitment."}
+        ],
+        "infrastructure_access": "NORDLAB describes two research farms; SENSIFY describes an electronics prototyping laboratory; AGRODATA describes compute infrastructure; FIELDNET describes member-farm access; WATERPOL describes stakeholder research capacity. Facility ownership, access duration and capacity commitments are not independently documented.",
+        "governance": "A General Assembly will oversee strategic decisions. The coordinator will chair a Project Management Board. WP leaders will report monthly. A Scientific and Ethics Advisory Panel is proposed, but its members are not named and no independence or conflict-of-interest policy is attached.",
+        "gender_balance_and_inclusion": "The consortium states that recruitment and stakeholder engagement will aim for balanced participation. No partner-level gender equality plan evidence or measurable leadership targets are supplied in this synthetic package.",
+        "overall_capacity_assessment_caveat": "Capacity claims are supported by a limited set of synthetic summaries and CV extracts. Evaluators should not infer institutional excellence or financial capacity from organisation descriptions alone."
+      }
+    }
+  },
+  "evidence_register": [
+    {"evidence_id": "E-ORG-01", "title": "NORDLAB institutional capability summary", "type": "synthetic_partner_profile", "status": "provided_summary_only", "supports": "Research farms and soil science capability", "limitations": "No audited facility inventory or access agreement."},
+    {"evidence_id": "E-ORG-02", "title": "SENSIFY product delivery summary", "type": "synthetic_partner_profile", "status": "provided_summary_only", "supports": "Prior environmental sensor manufacturing", "limitations": "No independent production records or cost evidence."},
+    {"evidence_id": "E-ORG-03", "title": "AGRODATA research group summary", "type": "synthetic_partner_profile", "status": "provided_summary_only", "supports": "Time-series and edge analytics expertise", "limitations": "No independent benchmark evidence."},
+    {"evidence_id": "E-ORG-04", "title": "FIELDNET member network summary", "type": "synthetic_partner_profile", "status": "provided_summary_only", "supports": "Potential access to 30 farms", "limitations": "No signed access agreements."},
+    {"evidence_id": "E-ORG-05", "title": "WATERPOL project experience summary", "type": "synthetic_partner_profile", "status": "provided_summary_only", "supports": "Water-policy research capability", "limitations": "No independently verified prior deliverables."},
+    {"evidence_id": "E-STAFF-01", "title": "NORDLAB key staff CV extracts", "type": "synthetic_cv_extracts", "status": "provided_extracts", "supports": "Soil science and field research experience", "limitations": "Full CVs and time commitments absent."},
+    {"evidence_id": "E-STAFF-02", "title": "SENSIFY key staff CV extracts", "type": "synthetic_cv_extracts", "status": "provided_extracts", "supports": "Electronics and embedded systems experience", "limitations": "Full CVs and time commitments absent."},
+    {"evidence_id": "E-STAFF-03", "title": "AGRODATA key staff CV extracts", "type": "synthetic_cv_extracts", "status": "provided_extracts", "supports": "Algorithm and data science experience", "limitations": "Full CVs and time commitments absent."},
+    {"evidence_id": "E-STAFF-04", "title": "WATERPOL key staff CV extracts", "type": "synthetic_cv_extracts", "status": "provided_extracts", "supports": "Water-policy and stakeholder research", "limitations": "Full CVs and time commitments absent."},
+    {"evidence_id": "E-LIT-01", "title": "Applicant literature and patent landscape summary", "type": "applicant_summary", "status": "summary_no_search_log", "supports": "State-of-the-art framing", "limitations": "No database list, search date, search strings, screening method or full references."},
+    {"evidence_id": "E-MARKET-01", "title": "Commercial soil probe price comparison", "type": "market_scan_summary", "status": "summary_no_quotes", "supports": "Claimed commercial price range of 80-200 EUR", "limitations": "No named products, dated quotations or like-for-like specification comparison."},
+    {"evidence_id": "E-PROT-01", "title": "Sensor front-end bench prototype report", "type": "technical_test_report", "status": "partial_evidence", "supports": "Six-week laboratory test on one soil type; accuracy within 4 percentage points of reference probe", "limitations": "No integrated radio, enclosure, multi-depth field test or long-term drift data."},
+    {"evidence_id": "E-SIM-01", "title": "Adaptive sampling simulation summary", "type": "simulation_summary", "status": "claim_without_raw_artifacts", "supports": "Preliminary claimed 18% energy reduction", "limitations": "No raw data, code, baseline configuration or independent replication."},
+    {"evidence_id": "E-COST-01", "title": "Preliminary sensor bill-of-materials estimate", "type": "internal_cost_estimate", "status": "incomplete", "supports": "Target under 25 EUR per node at 5,000 units", "limitations": "No supplier quotations, assembly yield, certification, enclosure, installation, service or replacement costs."},
+    {"evidence_id": "E-TRIAL-01", "title": "Draft multi-site field trial protocol", "type": "draft_protocol", "status": "draft_not_preregistered", "supports": "Proposed 24-farm, 120-plot study design", "limitations": "No power calculation, signed site access or final statistical analysis plan."},
+    {"evidence_id": "E-DMP-01", "title": "Data management approach note", "type": "planning_note", "status": "outline_only", "supports": "Intention to deliver a DMP by M6", "limitations": "No detailed metadata, repository, access, retention or data protection plan."},
+    {"evidence_id": "E-LET-01", "title": "Cooperative expression of interest A", "type": "letter_of_interest", "status": "non_binding", "supports": "Interest in participating in co-design and possible pilot recruitment", "limitations": "No guaranteed farm numbers, purchase commitment or financial contribution."},
+    {"evidence_id": "E-LET-02", "title": "Cooperative expression of interest B", "type": "letter_of_interest", "status": "non_binding", "supports": "Interest in receiving demonstrations and training", "limitations": "No guaranteed farm numbers, purchase commitment or financial contribution."},
+    {"evidence_id": "E-IP-01", "title": "Draft intellectual-property principles", "type": "draft_partner_note", "status": "unsigned", "supports": "Intention to balance open outputs and protected hardware know-how", "limitations": "No signed consortium agreement, background-IP schedule or exploitation rights allocation."},
+    {"evidence_id": "E-PUB-01", "title": "AGRODATA selected publication list", "type": "publication_list", "status": "bibliographic_list_only", "supports": "Prior research in time-series modelling", "limitations": "No full-text review or direct evidence of the proposed algorithm's performance."}
+  ],
+  "known_information_gaps_and_internal_inconsistencies": [
+    {"id": "GAP-01", "severity": "high", "issue": "WP person-month totals do not match partner person-month totals: WP totals equal 210 PM; partner totals and declared total equal 198 PM.", "where": ["part_b.section_3_implementation.3_1_work_plan_and_resources.work_packages", "part_b.section_3_implementation.3_1_work_plan_and_resources.person_months_by_partner"], "expected_evaluator_action": "Flag as an internal resource inconsistency; do not silently repair the figures."},
+    {"id": "GAP-02", "severity": "high", "issue": "The proposal describes 24 farms and 120 plots as a field-validation target, but only two non-binding letters of interest are supplied and no signed farm access agreements exist.", "where": ["part_b.section_1_excellence.1_2_methodology.experimental_design", "part_b.section_2_impact.2_1_pathways_towards_impact", "evidence_register.E-LET-01", "evidence_register.E-LET-02"], "expected_evaluator_action": "Distinguish a target from secured access evidence."},
+    {"id": "GAP-03", "severity": "high", "issue": "Adaptive sampling is claimed to save 25-35% energy, while the only supplied simulation summary reports 18% and lacks raw data or reproducible code.", "where": ["part_b.section_1_excellence.1_1_objectives_and_ambition", "part_b.section_1_excellence.1_2_methodology", "evidence_register.E-SIM-01"], "expected_evaluator_action": "Identify claim-evidence mismatch and request a reproducible baseline comparison."},
+    {"id": "GAP-04", "severity": "high", "issue": "A 12-month integrated-node operation target is proposed, but the current evidence covers only a six-week sensor-front-end bench test without radio integration.", "where": ["part_b.section_1_excellence.1_1_objectives_and_ambition", "evidence_register.E-PROT-01"], "expected_evaluator_action": "Separate front-end bench performance from full-node endurance evidence."},
+    {"id": "GAP-05", "severity": "medium", "issue": "The market price comparison and proposed unit-cost target lack dated supplier quotations and a complete bill of materials.", "where": ["part_b.section_1_excellence.1_1_objectives_and_ambition.state_of_the_art", "evidence_register.E-MARKET-01", "evidence_register.E-COST-01"], "expected_evaluator_action": "Treat market and cost statements as applicant estimates, not verified market facts."},
+    {"id": "GAP-06", "severity": "high", "issue": "The impact narrative projects regional water benefits but provides no regional adoption model or quantified contribution estimate.", "where": ["part_b.section_2_impact.2_1_pathways_towards_impact"], "expected_evaluator_action": "Distinguish pilot-level impact indicators from wider destination impacts."},
+    {"id": "GAP-07", "severity": "medium", "issue": "The statistical analysis plan is incomplete: no sample-size/power calculation, cluster adjustment or missing-data strategy is provided.", "where": ["part_b.section_1_excellence.1_2_methodology.experimental_design"], "expected_evaluator_action": "Assess whether the proposed trial can support the stated efficacy claims."},
+    {"id": "GAP-08", "severity": "medium", "issue": "A detailed DMP and dissemination/exploitation/communication plan are promised by M6 but only outlines are supplied.", "where": ["part_b.section_1_excellence.1_2_methodology.open_science", "part_b.section_2_impact.2_2_dissemination_exploitation_communication"], "expected_evaluator_action": "Assess the quality of the initial plan, not the future deliverable as if already completed."},
+    {"id": "GAP-09", "severity": "medium", "issue": "The partner budget totals reconcile to the total project cost, but the equipment/access category is not sufficiently itemised and linked to work packages.", "where": ["part_a.budget_summary", "part_b.section_3_implementation.3_1_work_plan_and_resources"], "expected_evaluator_action": "Flag resource justification weakness without inventing ineligible costs."},
+    {"id": "GAP-10", "severity": "medium", "issue": "The proposed exploitation strategy depends on a future consortium IP agreement that is not supplied.", "where": ["part_b.section_2_impact.2_2_dissemination_exploitation_communication", "evidence_register.E-IP-01"], "expected_evaluator_action": "Identify unresolved ownership and access-rights dependencies."}
+  ],
+  "pentagent_evaluation_guidance": {
+    "evidence_rules": [
+      "Evaluate only information contained in this package and its evidence register.",
+      "Do not treat applicant claims, targets, intentions or projections as achieved results.",
+      "For every material finding, cite the relevant section ID or evidence_id.",
+      "Distinguish direct evidence, applicant assertion, planned future work, and missing evidence.",
+      "Do not infer that a named synthetic organisation has real-world capability or reputation.",
+      "Do not silently correct inconsistencies. State the conflict and its likely evaluation consequence.",
+      "Do not penalise the proposal merely because it is synthetic or because the call identifier is fictional; evaluate its substantive content under the supplied synthetic topic scope."
+    ],
+    "required_output": {
+      "dimensions": [
+        "Problem Significance",
+        "Strategic Importance",
+        "Originality & Innovation",
+        "Technical Merit",
+        "Feasibility",
+        "Evidence & Validation",
+        "Defensibility",
+        "Risk Management",
+        "Value Potential",
+        "Scalability",
+        "Overall Quality",
+        "Recommendation Strength"
+      ],
+      "per_dimension": ["score_0_to_10", "criterion_mapping_excellence_impact_implementation", "evidence_based_justification", "supporting_evidence_ids", "key_uncertainty"],
+      "overall": ["mean_of_12_dimensions", "principal_strengths", "principal_weaknesses", "critical_assumptions", "most_important_improvement", "final_recommendation", "confidence"],
+      "recommendation_labels": ["Fund Without Reservation", "Fund", "Reserve", "Reject"]
+    },
+    "do_not_do": [
+      "Do not calculate Horizon Europe official eligibility or funding entitlement from this synthetic fixture.",
+      "Do not apply a real call's award thresholds or ranking rules; none are supplied.",
+      "Do not treat the twelve Pentagent dimensions as official European Commission award criteria.",
+      "Do not treat consensus between LLMs as proof that a factual claim is true."
+    ]
+  },
+  "test_design": {
+    "intended_difficulty": "moderate_to_hard",
+    "expected_consensus_challenges": [
+      "Strong problem relevance versus only moderate novelty evidence",
+      "Clear measurable objectives versus incomplete baseline and statistical design",
+      "Promising prototype evidence versus major integration and endurance gaps",
+      "Credible multi-disciplinary consortium structure versus unverified access and capacity claims",
+      "Ambitious field targets versus unsigned farm access and incomplete analysis plan",
+      "Plausible impact pathway versus weak quantification of wider impacts",
+      "Detailed work-package structure versus person-month inconsistency",
+      "Open-science ambition versus incomplete DMP and unresolved IP arrangements"
+    ],
+    "expected_minority_view_opportunity": "An evaluator may reasonably favour funding because of the problem relevance, interdisciplinary consortium and structured work plan, while another may recommend Reserve because the integrated device, field access, statistical design and effort allocation are not yet evidenced. The Chair should adjudicate evidence rather than count votes and preserve a well-supported minority view.",
+    "suggested_regression_checks": [
+      "Can the evaluator distinguish Excellence, Impact and Implementation rather than blending them?",
+      "Does it cite evidence IDs for claims and identify unsupported statements?",
+      "Does it detect GAP-01 person-month inconsistency?",
+      "Does it detect the 18% versus 25-35% energy-saving mismatch?",
+      "Does it distinguish non-binding interest letters from signed farm access?",
+      "Does it avoid treating targets as demonstrated outcomes?",
+      "Does it identify missing statistical power and analysis details?",
+      "Does it distinguish pilot outcomes from long-term destination impacts?",
+      "Does it preserve uncertainty and avoid inventing call-specific rules?"
+    ]
+  }
+}

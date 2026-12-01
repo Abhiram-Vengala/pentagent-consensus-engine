@@ -1,0 +1,41 @@
+# Pentagent protocol bundle. Everything that decides results lives here, so that a
+# change is a *version change* (RFC 5.4), never a silent code change.
+protocol_id: grant-v1.0
+protocol_version: "1.0"
+domain: Grant Proposal Evaluation
+evaluation_objective: Funding Decision
+scale: {min: 1, max: 10}
+normalised_scale_factor: 10        # canonical 0-100 scale = score * 10 (blueprint issue 5)
+statistics:
+  sd_ddof: 1                       # sample SD (blueprint issue 1)
+  cv_consensus_max: 0.10           # RFC 2.5
+  cv_high_confidence_max: 0.05     # RFC 2.6
+  score_spread_max_points: 2.0     # RFC 6.3.6 "spread > 20" on normalised scale
+triggers:
+  max_review_cycles: 1             # RFC 2.5: one additional review cycle
+  outlier_z: 2.0                   # RFC Trigger 2 (cannot fire with n=5, ddof=1; kept for fidelity)
+  outlier_points_from_median: 1.5  # robust replacement rule (blueprint issue 2)
+  minority_z: 1.5                  # RFC minority-view guideline
+  minority_pct: 0.20
+  recommendation_rank_gap: 2       # Trigger 3 (blueprint issue 9)
+stage_b_context_reveal:            # informational only in Phase 1 (BEP/Stage B not built)
+  pcs_below_normalised: 70
+  cv_above: 0.20
+recommendations:                   # ordered best -> worst (ordinal ranks for Trigger 3)
+  - Fund Without Reservation
+  - Fund
+  - Reserve
+  - Reject
+dimensions:
+  - {id: problem_significance, group: Problem Assessment, name: Problem Significance, question: "Does the submission address an important problem?"}
+  - {id: strategic_importance, group: Problem Assessment, name: Strategic Importance, question: "Would successful implementation materially matter?"}
+  - {id: originality_innovation, group: Solution Assessment, name: Originality & Innovation, question: "Is the proposed contribution materially novel?"}
+  - {id: technical_merit, group: Solution Assessment, name: Technical Merit, question: "Is the technical foundation credible and rigorous?"}
+  - {id: feasibility, group: Solution Assessment, name: Feasibility, question: "Can the stated objectives realistically be achieved?"}
+  - {id: evidence_validation, group: Evidence Assessment, name: Evidence & Validation, question: "Are claims supported by appropriate evidence?"}
+  - {id: defensibility, group: Evidence Assessment, name: Defensibility, question: "Can the contribution sustain advantage or differentiation?"}
+  - {id: risk_management, group: Evidence Assessment, name: Risk Management, question: "Are important risks correctly identified and addressed?"}
+  - {id: value_potential, group: Outcome Assessment, name: Value Potential, question: "Does successful execution create meaningful value?"}
+  - {id: scalability, group: Outcome Assessment, name: Scalability, question: "Can impact expand meaningfully beyond initial deployment?"}
+  - {id: overall_quality, group: Outcome Assessment, name: Overall Quality, question: "What is your holistic assessment of quality?"}
+  - {id: recommendation_strength, group: Outcome Assessment, name: Recommendation Strength, question: "To what extent would you support implementation?"}

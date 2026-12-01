@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8
+pytest-asyncio>=0.23
+hypothesis>=6
+pingouin>=0.5      # only used to cross-check our ICC implementation in tests
+pandas>=2          # required by pingouin
