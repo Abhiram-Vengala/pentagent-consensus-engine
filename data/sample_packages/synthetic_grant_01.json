@@ -1,15 +1,47 @@
 {
-  "package_id": "synthetic-grant-01",
-  "title": "Synthetic proposal: adaptive soil-moisture sensing network (FICTIONAL)",
-  "subject": "AgriSense-X: a low-power adaptive soil-moisture sensing network for smallholder irrigation",
-  "metadata": {"note": "Entirely synthetic test package; contains no real organisation or person."},
+  "package_id": "synthetic_horizon_ria_01",
+  "title": "AgriSense-X: adaptive soil sensing for precision irrigation (synthetic Part B excerpt)",
+  "subject": "Horizon Europe RIA proposal, Part B (synthetic test data)",
+  "metadata": {
+    "note": "SYNTHETIC test data written for engine development; not a real proposal or call",
+    "action_type": "RIA",
+    "stage": "full_application"
+  },
   "sections": [
-    {"id": "S1", "title": "Problem and objectives", "text": "Smallholder farmers in semi-arid regions lose an estimated 20 to 30 percent of irrigation water through over-watering because they lack low-cost soil moisture information. The project will develop a sensing network that costs under 15 euros per node and lasts three years on a single battery. The three objectives are: design the node hardware, develop an adaptive sampling algorithm, and validate the system in two pilot regions."},
-    {"id": "S2", "title": "State of the art and novelty", "text": "Commercial soil probes cost between 80 and 200 euros per node and require frequent recalibration. Prior academic work on low-power sensing uses fixed sampling intervals. The proposed adaptive sampling algorithm adjusts the measurement interval from the observed rate of moisture change, which the consortium expects to reduce energy use by half. No head-to-head comparison with fixed-interval baselines has been performed yet."},
-    {"id": "S3", "title": "Preliminary results", "text": "A bench prototype of the sensor front-end was built and tested in the laboratory over six weeks. Measured accuracy was within 4 percent of a reference probe in three soil types. Energy measurements were taken for the sensor front-end only; the radio module has not been integrated or measured."},
-    {"id": "S4", "title": "Methodology and work plan", "text": "Work package 1 designs the node and radio stack in months 1 to 12. Work package 2 develops and simulates the adaptive sampling algorithm in months 6 to 18. Work package 3 deploys 200 nodes in two pilot regions in months 18 to 36. Success criteria are defined as 30 percent water saving in pilot plots versus farmer practice and node cost below 15 euros at a volume of 10000 units."},
-    {"id": "S5", "title": "Impact", "text": "The consortium targets adoption by regional farmer cooperatives. Letters of interest were received from two cooperatives, but no purchase commitments exist. The dissemination plan includes open publication of the algorithm and an open hardware design, which limits the possibility of exclusive commercial protection."},
-    {"id": "S6", "title": "Team and resources", "text": "The consortium has four partners: a university electronics group, an agronomy research institute, an irrigation equipment SME and a cooperative network. The requested budget is 3.2 million euros over 36 months, of which 55 percent is personnel. The SME partner has manufactured similar field devices before but has not produced hardware at the targeted cost."},
-    {"id": "S7", "title": "Risks", "text": "The main identified risks are battery lifetime shorter than three years, radio interference in dense plots and delayed pilot access. Mitigation for battery risk is the adaptive sampling algorithm itself. No contingency is described for the case where the cost target of 15 euros per node cannot be reached."}
+    {
+      "id": "B-1.1",
+      "title": "1.1 Objectives and ambition",
+      "text": "AgriSense-X will develop a low-cost soil sensing network whose sampling rate adapts to field conditions. The overall goal is to cut irrigation water use on smallholder farms by 20 percent without reducing yield. Four objectives follow: build an adaptive sampling algorithm, validate it in laboratory and field trials, integrate it with open irrigation controllers, and demonstrate it on 60 farms in three countries. Fixed-rate sensors waste battery and miss rapid moisture changes, and this gap is what the project addresses."
+    },
+    {
+      "id": "B-1.2",
+      "title": "1.2 Methodology",
+      "text": "The adaptive sampler uses a moisture model that raises the sampling rate when forecast uncertainty grows. A six-week laboratory test in controlled soil columns needed 31 percent fewer samples than a fixed-rate sensor at the same error. Field behaviour under real rainfall, salinity and sensor drift has not yet been tested. Co-design workshops include women farmers, who manage irrigation on many target farms. All sensor data will be published openly under a CC-BY licence with documented metadata."
+    },
+    {
+      "id": "B-2.1",
+      "title": "2.1 Expected outcomes and impact pathways",
+      "text": "The project contributes to the expected outcome of more efficient water use in agriculture. Three measurable indicators are defined: a 20 percent reduction in irrigation water on trial farms, 500 sensors deployed by month 36, and three policy briefs for regional water authorities. Adoption after the project assumes that farmer cooperatives will fund replacement sensors from the water savings. The cost of a replacement sensor is estimated at about 40 euros, and no business model has yet been tested with cooperatives."
+    },
+    {
+      "id": "B-2.2",
+      "title": "2.2 Dissemination, exploitation and communication",
+      "text": "Results will be published in open-access journals and presented at two agricultural engineering conferences. The sensor manufacturer partner will prepare a commercial product line based on the project hardware design. Exploitation rights follow the consortium agreement, and the algorithm will be released under an open-source licence. Communication uses farmer cooperative newsletters and demonstration days at the trial farms in each country."
+    },
+    {
+      "id": "B-3.1",
+      "title": "3.1 Work plan",
+      "text": "The 36-month plan has five work packages: management, algorithm development, hardware and integration, field trials, and exploitation and dissemination. Milestones include a laboratory prototype at month 9, a field-ready sensor at month 18 and completed trials on 60 farms at month 32. The field trials start at month 19, which leaves nine months to complete data collection across three growing seasons. Effort is concentrated in the algorithm and field trial packages."
+    },
+    {
+      "id": "B-3.2",
+      "title": "3.2 Risk management",
+      "text": "Five main risks are tracked in a risk register reviewed every quarter. Sensor failure in the field is mitigated by a spare stock of 20 percent and a remote diagnostic mode. Farmer recruitment may fall short, so each country partner has a reserve list of cooperatives. Weak mobile connectivity on remote farms is addressed with local data storage and delayed upload. Risks of regulatory delay for the controller interface are rated low and have no specific mitigation."
+    },
+    {
+      "id": "B-3.3",
+      "title": "3.3 Consortium",
+      "text": "The consortium has five partners from four countries: a university leading the algorithm work, a sensor manufacturer, an irrigation controller company, a network of farmer cooperatives, and a non-profit organisation experienced in smallholder training. The university has published extensively on environmental sensing. Each partner has a defined role in the work plan. The consortium contains no partner with agricultural economics expertise, although the adoption pathway depends on farm-level cost and benefit analysis."
+    }
   ]
 }
