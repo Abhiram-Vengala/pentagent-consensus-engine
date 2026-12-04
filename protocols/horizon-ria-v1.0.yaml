@@ -1,0 +1,88 @@
+# Horizon Europe - standard RIA, full application, Part B - SEED PROTOCOL (hand-written).
+#
+# STATUS: UNVERIFIED DRAFT. Phase 2's framework registry will generate and human-verify protocols like this
+# one per call, action type and stage. Until a person has checked every value below against the call's own
+# documents (work programme, General Annexes, evaluation form), treat results as development output.
+#
+# What is copied from the Commission's standard evaluation form for RIA/IA, per the public guidance reviewed
+# while designing Phase 2: three award criteria, each scored 0-5 with half marks, threshold 3 per criterion
+# and 10 for the total. The wording of the assessment aspects is a paraphrase; check it against the
+# 2026-2027 General Annexes. Specific calls may deviate (two-stage first stage, EIC schemes, lump-sum rules).
+#
+# Everything that decides results lives here, so a change is a *version change*, never a silent code change.
+protocol_id: horizon-ria-v1.0
+protocol_version: "1.0"
+domain: Horizon Europe Proposal Evaluation (RIA, full application, Part B)
+evaluation_objective: Assessment against the award criteria and thresholds
+axis_noun: criterion
+scale: {min: 0, max: 5, step: 0.5}
+normalised_scale_factor: 6.666667   # canonical 0-100 scale for the 0-15 total: score * 100 / 15
+statistics:
+  sd_ddof: 1
+  cv_consensus_max: 0.10
+  cv_high_confidence_max: 0.05
+  score_spread_max_fraction_of_span: 0.20   # 3 points on the 0-15 total (relative, so it follows the number of criteria)
+triggers:
+  max_review_cycles: 1
+  outlier_z: 2.0                            # cannot fire with n=5, ddof=1; kept for fidelity with grant-v1.0
+  outlier_fraction_of_span: 0.20            # 3 points of the 0-15 total
+  minority_z: 1.5
+  minority_pct: 0.20
+  recommendation_rank_gap: 2
+stage_b_context_reveal:                     # informational only
+  pcs_below_normalised: 70
+  cv_above: 0.20
+scoring:
+  aggregation: sum                          # the overall figure is the total of the criteria (0-15)
+  overall_threshold: 10
+  per_axis_triggers: true                   # an average can hide a split around a threshold: check each criterion
+  axis_range_max_points: 1.5                # A1: re-review when one criterion's scores span more than 1.5 marks
+  axis_outlier_points_from_median: 1.5      # A3: one evaluator 1.5 marks or more from the criterion median
+  threshold_straddle: true                  # A2: evaluators on both sides of a criterion threshold
+  icc_min_axes: 6                           # ICC across three criteria is not meaningful
+prompts:
+  master: master_horizon_v1.0.md
+  wrapper: horizon_v1.0.md
+  chair: chair_v1.0.md
+provenance:
+  status: unverified_draft
+  basis: Public guidance on the Horizon Europe RIA/IA evaluation form and the 2026-2027 template changes
+  to_verify: Assessment-aspect wording, thresholds and weights against the call's official documents
+recommendations:                            # ordered best -> worst; derived from the evaluator's own scores
+  - Meets all thresholds
+  - Fails one criterion threshold
+  - Fails two or more criterion thresholds
+dimensions:
+  - id: excellence
+    group: Award criteria
+    name: Excellence
+    question: "How well does the proposal address the Excellence criterion?"
+    threshold: 3
+    weight: 1.0
+    source_refs: ["Horizon Europe Work Programme 2026-2027, General Annexes: award criteria (verify against the call)"]
+    aspects:
+      - "Clarity and pertinence of the objectives, and the extent to which the proposed work is ambitious and goes beyond the state of the art"
+      - "Soundness of the methodology, including underlying concepts, models, assumptions and interdisciplinary approaches"
+      - "Appropriate consideration of the gender dimension in research and innovation content"
+      - "Quality of open science practices, including sharing and management of research outputs and, where appropriate, engagement of citizens, civil society and end users"
+  - id: impact
+    group: Award criteria
+    name: Impact
+    question: "How well does the proposal address the Impact criterion?"
+    threshold: 3
+    weight: 1.0
+    source_refs: ["Horizon Europe Work Programme 2026-2027, General Annexes: award criteria (verify against the call)"]
+    aspects:
+      - "Credibility of the pathways to achieve the expected outcomes and impacts specified in the work programme"
+      - "Suitability and quality of the measures to maximise expected outcomes and impacts, including dissemination, exploitation and communication"
+  - id: implementation
+    group: Award criteria
+    name: Quality and efficiency of the implementation
+    question: "How well does the proposal address the Quality and efficiency of the implementation criterion?"
+    threshold: 3
+    weight: 1.0
+    source_refs: ["Horizon Europe Work Programme 2026-2027, General Annexes: award criteria (verify against the call)"]
+    aspects:
+      - "Quality and effectiveness of the work plan, including the assessment of risks"
+      - "Appropriateness of the effort assigned to work packages, and of the resources overall"
+      - "Capacity and role of each participant, and the extent to which the consortium as a whole brings together the necessary expertise"
