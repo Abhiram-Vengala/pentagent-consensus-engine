@@ -40,3 +40,17 @@ Runs under a development profile are stamped "DEVELOPMENT RUN - NOT VALID FOR PR
 - Evaluators never see each other's output; repairs only mention the evaluator's own errors.
 - Fewer than 5 valid evaluations -> consensus INVALID (RFC 6.3.6). Max one review cycle.
 - Every call (including failures) is recorded; sealed runs are tamper-evident and replayable.
+
+## Engine v1.1 (CASI Phase 2 groundwork)
+
+Backward compatible: `grant-v1.0` runs are byte-identical to v1.0 (pinned by `tests/test_research_regression.py`).
+
+- Protocols may set a stepped scale (`step: 0.5`), per-axis `threshold`, `weight`, `aspects`, `source_refs`, a `scoring` block
+  (sum or mean, overall threshold, per-axis triggers A1-A3), their own prompt files, `axis_noun` and `provenance`.
+- Thresholds and weights are applied by code, never by an LLM. Results appear as `thresholds` and `indicative`
+  in the consensus result and report, labelled as not an official evaluation result.
+- A protocol can be built from a mapping (`load_protocol(dict)`), so one can be generated per call.
+- Seed protocol `protocols/horizon-ria-v1.0.yaml` (RIA, three criteria, 0-5 in half marks, thresholds 3 and 10) with a
+  synthetic package. **It is an unverified draft**: the scale descriptors for marks 1-4 and the wording of the
+  assessment aspects must be checked against the call's official documents before any real use. Reports say so.
+- Free-tier or development models: synthetic or public data only.
