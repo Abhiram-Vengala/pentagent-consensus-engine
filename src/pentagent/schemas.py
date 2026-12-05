@@ -64,7 +64,7 @@ class EvidenceRef(Strict):
 
 class DimensionAssessment(Strict):
     dimension_id: str
-    score: int
+    score: int | float
     justification: str
     evidence: list[EvidenceRef]
 
@@ -127,6 +127,18 @@ def wire_schema(model: type[BaseModel]) -> dict:
     _strip(schema)
     return schema
 
+def evaluator_wire_schema(integer_scores:bool) -> dict:
+    """Wire schema for EvaluatorOutput with the score type narrowed to what the protocol allows.
+
+    Integer scale -> {"type": "integer"} (identical to the v1.0 schema); stepped scale -> "number".
+    Step multiples and range are enforced afterwards in ``validation``, as for every other business rule.
+    """
+    schema = wire_schema(EvaluatorOutput)
+    schema["$defs"]["DimensionAssessment"]["properties"]["score"] = {
+        "type": "integer" if integer_scores else "number"
+    }
+    return schema
+
 
 def _strip(node: Any) -> None:
     if isinstance(node, dict):
@@ -185,7 +197,8 @@ class Evaluation(Strict):
     package_sha256: str
     output: EvaluatorOutput
     overall_score: float  # computed by code
-    scores: dict[str, int]
+    scores: dict[str, int | float]
+    ranking_score: float | None = None  # weighted total, only when the protocol defines axis weights
     warnings: list[str] = Field(default_factory=list)
     verified_quotes: int = 0
     total_quotes: int = 0
@@ -214,6 +227,32 @@ class MinorityFlag(Strict):
     evaluator_id: str
     reason: str
 
+class ThresholdCheck(Strict):
+    """Code-computed check of one axis against its threshold (never produced by an LLM)."""
+
+    threshold: float
+    median: float
+    mean: float
+    n_meeting: int
+    n_below: int
+    status: Literal["meets" , "below" , "split"]  # split = evaluators fall on both sides of the threshold
+    median_meets: bool
+    evaluators_below: list[str]
+
+class IndicativeResult(Strict):
+    """CASI indicative summary of the evaluators' axis scores. Not an official evaluation result."""
+    aggregation: str
+    evaluator_totals: dict[str , float]
+    mean_total: float
+    median_total: float
+    overall_threshold: float | None = None
+    total_n_meeting: int | None = None
+    median_total_meets: bool | None = None
+    all_criteria_meet_by_median: bool | None = None
+    ranking_scores: dict[str,float] | None = None
+    mean_ranking: float | None = None
+    median_ranking: float | None = None
+    note: str
 
 class ConsensusResult(Strict):
     consensus_id: str
@@ -234,6 +273,8 @@ class ConsensusResult(Strict):
     score_spread_ok: bool | None = None
     context_reveal_recommended: bool | None = None
     per_dimension: dict[str, StatBlock] = Field(default_factory=dict)
+    thresholds: dict[str , ThresholdCheck] = Field(default_factory=dict) # per axis, when thresholds are defined
+    indicative: IndicativeResult | None = None # totals / weighted ranking, when the protocol defines them
     evaluator_overall: dict[str, float] = Field(default_factory=dict)
     evaluator_recommendation: dict[str, str] = Field(default_factory=dict)
     triggers: list[TriggerHit] = Field(default_factory=list)
