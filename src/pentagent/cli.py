@@ -27,7 +27,16 @@ def _load_pkg(path: Path) -> InformationPackage:
 def check_protocol(protocol: str = "grant-v1.0") -> None:
     """Load and validate a protocol bundle."""
     p = load_protocol(protocol)
-    typer.echo(f"{p.protocol_id} v{p.protocol_version}: {len(p.dimensions)} dimensions, sha256 {p.sha256()[:12]}")
+    typer.echo(f"{p.protocol_id} v{p.protocol_version}: {len(p.dimensions)} {p.axis_noun_plural}, sha256 {p.sha256()[:12]}")
+    if p.has_criteria_rules:
+        sc = p.scale
+        typer.echo(f"  scale {sc.min:g}-{sc.max:g} step {sc.step:g} | overall = {p.scoring.aggregation}"
+                   + (f" | overall threshold {p.scoring.overall_threshold:g}" if p.scoring.overall_threshold is not None else ""))
+        for d in p.dimensions:
+            thr = f"threshold {d.threshold:g}" if d.threshold is not None else "no threshold"
+            typer.echo(f"  - {d.id}: {thr}, weight {d.weight:g}, {len(d.aspects)} aspects")
+    if p.provenance:
+        typer.echo("  provenance: " + ", ".join(f"{k}={v}" for k, v in p.provenance.items() if k == "status"))
 
 
 @app.command("validate-package")
@@ -66,6 +75,13 @@ def run(
             f"mean {c.overall.mean:.2f} | SD {c.overall.sd:.2f} | CV {c.overall.cv:.1%} | PCS {c.pcs:.2f} | "
             f"confidence {c.confidence} | cycles {c.rounds_used - 1} | recommendation: {c.final_recommendation}"
         )
+        for dim , t in c.thresholds.items():
+            typer.echo(f"threshold {dim}: median {t.median:g} vs {t.threshold:g} -> {t.status} "
+                       f"({t.n_meeting} at or above, {t.n_below} below)")
+        if c.indicative and c.indicative.overall_threshold is not None:
+            ind = c.indicative
+            typer.echo(f"total: median {ind.median_total:g} vs {ind.overall_threshold:g} "
+                       f"({'meets' if ind.median_total_meets else 'below'}) - indicative, not an official result")
     else:
         for r in c.invalid_reasons:
             typer.echo(f"INVALID: {r}")
