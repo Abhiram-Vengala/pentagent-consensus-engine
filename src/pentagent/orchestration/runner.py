@@ -59,12 +59,12 @@ async def run_pipeline(
     store.write("inputs/package.json", package.model_dump(mode="json"))
     store.write("inputs/protocol.json", protocol.model_dump(mode="json"))
     store.write("inputs/profile.json", profile.model_dump(mode="json"))
-    for name, text in prompt_files().items():
+    for name, text in prompt_files(protocol).items():
         store.write(f"inputs/prompts/{name}", text)
     store.write("inputs/run_config.json", {"shuffle_seed": shuffle_seed, "run_id": run_id})
     pkg_sha = package.sha256()
     store.event("frozen", package_sha256=pkg_sha, protocol_sha256=protocol.sha256(),
-                prompt_sha256=prompt_hashes(), shuffle_seed=shuffle_seed)
+                prompt_sha256=prompt_hashes(protocol), shuffle_seed=shuffle_seed)
 
     mgr = AgentManager(profile, protocol, package, store, run_id, providers, sleep)
     all_ids = [e.id for e in profile.evaluators]
@@ -146,6 +146,11 @@ async def run_pipeline(
         )
     if chair.omitted_evidence and cycle >= protocol.triggers.max_review_cycles:
         metrics.notes.append("Chair still reports omitted evidence; review-cycle cap reached.")
+    if protocol.provenance and protocol.provenance.get("status") != "verified":
+        metrics.notes.append(
+            f"FRAMEWORK NOT VERIFIED (status: {protocol.provenance.get('status', 'unknown')}): thresholds, weights "
+            "and assessment aspects must be checked against the call's official documents before the results are used."
+        )
     if profile.is_development:
         metrics.notes.append("DEVELOPMENT RUN: free-tier/fake models. NOT valid for protocol validation (SC1-SC7).")
     return _finish(store, metrics, latest, protocol, package)
