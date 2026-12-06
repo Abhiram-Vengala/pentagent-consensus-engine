@@ -73,6 +73,15 @@ class AgentManager:
             "dimension_names": {d.id: d.name for d in self.protocol.dimensions},
             "recommendations": self.protocol.recommendations,
             "quotes": self._quotes, "package_sha256": self.pkg_sha,
+            **self._scale_meta(),
+        }
+
+    def _scale_meta(self) -> dict:
+        p = self.protocol
+        return{
+            "scale": {"min": p.scale.min, "max": p.scale.max, "step": p.scale.step},
+            "aggregation": p.scoring.aggregation,
+            "thresholds": {d.id: d.threshold for d in p.dimensions if d.threshold is not None},
         }
 
     async def _one(self, eid: str, round_: int, prompt: Prompt) -> tuple[str, Evaluation | list[str]]:
@@ -97,7 +106,7 @@ class AgentManager:
             evaluation_id=f"{self.run_id}:{eid}:r{round_}", evaluator_id=eid, provider=cfg.provider,
             model=last.resolved_model or cfg.model, round=round_, protocol_id=self.protocol.protocol_id,
             package_sha256=self.pkg_sha, output=res.parsed, overall_score=v.overall, scores=v.scores,
-            warnings=v.warnings, verified_quotes=v.verified_quotes, total_quotes=v.total_quotes,
+            ranking_score=v.ranking, warnings=v.warnings, verified_quotes=v.verified_quotes, total_quotes=v.total_quotes,
             reliability=reliability(v, len(self.protocol.dimension_ids)),
         )
         self.store.write(f"evaluations/{ev.evaluation_id.replace(':', '_')}.json", ev.model_dump(mode="json"))
@@ -140,7 +149,7 @@ class AgentManager:
         cfg = self.profile.evaluator(self.profile.chair)
         meta = {
             "kind": "chair", "evaluator_id": cfg.id, "recommendations": self.protocol.recommendations,
-            "dimension_ids": self.protocol.dimension_ids,
+            "dimension_ids": self.protocol.dimension_ids, **self._scale_meta(),
             "labels": {lab: {"overall": ev.overall_score, "scores": ev.scores,
                              "recommendation": ev.output.recommendation} for lab, ev in labelled},
         }
