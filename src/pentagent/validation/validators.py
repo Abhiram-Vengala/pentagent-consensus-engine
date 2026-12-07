@@ -27,13 +27,22 @@ def norm(text: str) -> str:
 def count_sentences(text: str) -> int:
     return len([s for s in _SENT.split(text.strip()) if s.strip()])
 
+def _tidy(x:int | float) -> int | float:
+    """Whole scores stay ints (so integer-scale runs serialise exactly as in v1.0); halves stay floats."""
+    return int(x) if float(x).is_integer() else float(x)
+
+def _on_step(score:float, lo:float , step:float) -> bool:
+    k = (score-lo)/step
+    return abs(k-round(k)) <= 1e-9
+
 
 @dataclass
 class ValidationResult:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
-    scores: dict[str, int] = field(default_factory=dict)
+    scores: dict[str, int | float] = field(default_factory=dict)
     overall: float | None = None
+    ranking: float | None = None
     verified_quotes: int = 0
     total_quotes: int = 0
     dims_with_verified_evidence: int = 0
@@ -48,7 +57,7 @@ def validate_evaluation(
     out: EvaluatorOutput, protocol: Protocol, package: InformationPackage
 ) -> ValidationResult:
     r = ValidationResult()
-    lo, hi = protocol.scale.min, protocol.scale.max
+    lo, hi , step = protocol.scale.min, protocol.scale.max , protocol.scale.step
     expected = protocol.dimension_ids
     seen: set[str] = set()
     haystack = norm(package.full_text())
@@ -64,8 +73,10 @@ def validate_evaluation(
         seen.add(d.dimension_id)
         if isinstance(d.score, bool) or not (lo <= d.score <= hi):
             r.errors.append(f"{d.dimension_id}: score {d.score} outside {lo}-{hi}")
+        elif not _on_step(d.score , lo , step):
+            r.errors.append(f"{d.dimension_id}: score {d.score} is not a multiple of {step:g} on the {lo}-{hi} scale")
         else:
-            r.scores[d.dimension_id] = d.score
+            r.scores[d.dimension_id] = _tidy(d.score)
         if not d.justification.strip():
             r.errors.append(f"{d.dimension_id}: empty justification")
         elif 2 <= count_sentences(d.justification) <= 4:
@@ -105,11 +116,15 @@ def validate_evaluation(
         r.warnings.append(f"{len(out.principal_weaknesses)} weaknesses (expected 5)")
 
     if not r.errors:
-        r.overall = sum(r.scores.values()) / len(expected)  # computed in code, never by the LLM
+        # computed in code, never by the LLM: mean of the axes (research) or total of the criteria (Horizon)
+        if protocol.scoring.aggregation == "sum":
+            r.overall = float(sum(r.scores.values()))
+        else :
+            r.overall = sum(r.scores.values()) / len(expected)
+        if protocol.has_weights: # ranking weights never touch thresholds or the overall figure
+            r.ranking = float(sum(d.weight * r.scores[d.id] for d in protocol.dimensions))
         if abs(r.overall - out.self_reported_overall_score) > 0.5:
-            r.warnings.append(
-                f"self-reported overall {out.self_reported_overall_score} differs from computed {r.overall:.2f}"
-            )
+            r.warnings.append(f"self-reported overall {out.self_reported_overall_score} differs from computed {r.overall:.2f}")
     return r
 
 

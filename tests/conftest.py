@@ -35,3 +35,14 @@ def make_profile():
 @pytest.fixture
 def runs(tmp_path):
     return tmp_path / "runs"
+
+
+@pytest.fixture(scope="session")
+def horizon():
+    return load_protocol("horizon-ria-v1.0")
+
+
+@pytest.fixture(scope="session")
+def horizon_package():
+    p = HOME / "data/sample_packages/synthetic_horizon_ria_01.json"
+    return InformationPackage.model_validate(json.loads(p.read_text(encoding="utf-8")))

@@ -1,0 +1,636 @@
+{
+ "evaluator_prompt_fingerprint": "a7c108c5c1e015957f9b99eba362b263a4436a87595aad283b45b71089a82f21",
+ "package_sha256": "5efbe70ce85c0ceebe972c27e1c825671d4371cbfc68304bde3dcf58bf3f6fe5",
+ "prompt_sha256": {
+  "chair_v1.0.md": "8ddac985ea0748586fa3f6e9daefb40225b083ef606316602e5be8250f25f69a",
+  "grant_v1.0.md": "905b70ee0fb755049ce8b98deb485ed935cb793d4d9264da307083e41f2cc9fa",
+  "master_v1.0.md": "fbd21c788fcdc1520d9cbe13fc78867122856e674a844e813f674118851e0521"
+ },
+ "protocol_sha256": "792138c03f7f6b2b337f6cd6672b0b3389bd46f1563e4943a9b56b2b4c552a9a",
+ "runs": {
+  "outlier_rereview": {
+   "consensus": {
+    "confidence": "High",
+    "consensus_achieved": true,
+    "context_reveal_recommended": true,
+    "evaluator_overall": {
+     "LLM1": 7.333333333333333,
+     "LLM2": 6.666666666666667,
+     "LLM3": 7.083333333333333,
+     "LLM4": 7.25,
+     "LLM5": 7.166666666666667
+    },
+    "evaluator_recommendation": {
+     "LLM1": "Fund",
+     "LLM2": "Reserve",
+     "LLM3": "Fund",
+     "LLM4": "Fund",
+     "LLM5": "Fund"
+    },
+    "final_recommendation": "Fund",
+    "icc": {
+     "ICC(A,1)": 0.5047669491525422,
+     "ICC(A,k)": 0.8359649122807017,
+     "ICC(C,1)": 0.5079957356076757,
+     "ICC(C,k)": 0.8377285513361462
+    },
+    "icc_note": "Computed across the 12 dimensions of ONE package (informational). ICC is only meaningful across several packages; see validation studies.",
+    "label_map": {
+     "Evaluator A": "LLM3",
+     "Evaluator B": "LLM1",
+     "Evaluator C": "LLM2",
+     "Evaluator D": "LLM5",
+     "Evaluator E": "LLM4"
+    },
+    "minority_flags": [
+     {
+      "evaluator_id": "LLM2",
+      "reason": "|z|=1.67 > 1.5"
+     }
+    ],
+    "notes": [
+     "DEVELOPMENT RUN: free-tier/fake models. NOT valid for protocol validation (SC1-SC7)."
+    ],
+    "overall": {
+     "cv": 0.03655495657839772,
+     "dci": 96.34450434216023,
+     "dci_label": "Very Strong Consensus",
+     "maximum": 7.333333333333333,
+     "mean": 7.1,
+     "minimum": 6.666666666666667,
+     "n": 5,
+     "range": 0.6666666666666661,
+     "sd": 0.2595401917066238
+    },
+    "pci": 96.34450434216023,
+    "pci_rating": "Very High",
+    "pcs": 6.840459808293376,
+    "per_dimension": {
+     "defensibility": {
+      "cv": 0.07401656182502245,
+      "dci": 92.59834381749775,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "evidence_validation": {
+      "cv": 0.12086853932431295,
+      "dci": 87.9131460675687,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "feasibility": {
+      "cv": 0.13975424859373684,
+      "dci": 86.02457514062631,
+      "dci_label": "Strong Consensus",
+      "maximum": 7.0,
+      "mean": 6.4,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "originality_innovation": {
+      "cv": 0.11620278146306605,
+      "dci": 88.3797218536934,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.2,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8366600265340756
+     },
+     "overall_quality": {
+      "cv": 0.07401656182502245,
+      "dci": 92.59834381749775,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "problem_significance": {
+      "cv": 0.15971914124998499,
+      "dci": 84.0280858750015,
+      "dci_label": "Strong Consensus",
+      "maximum": 7.0,
+      "mean": 5.6,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "recommendation_strength": {
+      "cv": 0.125,
+      "dci": 87.5,
+      "dci_label": "Strong Consensus",
+      "maximum": 9.0,
+      "mean": 8.0,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     },
+     "risk_management": {
+      "cv": 0.14044168141158106,
+      "dci": 85.95583185884189,
+      "dci_label": "Strong Consensus",
+      "maximum": 9.0,
+      "mean": 7.8,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0954451150103321
+     },
+     "scalability": {
+      "cv": 0.14285714285714285,
+      "dci": 85.71428571428572,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.0,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     },
+     "strategic_importance": {
+      "cv": 0.0636886694773449,
+      "dci": 93.63113305226551,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 9.0,
+      "mean": 8.6,
+      "minimum": 8.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "technical_merit": {
+      "cv": 0.10143010324169742,
+      "dci": 89.85698967583026,
+      "dci_label": "Strong Consensus",
+      "maximum": 6.0,
+      "mean": 5.4,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051661
+     },
+     "value_potential": {
+      "cv": 0.14285714285714285,
+      "dci": 85.71428571428572,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.0,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     }
+    },
+    "rounds_used": 2,
+    "score_spread_ok": true,
+    "status": "VALID",
+    "triggers": []
+   },
+   "evaluation_files": [
+    "run_golden_LLM1_r1.json",
+    "run_golden_LLM1_r2.json",
+    "run_golden_LLM2_r1.json",
+    "run_golden_LLM2_r2.json",
+    "run_golden_LLM3_r1.json",
+    "run_golden_LLM3_r2.json",
+    "run_golden_LLM4_r1.json",
+    "run_golden_LLM4_r2.json",
+    "run_golden_LLM5_r1.json",
+    "run_golden_LLM5_r2.json"
+   ],
+   "report_html_sha256": "93d4d7813215c16334e696657817e94abc670e3b69d85337e201c3ea3d2b72d3",
+   "report_md_sha256": "54795bfb863b5df0aefa621de0d02318e94a3aa89a9ec9f22041bb76d208c0c7"
+  },
+  "plain": {
+   "consensus": {
+    "confidence": "High",
+    "consensus_achieved": true,
+    "context_reveal_recommended": true,
+    "evaluator_overall": {
+     "LLM1": 7.333333333333333,
+     "LLM2": 6.666666666666667,
+     "LLM3": 7.083333333333333,
+     "LLM4": 7.25,
+     "LLM5": 7.166666666666667
+    },
+    "evaluator_recommendation": {
+     "LLM1": "Fund",
+     "LLM2": "Reserve",
+     "LLM3": "Fund",
+     "LLM4": "Fund",
+     "LLM5": "Fund"
+    },
+    "final_recommendation": "Fund",
+    "icc": {
+     "ICC(A,1)": 0.5047669491525422,
+     "ICC(A,k)": 0.8359649122807017,
+     "ICC(C,1)": 0.5079957356076757,
+     "ICC(C,k)": 0.8377285513361462
+    },
+    "icc_note": "Computed across the 12 dimensions of ONE package (informational). ICC is only meaningful across several packages; see validation studies.",
+    "label_map": {
+     "Evaluator A": "LLM3",
+     "Evaluator B": "LLM1",
+     "Evaluator C": "LLM2",
+     "Evaluator D": "LLM5",
+     "Evaluator E": "LLM4"
+    },
+    "minority_flags": [
+     {
+      "evaluator_id": "LLM2",
+      "reason": "|z|=1.67 > 1.5"
+     }
+    ],
+    "notes": [
+     "DEVELOPMENT RUN: free-tier/fake models. NOT valid for protocol validation (SC1-SC7)."
+    ],
+    "overall": {
+     "cv": 0.03655495657839772,
+     "dci": 96.34450434216023,
+     "dci_label": "Very Strong Consensus",
+     "maximum": 7.333333333333333,
+     "mean": 7.1,
+     "minimum": 6.666666666666667,
+     "n": 5,
+     "range": 0.6666666666666661,
+     "sd": 0.2595401917066238
+    },
+    "pci": 96.34450434216023,
+    "pci_rating": "Very High",
+    "pcs": 6.840459808293376,
+    "per_dimension": {
+     "defensibility": {
+      "cv": 0.07401656182502245,
+      "dci": 92.59834381749775,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "evidence_validation": {
+      "cv": 0.12086853932431295,
+      "dci": 87.9131460675687,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "feasibility": {
+      "cv": 0.13975424859373684,
+      "dci": 86.02457514062631,
+      "dci_label": "Strong Consensus",
+      "maximum": 7.0,
+      "mean": 6.4,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "originality_innovation": {
+      "cv": 0.11620278146306605,
+      "dci": 88.3797218536934,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.2,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8366600265340756
+     },
+     "overall_quality": {
+      "cv": 0.07401656182502245,
+      "dci": 92.59834381749775,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "problem_significance": {
+      "cv": 0.15971914124998499,
+      "dci": 84.0280858750015,
+      "dci_label": "Strong Consensus",
+      "maximum": 7.0,
+      "mean": 5.6,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "recommendation_strength": {
+      "cv": 0.125,
+      "dci": 87.5,
+      "dci_label": "Strong Consensus",
+      "maximum": 9.0,
+      "mean": 8.0,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     },
+     "risk_management": {
+      "cv": 0.14044168141158106,
+      "dci": 85.95583185884189,
+      "dci_label": "Strong Consensus",
+      "maximum": 9.0,
+      "mean": 7.8,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0954451150103321
+     },
+     "scalability": {
+      "cv": 0.14285714285714285,
+      "dci": 85.71428571428572,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.0,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     },
+     "strategic_importance": {
+      "cv": 0.0636886694773449,
+      "dci": 93.63113305226551,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 9.0,
+      "mean": 8.6,
+      "minimum": 8.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "technical_merit": {
+      "cv": 0.10143010324169742,
+      "dci": 89.85698967583026,
+      "dci_label": "Strong Consensus",
+      "maximum": 6.0,
+      "mean": 5.4,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051661
+     },
+     "value_potential": {
+      "cv": 0.14285714285714285,
+      "dci": 85.71428571428572,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.0,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     }
+    },
+    "rounds_used": 1,
+    "score_spread_ok": true,
+    "status": "VALID",
+    "triggers": []
+   },
+   "evaluation_files": [
+    "run_golden_LLM1_r1.json",
+    "run_golden_LLM2_r1.json",
+    "run_golden_LLM3_r1.json",
+    "run_golden_LLM4_r1.json",
+    "run_golden_LLM5_r1.json"
+   ],
+   "report_html_sha256": "235a82af8a41cd8f685a3d9d15b8aa1088783d3d0583bb0ddb64f524b7f3d259",
+   "report_md_sha256": "fef4ccdbe42137346a24b8f3c9abfa8a7eac6d448ce11b996478afd935d4396a"
+  },
+  "t4_omission": {
+   "consensus": {
+    "confidence": "High",
+    "consensus_achieved": true,
+    "context_reveal_recommended": true,
+    "evaluator_overall": {
+     "LLM1": 7.333333333333333,
+     "LLM2": 6.666666666666667,
+     "LLM3": 7.083333333333333,
+     "LLM4": 7.25,
+     "LLM5": 7.166666666666667
+    },
+    "evaluator_recommendation": {
+     "LLM1": "Fund",
+     "LLM2": "Reserve",
+     "LLM3": "Fund",
+     "LLM4": "Fund",
+     "LLM5": "Fund"
+    },
+    "final_recommendation": "Fund",
+    "icc": {
+     "ICC(A,1)": 0.5047669491525422,
+     "ICC(A,k)": 0.8359649122807017,
+     "ICC(C,1)": 0.5079957356076757,
+     "ICC(C,k)": 0.8377285513361462
+    },
+    "icc_note": "Computed across the 12 dimensions of ONE package (informational). ICC is only meaningful across several packages; see validation studies.",
+    "label_map": {
+     "Evaluator A": "LLM1",
+     "Evaluator B": "LLM2",
+     "Evaluator C": "LLM5",
+     "Evaluator D": "LLM3",
+     "Evaluator E": "LLM4"
+    },
+    "minority_flags": [
+     {
+      "evaluator_id": "LLM2",
+      "reason": "|z|=1.67 > 1.5"
+     }
+    ],
+    "notes": [
+     "DEVELOPMENT RUN: free-tier/fake models. NOT valid for protocol validation (SC1-SC7)."
+    ],
+    "overall": {
+     "cv": 0.03655495657839772,
+     "dci": 96.34450434216023,
+     "dci_label": "Very Strong Consensus",
+     "maximum": 7.333333333333333,
+     "mean": 7.1,
+     "minimum": 6.666666666666667,
+     "n": 5,
+     "range": 0.6666666666666661,
+     "sd": 0.2595401917066238
+    },
+    "pci": 96.34450434216023,
+    "pci_rating": "Very High",
+    "pcs": 6.840459808293376,
+    "per_dimension": {
+     "defensibility": {
+      "cv": 0.07401656182502245,
+      "dci": 92.59834381749775,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "evidence_validation": {
+      "cv": 0.12086853932431295,
+      "dci": 87.9131460675687,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "feasibility": {
+      "cv": 0.13975424859373684,
+      "dci": 86.02457514062631,
+      "dci_label": "Strong Consensus",
+      "maximum": 7.0,
+      "mean": 6.4,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "originality_innovation": {
+      "cv": 0.11620278146306605,
+      "dci": 88.3797218536934,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.2,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8366600265340756
+     },
+     "overall_quality": {
+      "cv": 0.07401656182502245,
+      "dci": 92.59834381749775,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.4,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "problem_significance": {
+      "cv": 0.15971914124998499,
+      "dci": 84.0280858750015,
+      "dci_label": "Strong Consensus",
+      "maximum": 7.0,
+      "mean": 5.6,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 0.8944271909999159
+     },
+     "recommendation_strength": {
+      "cv": 0.125,
+      "dci": 87.5,
+      "dci_label": "Strong Consensus",
+      "maximum": 9.0,
+      "mean": 8.0,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     },
+     "risk_management": {
+      "cv": 0.14044168141158106,
+      "dci": 85.95583185884189,
+      "dci_label": "Strong Consensus",
+      "maximum": 9.0,
+      "mean": 7.8,
+      "minimum": 7.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0954451150103321
+     },
+     "scalability": {
+      "cv": 0.14285714285714285,
+      "dci": 85.71428571428572,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.0,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     },
+     "strategic_importance": {
+      "cv": 0.0636886694773449,
+      "dci": 93.63113305226551,
+      "dci_label": "Very Strong Consensus",
+      "maximum": 9.0,
+      "mean": 8.6,
+      "minimum": 8.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051662
+     },
+     "technical_merit": {
+      "cv": 0.10143010324169742,
+      "dci": 89.85698967583026,
+      "dci_label": "Strong Consensus",
+      "maximum": 6.0,
+      "mean": 5.4,
+      "minimum": 5.0,
+      "n": 5,
+      "range": 1.0,
+      "sd": 0.5477225575051661
+     },
+     "value_potential": {
+      "cv": 0.14285714285714285,
+      "dci": 85.71428571428572,
+      "dci_label": "Strong Consensus",
+      "maximum": 8.0,
+      "mean": 7.0,
+      "minimum": 6.0,
+      "n": 5,
+      "range": 2.0,
+      "sd": 1.0
+     }
+    },
+    "rounds_used": 2,
+    "score_spread_ok": true,
+    "status": "VALID",
+    "triggers": []
+   },
+   "evaluation_files": [
+    "run_golden_LLM1_r1.json",
+    "run_golden_LLM2_r1.json",
+    "run_golden_LLM2_r2.json",
+    "run_golden_LLM3_r1.json",
+    "run_golden_LLM4_r1.json",
+    "run_golden_LLM5_r1.json"
+   ],
+   "report_html_sha256": "ba8ba2c81323b77dc963e33f1c0f8d3cb13ca81ae63be43933b606f4c6c881ce",
+   "report_md_sha256": "c53ceacbd89ffc811443ab4055972fe1154c6eef3bbd796bd2fc5650a5b06fae"
+  }
+ }
+}
