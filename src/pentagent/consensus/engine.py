@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from pentagent.consensus import stats, triggers
+from pentagent.consensus import stats, triggers , official
 from pentagent.protocol import Protocol
 from pentagent.schemas import ConsensusResult, Evaluation
 
@@ -61,7 +61,7 @@ def compute_metrics(
         c, protocol.statistics.cv_high_confidence_max, protocol.statistics.cv_consensus_max
     )
     res.consensus_achieved = c <= protocol.statistics.cv_consensus_max
-    res.score_spread_ok = res.overall.range <= protocol.statistics.score_spread_max_points
+    res.score_spread_ok = res.overall.range <= protocol.score_spread_max()
     sb = protocol.stage_b_context_reveal
     res.context_reveal_recommended = (
         res.confidence == "Low"
@@ -73,14 +73,17 @@ def compute_metrics(
         res.per_dimension[dim] = stats.stat_block([float(e.scores[dim]) for e in evaluations], ddof)
 
     res.triggers = triggers.stat_triggers(overall, res.evaluator_recommendation, protocol)
+    res.triggers += triggers.axis_triggers(evaluations, protocol)
     res.minority_flags = triggers.minority_flags(overall, protocol)
 
-    matrix = [[float(e.scores[dim]) for e in evaluations] for dim in protocol.dimension_ids]
-    icc = stats.icc_two_way(matrix)
-    if icc:
-        res.icc = icc
-        res.icc_note = (
-            "Computed across the 12 dimensions of ONE package (informational). ICC is only "
-            "meaningful across several packages; see validation studies."
-        )
+    n_axes = len(protocol.dimension_ids)
+    if n_axes >= protocol.scoring.icc_main_axes:
+        matrix = [[float(e.scores[dim]) for e in evaluations] for dim in protocol.dimension_ids]
+        icc = stats.icc_two_way(matrix)
+        if icc:
+            res.icc = icc
+            res.icc_note = (
+                f"Computed across the {n_axes} dimensions of ONE package (informational). ICC is only "
+                "meaningful across several packages; see validation studies."
+            )
     return res
