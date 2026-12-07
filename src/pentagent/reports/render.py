@@ -36,6 +36,10 @@ def _context(res: ConsensusResult, evals: dict[str, Evaluation], protocol: Proto
         "who": who, "inv": inv, "chair": chair, "limitation": LIMITATION,
         "pct": lambda v: "n/a" if v is None else f"{v * 100:.1f}%",
         "f2": lambda v: "n/a" if v is None else f"{v:.2f}",
+        "f0": lambda v: "n/a" if v is None else f"{v:.0f}",
+        "g": lambda v: "n/a" if v is None else f"{v:g}",
+        # score colour: red (0) to green (120) across the scale; identical to the v1.0 colours on 1-10
+        "hue": lambda v: int(round((1 if v is None else v) * 120 / protocol.scale.max)),
     }
 
 
@@ -55,19 +59,43 @@ Run `{{ res.run_id }}` | protocol `{{ res.protocol_id }}` | package `{{ package.
 ## Outcome
 - **Final consensus recommendation:** {{ res.final_recommendation }}
 - Mean {{ f2(res.overall.mean) }} | SD {{ f2(res.overall.sd) }} | CV {{ pct(res.overall.cv) }} | PCS {{ f2(res.pcs) }} | PCI {{ "%.0f"|format(res.pci) }} ({{ res.pci_rating }})
-- Confidence: **{{ res.confidence }}** | Consensus achieved (CV <= {{ pct(protocol.statistics.cv_consensus_max) }}): **{{ 'yes' if res.consensus_achieved else 'no' }}** | Score spread within {{ protocol.statistics.score_spread_max_points }} points: {{ 'yes' if res.score_spread_ok else 'no' }}
+- Confidence: **{{ res.confidence }}** | Consensus achieved (CV <= {{ pct(protocol.statistics.cv_consensus_max) }}): **{{ 'yes' if res.consensus_achieved else 'no' }}** | Score spread within {{ protocol.score_spread_max() }} points: {{ 'yes' if res.score_spread_ok else 'no' }}
 - Review cycles used: {{ res.rounds_used - 1 }} | Stage-B context reveal recommended: {{ 'yes' if res.context_reveal_recommended else 'no' }} (informational)
 {% if res.triggers %}- Active triggers: {% for t in res.triggers %}{{ t.trigger }} ({{ t.detail }}){% if not loop.last %}; {% endif %}{% endfor %}
 {% endif %}{% for n in res.notes %}- Note: {{ n }}
 {% endfor %}
 
 ## Score matrix
-| Dimension | {% for e in ids %}{{ e }} | {% endfor %}mean | SD | CV | DCI |
+| {{ protocol.axis_noun|capitalize }} | {% for e in ids %}{{ e }} | {% endfor %}mean | SD | CV | DCI |
 |---|{% for e in ids %}---|{% endfor %}---|---|---|---|
-{% for r in rows %}| {{ r.name }}{% if r.flag %} (!){% endif %} | {% for s in r.scores %}{{ s }} | {% endfor %}{{ f2(r.mean) }} | {{ f2(r.sd) }} | {{ pct(r.cv) }} | {{ "%.0f"|format(r.dci) }} |
-{% endfor %}| **Overall** | {% for e in ids %}{{ f2(res.evaluator_overall[e]) }} | {% endfor %}{{ f2(res.overall.mean) }} | {{ f2(res.overall.sd) }} | {{ pct(res.overall.cv) }} | |
+{% for r in rows %}| {{ r.name }}{% if r.flag %} (!){% endif %} | {% for s in r.scores %}{{ s }} | {% endfor %}{{ f2(r.mean) }} | {{ f2(r.sd) }} | {{ pct(r.cv) }} | {{ f0(r.dci) }} |
+{% endfor %}| **{{ 'Total (sum of criteria)' if protocol.scoring.aggregation == 'sum' else 'Overall' }}** | {% for e in ids %}{{ f2(res.evaluator_overall[e]) }} | {% endfor %}{{ f2(res.overall.mean) }} | {{ f2(res.overall.sd) }} | {{ pct(res.overall.cv) }} | |
 
-(!) dimension CV above the consensus threshold. Overall scores are computed in code from the dimension scores.
+(!) {{ protocol.axis_noun }} CV above the consensus threshold. Overall scores are computed in code from the {{ protocol.axis_noun }} scores.
+{% if res.thresholds %}
+
+## Threshold check (computed in code, indicative)
+| {{ protocol.axis_noun|capitalize }} | Threshold | Median | Mean | At or above | Below | Status |
+|---|---|---|---|---|---|---|
+{% for d in protocol.dimensions if d.id in res.thresholds %}
+{% set t = res.thresholds[d.id] %}
+| {{ d.name }} | {{ g(t.threshold) }} | {{ g(t.median) }} | {{ f2(t.mean) }} | {{ t.n_meeting }} | {{ t.n_below }} | {{ t.status }} |
+{% endfor %}
+{% if res.indicative %}
+{% set ind = res.indicative %}
+
+- {{ 'Total of criteria' if ind.aggregation == 'sum' else 'Mean of axes' }}: median {{ f2(ind.median_total) }}, mean {{ f2(ind.mean_total) }}{% if ind.overall_threshold is not none %} (overall threshold {{ g(ind.overall_threshold) }}: {{ ind.total_n_meeting }} of {{ ind.evaluator_totals|length }} evaluators at or above; median {{ 'meets' if ind.median_total_meets else 'is below' }} it){% endif %}
+
+{% if ind.all_criteria_meet_by_median is not none %}
+- Every criterion meets its threshold by median: {{ 'yes' if ind.all_criteria_meet_by_median else 'no' }}
+{% endif %}
+{% if ind.median_ranking is not none %}
+- Weighted ranking figure (weights never affect thresholds): median {{ f2(ind.median_ranking) }}, mean {{ f2(ind.mean_ranking) }}
+{% endif %}
+
+*{{ ind.note }}*
+{% endif %}
+{% endif %}
 
 ## Evaluator recommendations and reliability
 | Evaluator | Model | Recommendation | Round | ERS | Verified quotes |
@@ -148,9 +176,25 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.flag{color:var(--w
 </div>
 <p class="mut">Review cycles used: {{ res.rounds_used - 1 }}. {% for t in res.triggers %}<span class="bad">{{ t.trigger }}: {{ t.detail }}.</span> {% endfor %}{% for n in res.notes %}{{ n }} {% endfor %}</p>
 <h2>Score matrix</h2>
-<table><tr><th>Dimension</th>{% for e in ids %}<th class="n">{{ e }}</th>{% endfor %}<th class="n">mean</th><th class="n">SD</th><th class="n">CV</th><th class="n">DCI</th></tr>
-{% for r in rows %}<tr><td>{{ r.name }}{% if r.flag %} <span class="flag">!</span>{% endif %}</td>{% for s in r.scores %}<td class="n"><span class="s" style="background:hsl({{ (s or 1) * 12 }},60%,{{ 40 if False else 48 }}%);color:#fff">{{ s }}</span></td>{% endfor %}<td class="n">{{ f2(r.mean) }}</td><td class="n">{{ f2(r.sd) }}</td><td class="n {{ 'flag' if r.flag }}">{{ pct(r.cv) }}</td><td class="n">{{ "%.0f"|format(r.dci) }}</td></tr>{% endfor %}
-<tr><th>Overall (computed)</th>{% for e in ids %}<th class="n">{{ f2(res.evaluator_overall[e]) }}</th>{% endfor %}<th class="n">{{ f2(res.overall.mean) }}</th><th class="n">{{ f2(res.overall.sd) }}</th><th class="n">{{ pct(res.overall.cv) }}</th><th></th></tr></table>
+<table><tr><th>{{ protocol.axis_noun|capitalize }}</th>{% for e in ids %}<th class="n">{{ e }}</th>{% endfor %}<th class="n">mean</th><th class="n">SD</th><th class="n">CV</th><th class="n">DCI</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}{% if r.flag %} <span class="flag">!</span>{% endif %}</td>{% for s in r.scores %}<td class="n"><span class="s" style="background:hsl({{ hue(s) }},60%,{{ 40 if False else 48 }}%);color:#fff">{{ s }}</span></td>{% endfor %}<td class="n">{{ f2(r.mean) }}</td><td class="n">{{ f2(r.sd) }}</td><td class="n {{ 'flag' if r.flag }}">{{ pct(r.cv) }}</td><td class="n">{{ f0(r.dci) }}</td></tr>{% endfor %}
+<tr><th>{{ 'Total (sum of criteria)' if protocol.scoring.aggregation == 'sum' else 'Overall (computed)' }}</th>{% for e in ids %}<th class="n">{{ f2(res.evaluator_overall[e]) }}</th>{% endfor %}<th class="n">{{ f2(res.overall.mean) }}</th><th class="n">{{ f2(res.overall.sd) }}</th><th class="n">{{ pct(res.overall.cv) }}</th><th></th></tr></table>
+{% if res.thresholds %}
+<h2>Threshold check (computed in code, indicative)</h2>
+<table><tr><th>{{ protocol.axis_noun|capitalize }}</th><th class="n">Threshold</th><th class="n">Median</th><th class="n">Mean</th><th class="n">At or above</th><th class="n">Below</th><th>Status</th></tr>
+{% for d in protocol.dimensions if d.id in res.thresholds %}
+{% set t = res.thresholds[d.id] %}
+<tr><td>{{ d.name }}</td><td class="n">{{ g(t.threshold) }}</td><td class="n">{{ g(t.median) }}</td><td class="n">{{ f2(t.mean) }}</td><td class="n">{{ t.n_meeting }}</td><td class="n">{{ t.n_below }}</td><td class="{{ 'flag' if t.status != 'meets' }}">{{ t.status }}</td></tr>
+{% endfor %}
+</table>
+{% if res.indicative %}
+{% set ind = res.indicative %}
+<p>{{ 'Total of criteria' if ind.aggregation == 'sum' else 'Mean of axes' }}: median {{ f2(ind.median_total) }}, mean {{ f2(ind.mean_total) }}{% if ind.overall_threshold is not none %} (overall threshold {{ g(ind.overall_threshold) }}: {{ ind.total_n_meeting }} of {{ ind.evaluator_totals|length }} evaluators at or above; median {{ 'meets' if ind.median_total_meets else 'is below' }} it){% endif %}.
+{% if ind.all_criteria_meet_by_median is not none %}Every criterion meets its threshold by median: {{ 'yes' if ind.all_criteria_meet_by_median else 'no' }}.{% endif %}
+{% if ind.median_ranking is not none %}Weighted ranking figure (weights never affect thresholds): median {{ f2(ind.median_ranking) }}, mean {{ f2(ind.mean_ranking) }}.{% endif %}</p>
+<p class="mut"><i>{{ ind.note }}</i></p>
+{% endif %}
+{% endif %}
 <h2>Evaluators</h2>
 <table><tr><th>Evaluator</th><th>Model</th><th>Recommendation</th><th class="n">Round</th><th class="n">ERS</th><th class="n">Verified quotes</th></tr>
 {% for e in ids %}<tr><td>{{ e }}</td><td>{{ evals[e].model }}</td><td>{{ evals[e].output.recommendation }}</td><td class="n">{{ evals[e].round }}</td><td class="n">{{ "%.0f"|format(evals[e].reliability.ers) }}</td><td class="n">{{ evals[e].verified_quotes }}/{{ evals[e].total_quotes }}</td></tr>{% endfor %}</table>
