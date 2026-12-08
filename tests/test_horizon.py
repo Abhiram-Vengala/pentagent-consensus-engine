@@ -110,7 +110,7 @@ def test_off_step_or_out_of_range_rejected(horizon, horizon_package, bad):
 
 
 def test_research_rejects_fractional_scores(protocol, package):
-    from tests.test_validators import make_output
+    from test_validators import make_output
     r = v.validate_evaluation(make_output(protocol, package, 7.5), protocol, package)
     assert not r.ok and any("multiple of" in e for e in r.errors)
 

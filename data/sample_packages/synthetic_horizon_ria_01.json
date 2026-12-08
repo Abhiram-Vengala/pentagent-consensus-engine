@@ -1,0 +1,47 @@
+{
+  "package_id": "synthetic_horizon_ria_01",
+  "title": "AgriSense-X: adaptive soil sensing for precision irrigation (synthetic Part B excerpt)",
+  "subject": "Horizon Europe RIA proposal, Part B (synthetic test data)",
+  "metadata": {
+    "note": "SYNTHETIC test data written for engine development; not a real proposal or call",
+    "action_type": "RIA",
+    "stage": "full_application"
+  },
+  "sections": [
+    {
+      "id": "B-1.1",
+      "title": "1.1 Objectives and ambition",
+      "text": "AgriSense-X will develop a low-cost soil sensing network whose sampling rate adapts to field conditions. The overall goal is to cut irrigation water use on smallholder farms by 20 percent without reducing yield. Four objectives follow: build an adaptive sampling algorithm, validate it in laboratory and field trials, integrate it with open irrigation controllers, and demonstrate it on 60 farms in three countries. Fixed-rate sensors waste battery and miss rapid moisture changes, and this gap is what the project addresses."
+    },
+    {
+      "id": "B-1.2",
+      "title": "1.2 Methodology",
+      "text": "The adaptive sampler uses a moisture model that raises the sampling rate when forecast uncertainty grows. A six-week laboratory test in controlled soil columns needed 31 percent fewer samples than a fixed-rate sensor at the same error. Field behaviour under real rainfall, salinity and sensor drift has not yet been tested. Co-design workshops include women farmers, who manage irrigation on many target farms. All sensor data will be published openly under a CC-BY licence with documented metadata."
+    },
+    {
+      "id": "B-2.1",
+      "title": "2.1 Expected outcomes and impact pathways",
+      "text": "The project contributes to the expected outcome of more efficient water use in agriculture. Three measurable indicators are defined: a 20 percent reduction in irrigation water on trial farms, 500 sensors deployed by month 36, and three policy briefs for regional water authorities. Adoption after the project assumes that farmer cooperatives will fund replacement sensors from the water savings. The cost of a replacement sensor is estimated at about 40 euros, and no business model has yet been tested with cooperatives."
+    },
+    {
+      "id": "B-2.2",
+      "title": "2.2 Dissemination, exploitation and communication",
+      "text": "Results will be published in open-access journals and presented at two agricultural engineering conferences. The sensor manufacturer partner will prepare a commercial product line based on the project hardware design. Exploitation rights follow the consortium agreement, and the algorithm will be released under an open-source licence. Communication uses farmer cooperative newsletters and demonstration days at the trial farms in each country."
+    },
+    {
+      "id": "B-3.1",
+      "title": "3.1 Work plan",
+      "text": "The 36-month plan has five work packages: management, algorithm development, hardware and integration, field trials, and exploitation and dissemination. Milestones include a laboratory prototype at month 9, a field-ready sensor at month 18 and completed trials on 60 farms at month 32. The field trials start at month 19, which leaves nine months to complete data collection across three growing seasons. Effort is concentrated in the algorithm and field trial packages."
+    },
+    {
+      "id": "B-3.2",
+      "title": "3.2 Risk management",
+      "text": "Five main risks are tracked in a risk register reviewed every quarter. Sensor failure in the field is mitigated by a spare stock of 20 percent and a remote diagnostic mode. Farmer recruitment may fall short, so each country partner has a reserve list of cooperatives. Weak mobile connectivity on remote farms is addressed with local data storage and delayed upload. Risks of regulatory delay for the controller interface are rated low and have no specific mitigation."
+    },
+    {
+      "id": "B-3.3",
+      "title": "3.3 Consortium",
+      "text": "The consortium has five partners from four countries: a university leading the algorithm work, a sensor manufacturer, an irrigation controller company, a network of farmer cooperatives, and a non-profit organisation experienced in smallholder training. The university has published extensively on environmental sensing. Each partner has a defined role in the work plan. The consortium contains no partner with agricultural economics expertise, although the adoption pathway depends on farm-level cost and benefit analysis."
+    }
+  ]
+}

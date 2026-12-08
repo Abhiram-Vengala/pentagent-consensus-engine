@@ -12,11 +12,11 @@ An overall average can hide a split around a threshold, so these look at each ax
 """
 from __future__ import annotations
 
-from collections.abc import Mapping , Sequence
+from collections.abc import Mapping, Sequence
 
 from pentagent.consensus import stats
 from pentagent.protocol import Protocol
-from pentagent.schemas import MinorityFlag, TriggerHit , Evaluation
+from pentagent.schemas import Evaluation, MinorityFlag, TriggerHit
 
 
 def stat_triggers(
@@ -39,7 +39,7 @@ def stat_triggers(
 
     zs = dict(zip(ids, stats.zscores(xs, ddof)))
     med = stats.median(xs)
-    limit = protocol.outliner_points()
+    limit = protocol.outlier_points()  # absolute points, or a fraction of the overall span
     t2: dict[str, str] = {}
     for i in ids:
         if abs(zs[i]) >= protocol.triggers.outlier_z:
@@ -89,6 +89,7 @@ def minority_flags(overall: Mapping[str, float], protocol: Protocol) -> list[Min
             flags.append(MinorityFlag(evaluator_id=i, reason="; ".join(reasons)))
     return flags
 
+
 def axis_triggers(evaluations: Sequence[Evaluation], protocol: Protocol) -> list[TriggerHit]:
     """Per-axis re-review triggers A1-A3. Returns [] unless the protocol turns them on."""
     sc = protocol.scoring
@@ -98,18 +99,19 @@ def axis_triggers(evaluations: Sequence[Evaluation], protocol: Protocol) -> list
     for d in protocol.dimensions:
         vals = {e.evaluator_id: float(e.scores[d.id]) for e in evaluations}
         xs = list(vals.values())
-        lo , hi = min(xs) , max(xs)
+        lo, hi = min(xs), max(xs)
 
         if sc.axis_range_max_points is not None and hi - lo > sc.axis_range_max_points:
-            ends = sorted(i for i , v in vals.items() if v in (lo,hi))
+            ends = sorted(i for i, v in vals.items() if v in (lo, hi))
             hits.append(TriggerHit(
                 trigger="A1",
-                detail= f"{d.id}: scores range {lo:g}-{hi:g} ({hi - lo:g} points) > {sc.axis_range_max_points:g}",
+                detail=f"{d.id}: scores range {lo:g}-{hi:g} ({hi - lo:g} points) > {sc.axis_range_max_points:g}",
                 evaluators=ends,
             ))
-        if sc.threshold_staddle and d.threshold is not None:
-            below = sorted( i for i , v in vals.items() if v < d.threshold)
-            meets = sorted( i for i , v in vals.items() if v >= d.threshold)
+
+        if sc.threshold_straddle and d.threshold is not None:
+            below = sorted(i for i, v in vals.items() if v < d.threshold)
+            meets = sorted(i for i, v in vals.items() if v >= d.threshold)
             if below and meets:
                 # re-review the smaller side; on a tie (only possible with an even panel) the side below
                 minority = below if len(below) <= len(meets) else meets
@@ -120,9 +122,9 @@ def axis_triggers(evaluations: Sequence[Evaluation], protocol: Protocol) -> list
                     evaluators=minority,
                 ))
 
-        if sc.axis_outliner_points_from_median is not None :
+        if sc.axis_outlier_points_from_median is not None:
             med = stats.median(xs)
-            far = sorted( i for i , v in vals.items() if abs(v-med) >= sc.axis_outliner_points_from_median)
+            far = sorted(i for i, v in vals.items() if abs(v - med) >= sc.axis_outlier_points_from_median)
             if far:
                 hits.append(TriggerHit(
                     trigger="A3",

@@ -78,7 +78,7 @@ class AgentManager:
 
     def _scale_meta(self) -> dict:
         p = self.protocol
-        return{
+        return {
             "scale": {"min": p.scale.min, "max": p.scale.max, "step": p.scale.step},
             "aggregation": p.scoring.aggregation,
             "thresholds": {d.id: d.threshold for d in p.dimensions if d.threshold is not None},

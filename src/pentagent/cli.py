@@ -75,7 +75,7 @@ def run(
             f"mean {c.overall.mean:.2f} | SD {c.overall.sd:.2f} | CV {c.overall.cv:.1%} | PCS {c.pcs:.2f} | "
             f"confidence {c.confidence} | cycles {c.rounds_used - 1} | recommendation: {c.final_recommendation}"
         )
-        for dim , t in c.thresholds.items():
+        for dim, t in c.thresholds.items():
             typer.echo(f"threshold {dim}: median {t.median:g} vs {t.threshold:g} -> {t.status} "
                        f"({t.n_meeting} at or above, {t.n_below} below)")
         if c.indicative and c.indicative.overall_threshold is not None:

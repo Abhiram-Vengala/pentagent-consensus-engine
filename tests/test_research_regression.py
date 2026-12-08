@@ -44,7 +44,9 @@ async def test_research_run_matches_v1_0(case, protocol, package, tmp_path):
     for k, v in want["consensus"].items():
         assert got[k] == v, k
     for name in ("report.md", "report.html"):
-        sha = hashlib.sha256((res.run_dir / "report" / name).read_bytes()).hexdigest()
+        # Windows writes text files with \r\n; the reference checksums were taken with \n, so ignore line endings
+        raw = (res.run_dir / "report" / name).read_bytes().replace(b"\r\n", b"\n")
+        sha = hashlib.sha256(raw).hexdigest()
         assert sha == want["report_" + name.split(".")[1] + "_sha256"], name
     assert sorted(p.name for p in (res.run_dir / "evaluations").glob("*.json")) == want["evaluation_files"]
     assert got["thresholds"] == {} and got["indicative"] is None

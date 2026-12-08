@@ -18,29 +18,33 @@ NOTE = (
     "must be checked against the call's official documents."
 )
 
-def threshold_checks(evaluations:Sequence[Evaluation],protocol: Protocol) -> dict[str , ThresholdCheck]:
-    out: dict[str,ThresholdCheck] = {}
+
+def threshold_checks(evaluations: Sequence[Evaluation], protocol: Protocol) -> dict[str, ThresholdCheck]:
+    out: dict[str, ThresholdCheck] = {}
     for d in protocol.dimensions:
         if d.threshold is None:
             continue
         vals = {e.evaluator_id: float(e.scores[d.id]) for e in evaluations}
         xs = list(vals.values())
-        below = sorted(i for i , v in vals.items() if v < d.threshold)
+        below = sorted(i for i, v in vals.items() if v < d.threshold)
         n_meeting = len(vals) - len(below)
         med = stats.median(xs)
         out[d.id] = ThresholdCheck(
             threshold=d.threshold,
-            median = med,
-            mean = stats.mean(xs),
-            n_meeting= n_meeting,
+            median=med,
+            mean=stats.mean(xs),
+            n_meeting=n_meeting,
             n_below=len(below),
-            status = "meets" if not below else ("below" if n_meeting == 0 else "split"),
-            median_meets=med>=d.threshold,
+            status="meets" if not below else ("below" if n_meeting == 0 else "split"),
+            median_meets=med >= d.threshold,
             evaluators_below=below,
         )
     return out
 
-def indicative_result(evaluations:Sequence[Evaluation], protocol: Protocol , checks: dict[str,ThresholdCheck]) -> IndicativeResult | None:
+
+def indicative_result(
+    evaluations: Sequence[Evaluation], protocol: Protocol, checks: dict[str, ThresholdCheck]
+) -> IndicativeResult | None:
     if not protocol.has_criteria_rules:
         return None
     sc = protocol.scoring
@@ -51,12 +55,12 @@ def indicative_result(evaluations:Sequence[Evaluation], protocol: Protocol , che
         evaluator_totals=totals,
         mean_total=stats.mean(xs),
         median_total=stats.median(xs),
-        note = NOTE,
+        note=NOTE,
     )
     if sc.overall_threshold is not None:
         res.overall_threshold = sc.overall_threshold
         res.total_n_meeting = sum(1 for x in xs if x >= sc.overall_threshold)
-        res.median_total_meets = res.median_total_meets >= sc.overall_threshold
+        res.median_total_meets = res.median_total >= sc.overall_threshold
     if checks:
         res.all_criteria_meet_by_median = all(c.median_meets for c in checks.values())
     if protocol.has_weights:

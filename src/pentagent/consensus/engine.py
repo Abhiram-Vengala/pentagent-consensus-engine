@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from pentagent.consensus import stats, triggers , official
+from pentagent.consensus import official, stats, triggers
 from pentagent.protocol import Protocol
 from pentagent.schemas import ConsensusResult, Evaluation
 
@@ -73,11 +73,15 @@ def compute_metrics(
         res.per_dimension[dim] = stats.stat_block([float(e.scores[dim]) for e in evaluations], ddof)
 
     res.triggers = triggers.stat_triggers(overall, res.evaluator_recommendation, protocol)
-    res.triggers += triggers.axis_triggers(evaluations, protocol)
+    res.triggers += triggers.axis_triggers(evaluations, protocol)  # [] unless the protocol enables A1-A3
     res.minority_flags = triggers.minority_flags(overall, protocol)
 
+    if protocol.has_criteria_rules:  # thresholds / totals / ranking weights, all computed in code
+        res.thresholds = official.threshold_checks(evaluations, protocol)
+        res.indicative = official.indicative_result(evaluations, protocol, res.thresholds)
+
     n_axes = len(protocol.dimension_ids)
-    if n_axes >= protocol.scoring.icc_main_axes:
+    if n_axes >= protocol.scoring.icc_min_axes:
         matrix = [[float(e.scores[dim]) for e in evaluations] for dim in protocol.dimension_ids]
         icc = stats.icc_two_way(matrix)
         if icc:
