@@ -1,0 +1,32 @@
+{
+  "catalogue_version": "sample-0.1",
+  "label": "Sample catalogue, not live from the EU portal",
+  "calls": [
+    {
+      "call_id": "sample-ria-2026",
+      "title": "Sample RIA call (illustrative)",
+      "programme": "Horizon Europe",
+      "action_type": "RIA",
+      "stage": "full_application",
+      "status": "available",
+      "protocol_id": "horizon-ria-v1.0",
+      "default_sample_id": "synthetic_horizon_ria_01",
+      "topics": [{"topic_id": "sample-ria-topic-1", "title": "Sample topic A: precision agriculture sensing"}],
+      "destinations": [{"destination_id": "sample-ria-dest-1", "title": "Sample destination: resilient food systems"}]
+    },
+    {
+      "call_id": "sample-research-grant",
+      "title": "Research grant, 12-dimension evaluation",
+      "programme": "Research use case",
+      "action_type": "Grant",
+      "stage": "single",
+      "status": "available",
+      "protocol_id": "grant-v1.0",
+      "default_sample_id": "synthetic_grant_01",
+      "topics": [{"topic_id": "sample-grant-topic-1", "title": "Sample topic: soil-moisture sensing"}],
+      "destinations": [{"destination_id": "sample-grant-dest-1", "title": "General funding decision"}]
+    },
+    {"call_id": "sample-ia-2026", "title": "Sample IA call", "action_type": "IA", "status": "planned", "note": "Framework arrives with the Phase 3 registry"},
+    {"call_id": "sample-eic-2026", "title": "Sample EIC Accelerator call", "action_type": "EIC", "status": "planned", "note": "Framework arrives with the Phase 3 registry"}
+  ]
+}

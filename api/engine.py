@@ -1,0 +1,228 @@
+"""The only module that imports the Pentagent engine.
+
+Names the spec places in a known module are looked up there first. For names whose
+module the spec does not give (load_profile, Profile, load_run_inputs,
+ReplayProvider) the installed ``pentagent`` package is searched.
+Run ``python check_engine.py`` to see where each one was found.
+"""
+from __future__ import annotations
+
+import dataclasses
+import functools
+import hashlib
+import importlib
+import json
+import pkgutil
+from pathlib import Path
+from typing import Any
+
+_PREFERRED: dict[str, tuple[str, ...]] = {
+    "run_pipeline": ("pentagent.orchestration.runner",),
+    "InformationPackage": ("pentagent.schemas",),
+    "Section": ("pentagent.schemas",),
+    "check_package": ("pentagent.validation.package",),
+    "load_protocol": ("pentagent.protocol",),
+    "verify_run": ("pentagent.audit.store",),
+    "load_env": ("pentagent.envfile",),
+    "load_profile": ("pentagent.profile", "pentagent.profiles", "pentagent.config",
+                     "pentagent.providers"),
+    "Profile": ("pentagent.profile", "pentagent.profiles", "pentagent.config",
+                "pentagent.schemas", "pentagent.providers"),
+    "load_run_inputs": ("pentagent.orchestration.replay", "pentagent.orchestration.runner",
+                        "pentagent.audit.store", "pentagent.providers.replay"),
+    "ReplayProvider": ("pentagent.providers.replay", "pentagent.providers",
+                       "pentagent.orchestration.replay"),
+}
+
+
+@functools.lru_cache(maxsize=None)
+def get(name: str) -> Any:
+    for module_name in _PREFERRED.get(name, ()):
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+        if hasattr(module, name):
+            return getattr(module, name)
+    package = importlib.import_module("pentagent")
+    for info in pkgutil.walk_packages(package.__path__, "pentagent."):
+        if info.name.endswith("__main__"):
+            continue
+        try:
+            module = importlib.import_module(info.name)
+        except Exception:  # an unrelated optional module must not stop the search
+            continue
+        if hasattr(module, name):
+            return getattr(module, name)
+    raise ImportError(f"'{name}' was not found anywhere in the pentagent package")
+
+
+def to_plain(value: Any) -> Any:
+    """Turn engine objects (Pydantic, dataclass, Path...) into JSON-ready data."""
+    if hasattr(value, "model_dump"):
+        return value.model_dump(mode="json")
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return to_plain(dataclasses.asdict(value))
+    if isinstance(value, dict):
+        return {str(k): to_plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [to_plain(v) for v in value]
+    if isinstance(value, Path):
+        return str(value)
+    return value
+
+
+def make_package(data: dict) -> Any:
+    return get("InformationPackage").model_validate(data)
+
+
+def check_package(package: Any) -> dict:
+    report = get("check_package")(package)
+    data = to_plain(report)
+    data["ok"] = bool(getattr(report, "ok", not data.get("problems")))  # a property on the engine type
+    return data
+
+
+def load_protocol(name: Any) -> Any:
+    return get("load_protocol")(name)
+
+
+def protocol_sha256(protocol: Any) -> str:
+    attr = getattr(protocol, "sha256", None)
+    if callable(attr):
+        return attr()
+    if isinstance(attr, str):
+        return attr
+    canonical = json.dumps(to_plain(protocol), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def framework_summary(protocol: Any) -> dict:
+    data = to_plain(protocol)
+    scale = data.get("scale") or {}
+    scoring = data.get("scoring") or {}
+    noun = data.get("axis_noun") or "criterion"
+    plural = data.get("axis_noun_plural") or getattr(protocol, "axis_noun_plural", None)
+    if not isinstance(plural, str):
+        plural = "criteria" if noun.lower() == "criterion" else f"{noun}s"
+    threshold = scoring.get("overall_threshold", data.get("overall_threshold"))
+    provenance = data.get("provenance") or {}
+    return {
+        "protocol_id": data.get("protocol_id"),
+        "axis_noun_plural": plural,
+        "scale": {k: scale.get(k) for k in ("min", "max", "step")},
+        "overall_threshold": threshold,
+        "aggregation": scoring.get("aggregation", data.get("aggregation")),
+        "criteria": [
+            {k: d.get(k) for k in ("id", "name", "threshold", "weight")}
+            for d in data.get("dimensions", [])
+        ],
+        "provenance": {"status": provenance.get("status")},
+    }
+
+
+def load_env() -> None:
+    get("load_env")()
+
+
+def load_profile(name: str) -> Any:
+    return get("load_profile")(name)
+
+
+def validate_profile(data: dict) -> Any:
+    return get("Profile").model_validate(data)
+
+
+def profile_evaluators(profile: Any) -> list[dict]:
+    """[{id, provider, model, is_chair, api_key_env}] for the five evaluators."""
+    data = to_plain(profile)
+    raw = data.get("evaluators") or []
+    if isinstance(raw, dict):
+        raw = [{"id": key, **value} for key, value in raw.items()]
+    chair = data.get("chair") or data.get("chair_id") or "LLM1"
+    if isinstance(chair, dict):
+        chair = chair.get("id", "LLM1")
+    result = []
+    for item in raw:
+        eid = item.get("id") or item.get("evaluator_id")
+        result.append({
+            "id": eid,
+            "provider": item.get("provider"),
+            "model": item.get("model") or item.get("model_id"),
+            "is_chair": eid == chair,
+            "api_key_env": item.get("api_key_env"),
+        })
+    return result
+
+
+def set_evaluator_options(profile: Any, evaluator_id: str, options: dict) -> Any:
+    data = to_plain(profile)
+    evaluators = data.get("evaluators")
+    if isinstance(evaluators, dict):
+        target = evaluators.get(evaluator_id)
+    else:
+        target = next((e for e in evaluators or []
+                       if (e.get("id") or e.get("evaluator_id")) == evaluator_id), None)
+    if target is None:
+        raise ValueError(f"profile has no evaluator {evaluator_id}")
+    target["options"] = {**(target.get("options") or {}), **options}
+    return validate_profile(data)
+
+
+async def run_pipeline(package, protocol, profile, runs_root: Path, **kwargs):
+    return await get("run_pipeline")(package, protocol, profile, runs_root, **kwargs)
+
+
+def verify_run(run_dir: Path) -> list[str]:
+    return [str(problem) for problem in get("verify_run")(run_dir)]
+
+
+def _read_inputs_file(run_dir: Path, stem: str) -> dict | None:
+    for suffix in (".json", ".yaml", ".yml"):
+        path = run_dir / "inputs" / f"{stem}{suffix}"
+        if path.exists():
+            text = path.read_text(encoding="utf-8")
+            if suffix == ".json":
+                return json.loads(text)
+            import yaml
+            return yaml.safe_load(text)
+    return None
+
+
+def load_recorded(run_dir: Path) -> dict:
+    """package, protocol, profile and shuffle_seed of a sealed run."""
+    loaded = get("load_run_inputs")(run_dir)
+    if isinstance(loaded, dict):
+        package, protocol = loaded["package"], loaded["protocol"]
+        config = loaded.get("config") or loaded.get("run_config") or {}
+    else:
+        package, protocol, config = loaded[0], loaded[1], loaded[2]
+    config = to_plain(config)
+    if isinstance(package, dict):
+        package = make_package(package)
+    if isinstance(protocol, (dict, str)):
+        protocol = load_protocol(protocol)
+    profile = config.get("profile")
+    if not isinstance(profile, dict):
+        profile = _read_inputs_file(run_dir, "profile")
+    if profile is None:
+        raise ValueError("the recorded run has no readable profile in inputs/")
+    seed = config.get("shuffle_seed")
+    if seed is None:
+        seed = (_read_inputs_file(run_dir, "run_config") or {}).get("shuffle_seed")
+    return {"package": package, "protocol": protocol,
+            "profile": validate_profile(profile), "shuffle_seed": seed}
+
+
+def without_limits(profile: Any) -> Any:
+    """For replay only: no provider is called, so rate limits and backoff would only stall the demo."""
+    data = to_plain(profile)
+    data["backoff_base_s"] = 0.0
+    for evaluator in data["evaluators"]:
+        evaluator["rpm"] = evaluator["tpm"] = None
+    return validate_profile(data)
+
+
+def replay_providers(run_dir: Path, evaluator_ids: list[str]) -> dict:
+    provider = get("ReplayProvider")
+    return {eid: provider(run_dir, eid) for eid in evaluator_ids}

@@ -27,7 +27,7 @@ evaluators:
     tpm: 8000                        # Groq free plan; packages must stay short
   - id: LLM3
     provider: openai_compat
-    model: qwen/qwen3.8-27b          # verify in Groq console
+    model: openai/gpt-oss-20b
     api_key_env: GROQ_API_KEY
     options: {vendor: groq, strict_schema: true}
     temperature: 0.2
@@ -36,11 +36,11 @@ evaluators:
     tpm: 8000
   - id: LLM4
     provider: openai_compat
-    model: baidu/ernie-5.5-flash-preview:free
+    model: meta/muse-ember-1.1:free
     api_key_env: OPENROUTER_API_KEY
     options: {vendor: openrouter, json_mode_only: true}
     temperature: 0.2
-    max_tokens: 6000
+    max_tokens: 8000
     rpm: 20
   - id: LLM5
     provider: openai_compat
