@@ -63,11 +63,19 @@ export interface Proposal {
   topic_title: string;
   destination_title: string;
   protocol_id: string;
+  flow: "documents" | "sample";
   latest_version: number;
   latest_run_status: RunStatus | null;
 }
 export type HistoryItem = Proposal & { versions: Version[]; runs: RunSummary[] };
 export interface ProposalDetail { proposal: Proposal; versions: Version[]; runs: RunSummary[] }
+export interface ProfileInfo {
+  name: string; label: string; live: boolean; development: boolean;
+  models: { id: string; model: string }[]; key_vars: string[]; missing_keys: string[]; priced: boolean;
+}
+export interface RunCost {
+  usd: number; input_tokens: number; output_tokens: number; calls: number; calls_without_cost: number; note: string;
+}
 export interface ReplaySource { source_run_id: string; label: string }
 
 export interface RunHeader {
@@ -79,6 +87,8 @@ export interface RunHeader {
   version: number;
   proposal_id: string;
   proposal_title: string;
+  version_id: string;
+  flow: "documents" | "sample";
   call_title: string;
   topic_title: string;
   destination_title: string;
@@ -125,6 +135,7 @@ export interface Chair {
   other: Record<string, unknown>;
 }
 export interface RunResult extends RunHeader {
+  cost?: RunCost | null;
   framework: Framework;
   invalid_reasons: unknown[];
   final_recommendation: string | null;
@@ -140,7 +151,18 @@ export interface RunResult extends RunHeader {
   chair: Chair;
   criteria: ResultCriterion[];
   evaluators: ResultEvaluator[];
+  traceability: Traceability | null;
 }
+export interface Traceability {
+  status: string;
+  framework_id: string | null;
+  topic_id: string | null;
+  topic_sha256: string | null;
+  sources: { sha256: string; title: string; url: string; retrieved_at: string; origin: string }[];
+  warnings: string[];
+  rules: Quote[];
+}
+export interface Quote { rule: string; document: string; page: number; quote: string; sha256: string }
 export interface CompareSide {
   run_id: string;
   version: number;
@@ -169,4 +191,149 @@ export interface Comparison {
   aggregation: string | null;
   warnings: string[];
   label: string;
+}
+
+export interface Opportunity {
+  topic_id: string;
+  title: string;
+  programme: string;
+  cluster: string;
+  destination: string;
+  destination_note: string;
+  call_id: string;
+  call_title: string;
+  action_type: string;
+  status: string;
+  status_note: string;
+  opening_date: string;
+  deadlines: string[];
+  two_stage: boolean;
+  lump_sum: boolean;
+  budget_total: string;
+  contribution_range: string;
+  scope_text: string;
+  expected_outcomes_text: string;
+  conditions_text: string;
+  documents: { kind: string; title: string; url: string }[];
+  source: string;
+  source_url: string;
+  source_sha256: string;
+  source_pages: number[];
+  fetched_at: string;
+}
+export type OpportunityRow = Pick<Opportunity, "topic_id" | "title" | "call_id" | "cluster" | "destination" |
+  "action_type" | "status" | "deadlines" | "two_stage">;
+export interface Resolved {
+  kind: "topic" | "call";
+  identifier: string;
+  notes: string[];
+  source: string;
+  fetched_at: string;
+  opportunity?: Opportunity;
+  topics?: Opportunity[];
+}
+export interface Facets {
+  work_programmes: { id: string; label: string; period: string }[];
+  offline: boolean;
+  stored_topics: number;
+}
+export interface Rule { sentence: string; keywords: string[] }
+export interface SourceDoc {
+  sha256: string; kind: string; url: string; title: string; period: string;
+  size: number; retrieved_at: string; origin: string;
+}
+export interface Job {
+  id: string;
+  topic_id: string;
+  stage: string;
+  state: "RUNNING" | "READY" | "FAILED";
+  steps: { name: string; state: string; message: string }[];
+  error: string | null;
+  error_code: string | null;
+  excerpt: string;
+  framework_id: string | null;
+  needs_upload: string[];
+  template_url: string;
+  rules: Rule[];
+  sources: SourceDoc[];
+}
+export interface FrameworkRecord {
+  id: string;
+  status: "auto_extracted" | "verified" | "rejected" | "fallback_default";
+  protocol_id: string;
+  protocol_sha256: string;
+  verified_by: string | null;
+  verified_at: string | null;
+  action_type: string;
+  stage: string;
+  period: string;
+  criteria: {
+    id: string; name: string; threshold: number | null; weight: number;
+    aspects: string[]; aspect_pages: number[];
+  }[];
+  numbers: Record<string, { value: number | null; quote: string; page: number }>;
+  scale: { min: number; max: number; step: number };
+  overall_threshold: number | null;
+  checks: {
+    warnings: string[]; numbers_missing?: string[]; seed_differences?: string[];
+    aspects_machine_readable?: boolean; step?: string; descriptors?: string; changed_since_previous?: string[];
+  };
+  source: { sha256: string; title: string; url: string; retrieved_at: string; origin: string };
+  extracted_at: string;
+}
+export interface DocumentInfo {
+  id: string;
+  version_no: number;
+  role: "draft" | "template";
+  filename: string;
+  sha256: string;
+  size: number;
+  status: "READY" | "FAILED";
+  created_at: string;
+  warnings: string[];
+  stats: { pages: number | null; words: number; headings: number; tables: number } | null;
+}
+export interface Issue {
+  code: string;
+  severity: "action_required" | "warning";
+  message: string;
+  suggestion: string;
+  template_ref: string;
+  template_excerpt: string;
+  draft_ref: { block: number; page: number | null; excerpt: string } | null;
+}
+export interface CompatReport {
+  status: "passed" | "warning" | "action_required";
+  counts: { action_required: number; warning: number };
+  sections: {
+    number: string; title: string; level: number; optional: boolean; matched: boolean;
+    draft_title: string | null; draft_page: number | null; word_count: number;
+  }[];
+  criteria: { id: string; criterion: string; covered: boolean; sections: string[] }[];
+  issues: Issue[];
+  disclaimer: string;
+  package: { sections: number; omitted_empty: string[]; est_tokens: number; injection_hits: unknown[]; problems: unknown[] };
+  draft_filename: string;
+  draft_version: number;
+  stale?: boolean;
+}
+export interface TemplateState {
+  available: boolean;
+  download_url: string;
+  error?: string;
+  origin?: string;
+  retrieved_at?: string;
+  sha256?: string;
+  title?: string;
+  sections?: { number: string; title: string; level: number; optional: boolean }[];
+  tables?: string[];
+}
+export interface Workspace {
+  proposal: ProposalDetail;
+  stage: string;
+  opportunity: Opportunity;
+  framework: FrameworkRecord | null;
+  documents: DocumentInfo[];
+  template: TemplateState;
+  report: CompatReport | null;
 }

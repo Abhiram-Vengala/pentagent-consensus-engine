@@ -1,0 +1,44 @@
+{
+  "note": "Hand-maintained. Addresses were seen on official EU pages or in search results on 10 December 2026. Add a new period here when a new work programme is published.",
+  "periods": {
+    "2026-2027": {
+      "general_annexes": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2026-2027/wp-15-general-annexes_horizon-2026-2027_en.pdf",
+      "work_programmes": {
+        "HORIZON-CL2": "https://research-and-innovation.ec.europa.eu/document/download/c57a75c6-f935-4e99-b18b-b8c107a3605d_en",
+        "HORIZON-CL3": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2026-2027/wp-6-civil-security-for-society_horizon-2026-2027_en.pdf",
+        "HORIZON-CL4": "https://research-and-innovation.ec.europa.eu/document/download/87a8c19b-2643-49ec-8d07-37781ceb516e_en",
+        "HORIZON-CL5": "https://research-and-innovation.ec.europa.eu/document/download/1e480813-74f9-4ebf-a189-3c743de95e7e_en",
+        "HORIZON-CL6": "https://research-and-innovation.ec.europa.eu/document/download/44106caa-ed7a-42bf-ae57-aaab91778602_en",
+        "HORIZON-EIE": "https://research-and-innovation.ec.europa.eu/document/download/2049ffe7-b712-4da8-98a9-72b45606e72d_en",
+        "HORIZON-HLTH": "https://research-and-innovation.ec.europa.eu/document/download/36c7287d-d38f-4a96-94ca-0dfce1375a48_en",
+        "HORIZON-INFRA": "https://research-and-innovation.ec.europa.eu/document/download/2cfb4384-7ce4-4bbf-8394-ac64f1aef453_en",
+        "HORIZON-MISS": "https://research-and-innovation.ec.europa.eu/document/download/862c1a9c-99c2-4fce-add2-b9e04ff1e63c_en",
+        "HORIZON-MSCA": "https://research-and-innovation.ec.europa.eu/document/download/31f45742-380d-4096-9faa-e078cf55d7f7_en",
+        "HORIZON-NEB": "https://research-and-innovation.ec.europa.eu/document/download/272c77e3-d92b-424c-b26e-3abb20ae5a36_en",
+        "HORIZON-WIDERA": "https://research-and-innovation.ec.europa.eu/document/download/3253f6b5-26f8-41f3-b34a-3d17e929e568_en"
+      }
+    }
+  },
+  "programme_labels": {
+    "HORIZON-HLTH": "Cluster 1 - Health",
+    "HORIZON-CL2": "Cluster 2 - Culture, creativity and society",
+    "HORIZON-CL3": "Cluster 3 - Civil security for society",
+    "HORIZON-CL4": "Cluster 4 - Digital, industry and space",
+    "HORIZON-CL5": "Cluster 5 - Climate, energy and mobility",
+    "HORIZON-CL6": "Cluster 6 - Food, bioeconomy and environment",
+    "HORIZON-MSCA": "Marie Sklodowska-Curie Actions",
+    "HORIZON-INFRA": "Research infrastructures",
+    "HORIZON-EIE": "European innovation ecosystems",
+    "HORIZON-WIDERA": "Widening participation (WIDERA)",
+    "HORIZON-MISS": "EU Missions",
+    "HORIZON-NEB": "New European Bauhaus"
+  },
+  "application_forms": {
+    "ria_ia": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-ria-ia_en.pdf",
+    "ria_ia_stage1": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-ria-ia-stage-1_en.pdf",
+    "ria_ia_stage1_blind": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-ria-ia-stage-1-blind_en.pdf",
+    "csa": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-csa_en.pdf",
+    "pcp": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-pcp_en.pdf",
+    "ppi": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-ppi_en.pdf"
+  }
+}

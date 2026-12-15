@@ -44,7 +44,8 @@ export default function RunScreen() {
       <p className="hint">
         {data.call_title} · {data.topic_title} · {data.destination_title} · {data.protocol_id} · {PROFILE_NAMES[data.profile] ?? data.profile} · {data.run_id}
       </p>
-      <p><Link to={`/proposal/${data.proposal_id}`}>Revise this proposal</Link></p>
+      <p><Link to={data.flow === "documents" ? `/p/${data.proposal_id}` : `/proposal/${data.proposal_id}`}>
+        {data.flow === "documents" ? "Back to the application" : "Revise this proposal"}</Link></p>
       <ErrorBox error={run.error} onRetry={() => run.refetch()} />
       {data.status === "FAILED" && (
         <div className="panel danger" role="alert">

@@ -129,6 +129,13 @@ def load_profile(name: str) -> Any:
     return get("load_profile")(name)
 
 
+def profile_names() -> list[str]:
+    """Names of the profile files in the engine's profiles/ folder (the file name without .yaml)."""
+    home = get("HOME") if "HOME" in _PREFERRED else None
+    root = Path(home) if home else Path(importlib.import_module("pentagent.protocol").HOME)
+    return sorted(p.stem for p in (root / "profiles").glob("*.yaml"))
+
+
 def validate_profile(data: dict) -> Any:
     return get("Profile").model_validate(data)
 

@@ -16,18 +16,19 @@ export default function HistorySidebar() {
   });
 
   return (
-    <aside className="sidebar" aria-label="History">
-      <h2>History</h2>
+    <div className="history" aria-label="History">
       {history.isPending && <Loading />}
       <ErrorBox error={history.error} onRetry={() => history.refetch()} />
       {history.data?.length === 0 && <p className="empty">No proposals yet.</p>}
       {history.data?.map((proposal) => (
         <section key={proposal.id} className="history-item">
-          <NavLink to={`/proposal/${proposal.id}`} className="history-title">{proposal.title}</NavLink>
-          <small>{when(proposal.versions[0]?.created_at ?? "")}</small>
+          <NavLink to={proposal.flow === "documents" ? `/p/${proposal.id}` : `/proposal/${proposal.id}`}
+            className="history-title">{proposal.title}</NavLink>
+          <small>{proposal.topic_title}{proposal.versions[0] && ` · ${when(proposal.versions[0].created_at)}`}</small>
           {[...proposal.versions].reverse().map((version) => (
             <div key={version.id}>
-              <Link to={`/proposal/${proposal.id}?v=${version.version}`} className="history-version">
+              <Link to={proposal.flow === "documents" ? `/p/${proposal.id}/sections?v=${version.id}`
+                : `/proposal/${proposal.id}?v=${version.version}`} className="history-version">
                 Version {version.version}
               </Link>
               <ul>
@@ -44,6 +45,6 @@ export default function HistorySidebar() {
           ))}
         </section>
       ))}
-    </aside>
+    </div>
   );
 }

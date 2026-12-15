@@ -4,10 +4,10 @@ import { get, post } from "../api";
 import PackageCheck from "../components/PackageCheck";
 import SectionEditor from "../components/SectionEditor";
 import { ErrorBox, Loading } from "../components/States";
-import type { Catalogue, CheckReport, Sample, Section } from "../types";
+import type { Catalogue, CheckReport, Sample } from "../types";
 import { useDraft } from "../useDraft";
 
-interface Draft { mode: "sample" | "paste"; title: string; sections: Section[] }
+interface Draft { title: string }
 
 export default function NewProposalScreen() {
   const navigate = useNavigate();
@@ -20,10 +20,9 @@ export default function NewProposalScreen() {
     queryKey: ["sample", sampleId], queryFn: () => get<Sample>(`/samples/${sampleId}`), enabled: !!sampleId,
   });
   const [stored, setDraft] = useDraft<Draft>(`casi-new-${params.get("call")}`);
-  const draft: Draft = stored ?? { mode: "sample", title: "", sections: [{ id: "B-1.1", title: "", text: "" }] };
-  const title = draft.title || (draft.mode === "sample" ? sample.data?.title ?? "" : "");
+  const title = stored?.title || sample.data?.title || "";
 
-  const content = draft.mode === "sample" ? { sample_id: sampleId } : { sections: draft.sections };
+  const content = { sample_id: sampleId };
   const check = useMutation({ mutationFn: () => post<CheckReport>("/packages/check", content) });
   const save = useMutation({
     mutationFn: () => post<{ proposal_id: string }>("/proposals", {
@@ -36,10 +35,10 @@ export default function NewProposalScreen() {
       navigate(`/proposal/${data.proposal_id}`);
     },
   });
-  const change = (patch: Partial<Draft>) => {
+  const change = (patch: Draft) => {
     check.reset();
     save.reset();
-    setDraft({ ...draft, ...patch });
+    setDraft(patch);
   };
 
   if (catalogue.isPending) return <Loading />;
@@ -52,18 +51,10 @@ export default function NewProposalScreen() {
     <>
       <h1>Proposal</h1>
       <p className="hint">{call.title}. Use synthetic or public text only.</p>
-      <div className="radios">
-        <label><input type="radio" checked={draft.mode === "sample"} onChange={() => change({ mode: "sample" })} />
-          Use the sample for this call</label>
-        <label><input type="radio" checked={draft.mode === "paste"} onChange={() => change({ mode: "paste" })} />
-          Paste sections</label>
-      </div>
       <label className="field">Title
         <input value={title} onChange={(e) => change({ title: e.target.value })} placeholder="Proposal title" />
       </label>
-      {draft.mode === "paste" ? (
-        <SectionEditor sections={draft.sections} onChange={(sections) => change({ sections })} />
-      ) : sample.isPending ? <Loading what="Loading sample" />
+      {sample.isPending ? <Loading what="Loading sample" />
         : sample.error ? <ErrorBox error={sample.error} onRetry={() => sample.refetch()} />
           : <SectionEditor sections={sample.data.sections} />}
       <div className="actions">

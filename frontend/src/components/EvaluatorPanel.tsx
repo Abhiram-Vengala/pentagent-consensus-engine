@@ -1,7 +1,8 @@
+import { Link } from "react-router-dom";
 import { num, text } from "../format";
 import type { ResultEvaluator } from "../types";
 
-export default function EvaluatorPanel({ evaluator }: { evaluator: ResultEvaluator }) {
+export default function EvaluatorPanel({ evaluator, sections }: { evaluator: ResultEvaluator; sections: string | null }) {
   return (
     <details className="panel">
       <summary>
@@ -23,7 +24,9 @@ export default function EvaluatorPanel({ evaluator }: { evaluator: ResultEvaluat
             <blockquote key={i}>
               “{e.quote ?? "n/a"}”
               <cite>
-                {e.locator ? text(e.locator) : "no locator"}
+                {sections && typeof e.locator === "string"
+                  ? <Link to={`${sections}#${encodeURIComponent(e.locator.split(/[\s,;:]/)[0])}`}>{e.locator}</Link>
+                  : e.locator ? text(e.locator) : "no locator"}
                 {e.verified === true && " · quote verified"}
                 {e.verified === false && " · quote not found in package"}
               </cite>

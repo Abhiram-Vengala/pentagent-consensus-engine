@@ -9,6 +9,7 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import profiles as profile_registry
 from . import db, engine, results
 from .catalogue import Catalogue
 from .errors import ApiError, not_found
@@ -33,6 +34,10 @@ class Settings:
     samples_dir: Path
     demo_dir: Path
     cors_origin: str
+    data_dir: Path = ROOT / "data"
+    offline: bool = False
+    transport: object = None  # tests inject an httpx transport so nothing touches the network
+    inline_jobs: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -42,11 +47,13 @@ class Settings:
             samples_dir=ROOT / "data" / "sample_packages",
             demo_dir=ROOT / "demo_runs",
             cors_origin=os.environ.get("CASI_CORS_ORIGIN") or "http://localhost:5173",
+            data_dir=_path("CASI_DATA_DIR", "data"),
+            offline=os.environ.get("CASI_OFFLINE") == "1",
         )
 
 
 def _redact(text: str) -> str:
-    for var in KEY_VARS:
+    for var in set(KEY_VARS) | profile_registry.secret_vars():
         value = os.environ.get(var)
         if value:
             text = text.replace(value, "***")
@@ -59,6 +66,7 @@ class Service:
         self.catalogue = catalogue
         self.semaphore = asyncio.Semaphore(1)  # one run at a time (free-tier rate limits)
         self.tasks: set[asyncio.Task] = set()
+        self.casi = None  # the opportunity flow; set by the app at startup
 
     def connect(self):
         return db.connect(self.settings.db_path)
@@ -167,8 +175,8 @@ class Service:
                 version["sections"] = package["sections"]
                 version["check"] = self.check(self.build_package(package))
         view = {**proposal,
-                **{f"{k}_title": v for k, v in self.catalogue.titles(
-                    proposal["call_id"], proposal["topic_id"], proposal["destination_id"]).items()},
+                **{f"{k}_title": v for k, v in self.titles(proposal).items()},
+                "flow": "documents" if self._from_documents(proposal["id"]) else "sample",
                 "latest_version": versions[-1]["version"] if versions else None,
                 "latest_run_status": runs[0]["status"] if runs else None}
         if full:
@@ -196,19 +204,37 @@ class Service:
             raise not_found("version", version_id)
         return found
 
+    # ---- opportunity-flow proposals --------------------------------------------
+
+    def _from_documents(self, proposal_id: str) -> dict | None:
+        return self.casi.context(proposal_id) if self.casi else None
+
+    def titles(self, proposal: dict) -> dict:
+        if self._from_documents(proposal["id"]):
+            item = self.casi.opportunities.get(proposal["topic_id"])
+            return {"call": item.call_title or item.call_id, "topic": f"{item.topic_id} {item.title}",
+                    "destination": item.destination or "No destination"}
+        return self.catalogue.titles(proposal["call_id"], proposal["topic_id"], proposal["destination_id"])
+
+    def protocol_for(self, proposal_id: str, protocol_id: str):
+        if self._from_documents(proposal_id):
+            return self.casi.protocol_for(proposal_id)
+        return engine.load_protocol(protocol_id)
+
     # ---- replay sources -------------------------------------------------------
 
     def replay_sources(self, version_id: str) -> list[dict]:
         """Sealed runs of exactly this text and framework, from history or demo_runs/."""
         version = self._version(version_id)
-        protocol_hash = engine.protocol_sha256(engine.load_protocol(version["protocol_id"]))
+        protocol_hash = engine.protocol_sha256(
+            self.protocol_for(version["proposal_id"], version["protocol_id"]))
         out = []
         with self.connect() as con:
             found = db.rows(
                 con, "SELECT r.id, r.run_dir, r.profile, r.finished_at FROM runs r "
                      "JOIN proposal_versions v ON v.id=r.version_id "
                      "WHERE v.package_sha256=? AND r.protocol_sha256=? AND r.status='VALID' "
-                     "AND r.profile IN ('fake','dev-free') ORDER BY r.finished_at DESC",
+                     "AND r.profile != 'replay' AND r.profile != 'recorded' ORDER BY r.finished_at DESC",
                 (version["package_sha256"], protocol_hash))
         for run in found:
             if Path(run["run_dir"]).is_dir():
@@ -233,13 +259,11 @@ class Service:
     def _build_profile(self, name: str, scenario: str, protocol_id: str):
         engine.load_env()
         profile = engine.load_profile(name)
-        if name == "dev-free":
-            wanted = set(KEY_VARS) | {e["api_key_env"] for e in engine.profile_evaluators(profile)
-                                      if e["api_key_env"]}
-            missing = sorted(v for v in wanted if not os.environ.get(v))
+        if profile_registry.is_live(name):
+            missing = sorted(v for v in profile_registry.key_vars(name, profile) if not os.environ.get(v))
             if missing:
                 raise ApiError(400, "missing_api_key",
-                               f"Free live models need these variables to be set: {', '.join(missing)}.")
+                               f"This profile needs these variables to be set: {', '.join(missing)}.")
         elif scenario == "disagree":
             bias = DISAGREE_BIAS.get(protocol_id, -1.5)
             profile = engine.set_evaluator_options(
@@ -249,9 +273,10 @@ class Service:
         return profile
 
     def start_run(self, version_id: str, profile_name: str, scenario: str,
-                  source_run_id: str | None) -> dict:
-        if profile_name not in ("fake", "dev-free", "replay"):
-            raise ApiError(400, "unknown_profile", "profile must be fake, dev-free or replay.")
+                  source_run_id: str | None, confirm_public: bool = False) -> dict:
+        if profile_name != "replay" and not profile_registry.known(profile_name):
+            raise ApiError(400, "unknown_profile",
+                           f"profile must be replay or one of: {', '.join(engine.profile_names())}.")
         if scenario not in SCENARIOS:
             raise ApiError(400, "unknown_scenario", "scenario must be agree, disagree or omission.")
         version = self._version(version_id)
@@ -268,8 +293,12 @@ class Service:
                                "No sealed run matches this exact text and framework. "
                                "Use Fake or Free live models.")
             return self._queue_replay(version, Path(source["run_dir"]), "replay")
-        protocol = engine.load_protocol(version["protocol_id"])
+        protocol = self.protocol_for(version["proposal_id"], version["protocol_id"])
         profile = self._build_profile(profile_name, scenario, version["protocol_id"])
+        if profile_registry.needs_confirm_public(profile) and not confirm_public:
+            raise ApiError(409, "confirm_public_required",
+                           "Development models may keep what you send. Confirm the text is synthetic "
+                           "or already public.")
         package = self.build_package(json.loads(version["package_json"]))
         return self._queue(version, package, protocol, profile, profile_name,
                            seed=random.SystemRandom().randrange(1, 2**31), providers=None)
@@ -375,7 +404,7 @@ class Service:
         try:
             profile = engine._read_inputs_file(run_dir, "profile")
             if profile is None:
-                if run["profile"] not in ("fake", "dev-free"):
+                if run["profile"] in ("replay", "recorded") or not profile_registry.known(run["profile"]):
                     return []
                 profile = engine.load_profile(run["profile"])
             return [{k: e[k] for k in ("id", "provider", "model", "is_chair")}
@@ -394,8 +423,8 @@ class Service:
             "error": run["error"], "version": run["version"], "version_id": run["version_id"],
             "proposal_id": run["proposal_id"], "protocol_id": run["protocol_id"],
             "proposal_title": proposal["title"],
-            **{f"{k}_title": v for k, v in self.catalogue.titles(
-                proposal["call_id"], proposal["topic_id"], proposal["destination_id"]).items()},
+            "flow": "documents" if self._from_documents(proposal["id"]) else "sample",
+            **{f"{k}_title": v for k, v in self.titles(proposal).items()},
         }
 
     def run_status(self, run_id: str) -> dict:
@@ -415,9 +444,27 @@ class Service:
 
     def run_result(self, run_id: str) -> dict:
         run, consensus = self._finished(run_id)
-        framework = engine.framework_summary(engine.load_protocol(run["protocol_id"]))
+        used = engine._read_inputs_file(Path(run["run_dir"]), "protocol")  # what this run really used
+        protocol = engine.load_protocol(used or run["protocol_id"])
+        framework = engine.framework_summary(protocol)
         view = results.result_view(Path(run["run_dir"]), consensus, framework, self._evaluators(run))
-        return {**self._header(run), "framework": framework, **view}
+        return {**self._header(run), "framework": framework, **view,
+                "cost": profile_registry.run_cost(Path(run["run_dir"])),
+                "traceability": self._traceability(engine.to_plain(protocol))}
+
+    @staticmethod
+    def _traceability(protocol: dict) -> dict | None:
+        """Framework status, sources and hashes, for protocols built from official documents."""
+        provenance = protocol.get("provenance") or {}
+        if "sources" not in provenance:
+            return None
+        return {"status": provenance["status"], "framework_id": provenance.get("framework_id"),
+                "topic_id": provenance.get("topic_id"), "topic_sha256": provenance.get("topic_sha256"),
+                "sources": json.loads(provenance["sources"]),
+                "warnings": json.loads(provenance.get("checks") or "{}").get("warnings", []),
+                "rules": [json.loads(r) for r in dict.fromkeys(
+                    ref for d in protocol["dimensions"] for ref in d.get("source_refs", []))
+                    if r.startswith("{")]}
 
     def report_html(self, run_id: str) -> str:
         path = Path(self.run_row(run_id)["run_dir"]) / "report" / "report.html"

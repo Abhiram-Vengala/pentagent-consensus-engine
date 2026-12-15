@@ -1,4 +1,8 @@
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30
-# needed by FastAPI's TestClient in tests/test_api.py
+# official-source downloads (and FastAPI's TestClient in the tests)
 httpx>=0.27
+# document upload and reading
+python-multipart>=0.0.9
+python-docx>=1.1
+pypdf>=5,<8

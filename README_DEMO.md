@@ -1,5 +1,9 @@
 # CASI demo backend
 
+> The full application (choose a call, upload a draft, evaluate) is described in
+> [docs/CASI_APP.md](docs/CASI_APP.md). The sample-proposal and demo-pack screens below now need
+> `VITE_DEV_TOOLS=1`.
+
 FastAPI + SQLite wrapper around the Pentagent engine. New files only: nothing in
 `src/pentagent` or the existing tests is changed.
 

@@ -6,14 +6,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path: string, body?: unknown): Promise<Response> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/api${path}`, body === undefined ? undefined : {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    response = await fetch(`${API_URL}/api${path}`, init);
   } catch {
     throw new ApiError("unreachable", `Cannot reach the API at ${API_URL}. Is uvicorn running?`);
   }
@@ -25,7 +21,15 @@ async function request(path: string, body?: unknown): Promise<Response> {
   return response;
 }
 
-export const get = <T>(path: string): Promise<T> => request(path).then((r) => r.json() as Promise<T>);
+const json = <T>(response: Response) => response.json() as Promise<T>;
+export const get = <T>(path: string): Promise<T> => request(path).then(json<T>);
 export const post = <T>(path: string, body: unknown = {}): Promise<T> =>
-  request(path, body).then((r) => r.json() as Promise<T>);
+  request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(json<T>);
+export const postForm = <T>(path: string, fields: Record<string, string | Blob>): Promise<T> => {
+  const form = new FormData();
+  Object.entries(fields).forEach(([name, value]) => form.append(name, value));
+  return request(path, { method: "POST", body: form }).then(json<T>);
+};
+export const del = <T>(path: string): Promise<T> => request(path, { method: "DELETE" }).then(json<T>);
 export const getText = (path: string): Promise<string> => request(path).then((r) => r.text());

@@ -1,0 +1,59 @@
+# Mesh API "basic" tier for development and testing (https://api.meshapi.ai/v1, OpenAI-compatible).
+# STATUS: written from the real /v1/models listing (2026-12-14) but NOT yet run against the live API.
+# Run `python tools/mesh_check.py` with MESH_API_KEY set before the first evaluation.
+# price_in / price_out are USD per 1M tokens, copied from that listing; they are used only to show an
+# estimated cost on the result screen. Refresh them with tools/mesh_check.py --show-prices.
+# Test data rule: synthetic or already public text only, until Mesh's data-retention terms are confirmed.
+profile: mesh-basic
+is_development: true
+chair: LLM1
+max_provider_retries: 3
+max_repairs: 2
+backoff_base_s: 2.0
+evaluators:
+  - id: LLM1
+    provider: openai_compat
+    model: qwen/qwen3.8-flash
+    api_key_env: MESH_API_KEY
+    base_url: https://api.meshapi.ai/v1
+    options: {strict_schema: true, price_in: 0.15, price_out: 0.47}
+    temperature: 0.2
+    max_tokens: 8000
+    timeout_s: 240
+  - id: LLM2
+    provider: openai_compat
+    model: z-ai/glm-5.3-flash
+    api_key_env: MESH_API_KEY
+    base_url: https://api.meshapi.ai/v1
+    options: {strict_schema: true, price_in: 0.15, price_out: 0.50}
+    temperature: 0.2
+    max_tokens: 8000
+    timeout_s: 240
+  - id: LLM3
+    provider: openai_compat
+    model: deepseek/deepseek-v4.1-flash
+    api_key_env: MESH_API_KEY
+    base_url: https://api.meshapi.ai/v1
+    options: {strict_schema: true, price_in: 0.30, price_out: 1.20}
+    temperature: 0.2
+    max_tokens: 8000
+    timeout_s: 240
+  - id: LLM4
+    provider: openai_compat
+    model: openai/gpt-6-luna
+    api_key_env: MESH_API_KEY
+    base_url: https://api.meshapi.ai/v1
+    options: {strict_schema: true, price_in: 0.10, price_out: 0.50}
+    temperature: 0.2
+    max_tokens: 8000
+    timeout_s: 240
+  - id: LLM5
+    provider: openai_compat
+    model: anthropic/claude-haiku-5.5
+    api_key_env: MESH_API_KEY
+    base_url: https://api.meshapi.ai/v1
+    # does not advertise structured output -> JSON mode plus the repair loop
+    options: {json_mode_only: true, price_in: 0.10, price_out: 0.50}
+    temperature: 0.2
+    max_tokens: 8000
+    timeout_s: 240

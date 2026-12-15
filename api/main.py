@@ -12,9 +12,12 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import db
+from . import profiles as profile_registry
+from .casi import Casi
 from .catalogue import Catalogue
 from .compare import compare
 from .errors import ApiError
+from .routes_casi import router as casi_router
 from .service import Service, Settings
 
 log = logging.getLogger("casi")
@@ -47,6 +50,7 @@ class RunIn(BaseModel):
     profile: str = "fake"
     scenario: str = "agree"
     source_run_id: str | None = None
+    confirm_public: bool = False
 
 
 def _sections(items: list[SectionIn] | None) -> list[dict] | None:
@@ -72,11 +76,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if stale:
             log.warning("marked %d unfinished run(s) as FAILED", stale)
         app.state.service = Service(settings, catalogue)
+        app.state.casi = app.state.service.casi = Casi(app.state.service)
         yield
         for task in list(app.state.service.tasks):
             task.cancel()
 
     app = FastAPI(title="CASI demo API", lifespan=lifespan)
+
+    @app.middleware("http")
+    async def own_origin_only(request: Request, call_next):
+        # CORS does not stop a foreign page from *sending* a form or body-less POST, so refuse it here
+        origin = request.headers.get("origin")
+        if (request.method not in ("GET", "HEAD", "OPTIONS") and origin
+                and origin not in (settings.cors_origin, str(request.base_url).rstrip("/"))):
+            return _error(403, "origin_not_allowed", f"Requests from {origin[:100]} are not accepted.")
+        return await call_next(request)
 
     @app.middleware("http")
     async def no_tracebacks(request: Request, call_next):
@@ -151,6 +165,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def add_version(proposal_id: str, body: VersionIn, request: Request):
         return service(request).add_version(proposal_id, _sections(body.sections), body.note)
 
+    @app.get("/api/profiles")
+    def list_profiles():
+        return profile_registry.listing()
+
     @app.get("/api/versions/{version_id}/replay-sources")
     def replay_sources(version_id: str, request: Request):
         return [{k: s[k] for k in ("source_run_id", "label")}
@@ -159,7 +177,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # async: a run is started on the server's event loop
     @app.post("/api/versions/{version_id}/runs", status_code=202)
     async def start_run(version_id: str, body: RunIn, request: Request):
-        return service(request).start_run(version_id, body.profile, body.scenario, body.source_run_id)
+        return service(request).start_run(version_id, body.profile, body.scenario, body.source_run_id,
+                                          body.confirm_public)
 
     @app.get("/api/runs/{run_id}")
     def run_status(run_id: str, request: Request):
@@ -185,6 +204,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def load_demo(request: Request):
         return service(request).load_demo_pack()
 
+    app.include_router(casi_router)
     return app
 
 

@@ -28,7 +28,7 @@ export function when(iso: string): string {
 }
 
 export const PROFILE_NAMES: Record<string, string> = {
-  fake: "Fake", "dev-free": "Free live models", replay: "Replay", recorded: "Recorded",
+  fake: "Fake", "dev-free": "Free live models", "mesh-basic": "Mesh basic (development)", replay: "Replay", recorded: "Recorded",
 };
 
 export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"];

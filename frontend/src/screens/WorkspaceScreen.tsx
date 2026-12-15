@@ -1,3 +1,4 @@
+import ProfilePicker, { needsConfirm, useProfiles } from "../components/ProfilePicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -15,6 +16,7 @@ function RunDialog({ versionId, version, blocked }: { versionId: string; version
   const client = useQueryClient();
   const [profile, setProfile] = useState("fake");
   const [scenario, setScenario] = useState("agree");
+  const [confirmPublic, setConfirmPublic] = useState(false);
   const sources = useQuery({
     queryKey: ["replay-sources", versionId],
     queryFn: () => get<ReplaySource[]>(`/versions/${versionId}/replay-sources`),
@@ -22,9 +24,11 @@ function RunDialog({ versionId, version, blocked }: { versionId: string; version
   });
   const canReplay = !!sources.data?.length;
   const chosen = profile === "replay" && !canReplay ? "fake" : profile;
+  const profiles = useProfiles();
+  const confirmNeeded = needsConfirm(profiles.data?.find((p) => p.name === chosen), chosen);
   const start = useMutation({
     mutationFn: () => post<{ run_id: string }>(`/versions/${versionId}/runs`,
-      { profile: chosen, scenario: chosen === "fake" ? scenario : "agree" }),
+      { profile: chosen, scenario: chosen === "fake" ? scenario : "agree", confirm_public: confirmPublic }),
     onSuccess: (data) => {
       client.invalidateQueries({ queryKey: ["proposals"] });
       navigate(`/run/${data.run_id}`);
@@ -34,15 +38,10 @@ function RunDialog({ versionId, version, blocked }: { versionId: string; version
   return (
     <section className="panel run-dialog">
       <h3>Evaluate version {version}</h3>
-      <label>Models
-        <select value={chosen} onChange={(e) => setProfile(e.target.value)}>
-          <option value="fake">Fake</option>
-          <option value="dev-free">Free live models</option>
-          <option value="replay" disabled={!canReplay}>
-            Replay recorded run{canReplay ? "" : " (none for this text)"}
-          </option>
-        </select>
-      </label>
+      <ProfilePicker value={chosen} onChange={setProfile} extra={
+        <option value="replay" disabled={!canReplay}>
+          Replay recorded run{canReplay ? "" : " (none for this text)"}
+        </option>} />
       {chosen === "fake" && (
         <label>Scenario
           <select value={scenario} onChange={(e) => setScenario(e.target.value)}>
@@ -52,7 +51,14 @@ function RunDialog({ versionId, version, blocked }: { versionId: string; version
           </select>
         </label>
       )}
-      <button type="button" onClick={() => start.mutate()} disabled={blocked || start.isPending}>Run evaluation</button>
+      {confirmNeeded && (
+        <label className="check">
+          <input type="checkbox" checked={confirmPublic} onChange={(e) => setConfirmPublic(e.target.checked)} />
+          This text is synthetic or already public.
+        </label>
+      )}
+      <button type="button" onClick={() => start.mutate()}
+        disabled={blocked || start.isPending || (confirmNeeded && !confirmPublic)}>Run evaluation</button>
       {blocked && <p className="hint">Save your edits as a new version before running.</p>}
       <ErrorBox error={start.error} />
       <ErrorBox error={sources.error} onRetry={() => sources.refetch()} />
