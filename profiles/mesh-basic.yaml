@@ -1,8 +1,10 @@
 # Mesh API "basic" tier for development and testing (https://api.meshapi.ai/v1, OpenAI-compatible).
 # STATUS: written from the real /v1/models listing (2026-12-14) but NOT yet run against the live API.
 # Run `python tools/mesh_check.py` with MESH_API_KEY set before the first evaluation.
+# deepseek price updated 2026-12-15 from the live listing (was 0.30/1.20 in the 2026-12-14 dump).
 # price_in / price_out are USD per 1M tokens, copied from that listing; they are used only to show an
 # estimated cost on the result screen. Refresh them with tools/mesh_check.py --show-prices.
+# max_tokens 16000: the first live run hit the 8000 limit on glm-5.3-flash and qwen3.8-flash (reasoning tokens count).
 # Test data rule: synthetic or already public text only, until Mesh's data-retention terms are confirmed.
 profile: mesh-basic
 is_development: true
@@ -18,7 +20,7 @@ evaluators:
     base_url: https://api.meshapi.ai/v1
     options: {strict_schema: true, price_in: 0.15, price_out: 0.47}
     temperature: 0.2
-    max_tokens: 8000
+    max_tokens: 16000
     timeout_s: 240
   - id: LLM2
     provider: openai_compat
@@ -27,16 +29,16 @@ evaluators:
     base_url: https://api.meshapi.ai/v1
     options: {strict_schema: true, price_in: 0.15, price_out: 0.50}
     temperature: 0.2
-    max_tokens: 8000
+    max_tokens: 16000
     timeout_s: 240
   - id: LLM3
     provider: openai_compat
     model: deepseek/deepseek-v4.1-flash
     api_key_env: MESH_API_KEY
     base_url: https://api.meshapi.ai/v1
-    options: {strict_schema: true, price_in: 0.30, price_out: 1.20}
+    options: {strict_schema: true, price_in: 0.15, price_out: 0.60}
     temperature: 0.2
-    max_tokens: 8000
+    max_tokens: 16000
     timeout_s: 240
   - id: LLM4
     provider: openai_compat
@@ -45,7 +47,7 @@ evaluators:
     base_url: https://api.meshapi.ai/v1
     options: {strict_schema: true, price_in: 0.10, price_out: 0.50}
     temperature: 0.2
-    max_tokens: 8000
+    max_tokens: 16000
     timeout_s: 240
   - id: LLM5
     provider: openai_compat
@@ -54,6 +56,6 @@ evaluators:
     base_url: https://api.meshapi.ai/v1
     # does not advertise structured output -> JSON mode plus the repair loop
     options: {json_mode_only: true, price_in: 0.10, price_out: 0.50}
-    temperature: 0.2
-    max_tokens: 8000
+    temperature: null              # Haiku 5.5: "temperature is deprecated for this model"
+    max_tokens: 16000
     timeout_s: 240

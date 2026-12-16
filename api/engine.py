@@ -83,8 +83,41 @@ def check_package(package: Any) -> dict:
     return data
 
 
+# The project folder is found from this file, not from where the engine package is installed: with a
+# normal (non-editable) pip install the engine lives in .venv\\Lib\\site-packages and its own idea of
+# "home" points there, so profiles/ and protocols/ would not be found.
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def anchor_to_project() -> None:
+    """Point the engine's folder constants at this project (profiles/, protocols/, prompts/, .env).
+
+    The engine computes them from where its package is installed, which is wrong after a normal pip
+    install (they end up inside .venv\\Lib). This sets module attributes at run time; engine files on
+    disk are not touched. It does nothing when the engine already sits in this project (editable install).
+    """
+    for name in ("pentagent.protocol", "pentagent.config", "pentagent.prompts", "pentagent.envfile"):
+        try:
+            module = importlib.import_module(name)
+        except ImportError:
+            continue
+        if hasattr(module, "HOME") and Path(module.HOME) != ROOT and (ROOT / "prompts").is_dir():
+            module.HOME = ROOT
+        if name == "pentagent.prompts" and (ROOT / "prompts").is_dir():
+            module.PROMPT_DIR = ROOT / "prompts"
+
+
+def _project_file(folder: str, name: Any) -> Any:
+    if isinstance(name, str) and "/" not in name and "\\" not in name:
+        candidate = ROOT / folder / (name if name.endswith((".yaml", ".yml")) else name + ".yaml")
+        if candidate.exists():
+            return candidate
+    return name
+
+
 def load_protocol(name: Any) -> Any:
-    return get("load_protocol")(name)
+    anchor_to_project()
+    return get("load_protocol")(_project_file("protocols", name))
 
 
 def protocol_sha256(protocol: Any) -> str:
@@ -122,17 +155,18 @@ def framework_summary(protocol: Any) -> dict:
 
 
 def load_env() -> None:
-    get("load_env")()
+    anchor_to_project()
+    get("load_env")(ROOT / ".env")
 
 
 def load_profile(name: str) -> Any:
-    return get("load_profile")(name)
+    anchor_to_project()
+    return get("load_profile")(_project_file("profiles", name))
 
 
 def profile_names() -> list[str]:
     """Names of the profile files in the engine's profiles/ folder (the file name without .yaml)."""
-    home = get("HOME") if "HOME" in _PREFERRED else None
-    root = Path(home) if home else Path(importlib.import_module("pentagent.protocol").HOME)
+    root = ROOT
     return sorted(p.stem for p in (root / "profiles").glob("*.yaml"))
 
 
@@ -177,6 +211,7 @@ def set_evaluator_options(profile: Any, evaluator_id: str, options: dict) -> Any
 
 
 async def run_pipeline(package, protocol, profile, runs_root: Path, **kwargs):
+    anchor_to_project()
     return await get("run_pipeline")(package, protocol, profile, runs_root, **kwargs)
 
 

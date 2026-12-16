@@ -28,9 +28,21 @@ PROMPT = ("Reply with JSON only: {\"ok\": true, \"word\": \"<one common English 
           "This is a connectivity test with no confidential content.")
 
 
+def _num(value) -> float | None:
+    """The live listing sends prices as strings such as "0.15000000"."""
+    try:
+        return None if value is None else float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _price_of(row: dict) -> tuple[float | None, float | None]:
     p = row.get("pricing") or {}
-    return p.get("prompt_usd_per_1m"), p.get("completion_usd_per_1m")
+    return _num(p.get("prompt_usd_per_1m")), _num(p.get("completion_usd_per_1m"))
+
+
+def _same(a: tuple, b: tuple) -> bool:
+    return all(x is not None and y is not None and abs(x - y) < 1e-9 for x, y in zip(a, b))
 
 
 def main(argv: list[str], transport: httpx.BaseTransport | None = None, out: Path | None = None) -> int:
@@ -73,8 +85,15 @@ def main(argv: list[str], transport: httpx.BaseTransport | None = None, out: Pat
             say(f"PROBLEM: /models answered {r.status_code}.")
             out.write_text("\n".join(lines) + "\n", encoding="utf-8")
             return 2
-        data = r.json()
-        listing = {m["id"]: m for m in (data.get("data") or data.get("models") or [])}
+        try:
+            data = r.json()
+        except ValueError:
+            say("PROBLEM: /models did not return JSON.")
+            out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            return 2
+        # The live endpoint returns a bare list; other OpenAI-compatible servers wrap it in "data".
+        rows = data if isinstance(data, list) else (data.get("data") or data.get("models") or [])
+        listing = {m["id"]: m for m in rows if isinstance(m, dict) and "id" in m}
         say(f"Model listing: {len(listing)} models.")
         for e in evaluators:
             row = listing.get(e["model"])
@@ -83,8 +102,9 @@ def main(argv: list[str], transport: httpx.BaseTransport | None = None, out: Pat
                 problems += 1
                 continue
             live_in, live_out = _price_of(row)
-            saved = (e.get("options") or {}).get("price_in"), (e.get("options") or {}).get("price_out")
-            note = "prices match" if (live_in, live_out) == saved else \
+            saved = (_num((e.get("options") or {}).get("price_in")),
+                     _num((e.get("options") or {}).get("price_out")))
+            note = "prices match" if _same((live_in, live_out), saved) else \
                 f"PRICE DIFFERS: listing {live_in}/{live_out}, profile {saved[0]}/{saved[1]} (per 1M tokens)"
             if "DIFFERS" in note:
                 problems += 1

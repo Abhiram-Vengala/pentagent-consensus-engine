@@ -1,0 +1,15 @@
+Profile mesh-basic; endpoint https://api.meshapi.ai/v1; key variable MESH_API_KEY: set
+Model listing: 1299 models.
+LLM1 qwen/qwen3.8-flash: listed; prices match
+LLM2 z-ai/glm-5.3-flash: listed; prices match
+LLM3 deepseek/deepseek-v4.1-flash: listed; prices match
+LLM4 openai/gpt-6-luna: listed; prices match
+LLM5 anthropic/claude-haiku-5.5: listed; prices match
+LLM1 qwen/qwen3.8-flash: valid JSON; tokens in 91, out 56; resolved model qwen/qwen3.8-flash; 2.2s; about $0.000040
+LLM2 z-ai/glm-5.3-flash: valid JSON; tokens in 42, out 127; resolved model zai-org/GLM-5.3-Flash; 1.4s; about $0.000070
+LLM3 deepseek/deepseek-v4.1-flash: valid JSON; tokens in 58, out 12; resolved model deepseek-flash; 0.5s; about $0.000016
+LLM4 openai/gpt-6-luna: valid JSON; tokens in 36, out 17; resolved model gpt-6-luna; 1.8s; about $0.000012
+LLM5 anthropic/claude-haiku-5.5: valid JSON; tokens in 52, out 17; resolved model anthropic/claude-haiku-5.5; 0.7s; about $0.000014
+Test calls cost about $0.00015 in total.
+RESULT: all checks passed.
+Not covered: a full 57k-token evaluation, rate limits under load, data retention terms.
