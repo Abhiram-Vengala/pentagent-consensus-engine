@@ -4,12 +4,13 @@ from __future__ import annotations
 import io
 import re
 
-from ..pdftext import normalise, read_pdf, strip_furniture
+from ..pdftext import normalise
+from .layout import pdf_blocks, table_label
 
 TAGS = re.compile(r"#[@§$%&].*?[@§$%&]#")  # markers the official forms carry
 NUMBERED = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+(\S.*)$")
 BULLET = re.compile(r"^(?:[•▪●◦➢]|[–o-]\s)\s*")
-CAPTION = re.compile(r"^Table\s+(\d+\.\d+\s?[a-z]?)\b", re.I)
+CAPTION = re.compile(r"^Table\s+(\d+(?:\.\d+)*(?:\s?\.?\s?[a-z])?)\b", re.I)
 
 
 def _heading_parts(text: str) -> tuple[str | None, str]:
@@ -81,10 +82,15 @@ def _docx_blocks(data: bytes) -> list[dict]:
                     synthesised = True
             blocks.append({"type": "heading", "level": number.count(".") + 1 if number else level,
                            "number": number or (".".join(str(c) for c in counters[:level]) if level <= 3 else None),
-                           "synthesised": synthesised, "text": title, "style": style})
+                           "synthesised": synthesised, "text": title, "style": style, "strength": "strong",
+                           "reason": "Word heading style"})
         elif _looks_like_heading(text) and number and ("." in number or any(r.bold for r in item.runs)):
             blocks.append({"type": "heading", "level": number.count(".") + 1, "number": number,
-                           "text": title, "style": style})
+                           "text": title, "style": style, "strength": "medium", "reason": "numbered line"})
+        elif (style.lower() == "caption" or re.match(r"(?i)^(table|figure|gantt chart)\s*\d[\d.]*\s?[a-z]?\s*[:.–-]", text)) \
+                and len(text) <= 220:
+            blocks.append({"type": "caption", "text": text, "style": style,
+                           "label": None if text.lower().startswith("fig") else table_label(text)})
         else:
             blocks.append({"type": "list" if "list" in style.lower() else "paragraph", "text": text,
                            "style": style})
@@ -134,13 +140,16 @@ def extract(data: bytes, kind: str) -> dict:
     """{blocks, stats, warnings}. Raises ValueError with a message that is safe to show."""
     warnings: list[str] = []
     pages = None
+    layout_stats: dict = {}
+    removed: list[dict] = []
     if kind == "pdf":
-        raw = read_pdf(data)
-        pages = len(raw)
-        if not any(p["text"].strip() for p in raw):
+        blocks, layout_stats, removed = pdf_blocks(data)
+        from pypdf import PdfReader
+        pages = len(PdfReader(io.BytesIO(data)).pages)
+        if not blocks:
             raise ValueError("no readable text (is this a scan or an image-only file?)")
-        blocks = _line_blocks(strip_furniture(raw))
-        warnings.append("Headings in a PDF are recognised by their numbering; check the structure.")
+        warnings.append("Headings in a PDF are recognised from fonts and numbering; a .docx file is read "
+                        "more accurately.")
     elif kind == "docx":
         blocks = _docx_blocks(data)
     else:
@@ -155,5 +164,15 @@ def extract(data: bytes, kind: str) -> dict:
     stats = {"pages": pages, "words": len(text.split()), "characters": len(text),
              "headings": sum(b["type"] == "heading" for b in blocks),
              "tables": sum(b["type"] == "table" for b in blocks),
-             "printable_ratio": round(printable, 3)}
-    return {"blocks": blocks, "stats": stats, "warnings": warnings}
+             "printable_ratio": round(printable, 3), "body_font_size": None, "footnotes": 0, "headers_footers": 0,
+             "run_in_headings": 0, "captions": sum(b["type"] == "caption" for b in blocks), **layout_stats}
+    return {"blocks": blocks, "stats": stats, "warnings": warnings, "removed": removed[:200]}
+
+
+def as_heading(block: dict) -> dict:
+    """A weak candidate (a numbered line in body text) read as a heading, when a template calls for it."""
+    if block.get("strength") != "weak" or block["type"] == "heading":
+        return block
+    number = block["heading_number"]
+    return {**block, "type": "heading", "number": number, "text": block["heading_title"],
+            "level": number.count(".") + 1}

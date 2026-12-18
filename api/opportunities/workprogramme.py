@@ -12,7 +12,8 @@ from ..pdftext import normalise
 from .identifiers import match_key
 from .model import Opportunity
 
-ID = r"(?:HORIZON|ERC)(?:-[A-Z0-9]+){2,}"
+# Two-stage topics end in a lower-case "-two-stage" (HORIZON-CL4-2027-02-DIGITAL-EMERGING-52-two-stage).
+ID = r"(?:HORIZON|ERC)(?:-[A-Z0-9]+){2,}(?:-two-stage)?"
 HEADING = re.compile(rf"^(?:\d+\.\s+)?({ID})\s*(?:[:.–]\s*(.*))?$")
 LEADER = re.compile(r"\.{4,}|…{2,}")
 ACTIONS = [

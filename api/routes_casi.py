@@ -60,6 +60,22 @@ class EvaluateIn(BaseModel):
     confirm_public: bool = False
 
 
+class MappingIn(BaseModel):
+    template_section: str
+    draft_block_index: int | None = None
+    not_applicable: bool = False
+    accepted_suggestion: bool = False
+
+
+class MappingsIn(BaseModel):
+    mappings: list[MappingIn]
+
+
+class CheckOptionsIn(BaseModel):
+    semantic_profile: str = ""  # only used when CASI_SEMANTIC_MATCH=1
+    confirm_public: bool = False
+
+
 def casi(request: Request) -> Casi:
     return request.app.state.casi
 
@@ -199,8 +215,19 @@ def document_structure(document_id: str, request: Request):
 
 
 @router.post("/proposals/{proposal_id}/check", status_code=201)
-def compatibility(proposal_id: str, request: Request):
-    return casi(request).run_compatibility(proposal_id)
+def compatibility(proposal_id: str, request: Request, body: CheckOptionsIn | None = None):
+    options = body or CheckOptionsIn()
+    return casi(request).run_compatibility(proposal_id, options.semantic_profile, options.confirm_public)
+
+
+@router.get("/proposals/{proposal_id}/versions/{version_id}/headings")
+def headings(proposal_id: str, version_id: str, request: Request):
+    return casi(request).headings(proposal_id, version_id)
+
+
+@router.put("/proposals/{proposal_id}/versions/{version_id}/mappings")
+def mappings(proposal_id: str, version_id: str, body: MappingsIn, request: Request):
+    return casi(request).set_mappings(proposal_id, version_id, [m.model_dump() for m in body.mappings])
 
 
 # async: the run is started on the server's event loop

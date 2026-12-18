@@ -58,6 +58,51 @@ PDFs. If something failed or is wrong, that report is what is needed to fix it.
 An uploaded file takes priority over a download for the same period, and is labelled
 "Uploaded by you". Upload again to replace it.
 
+## How the compatibility check works
+
+The check is plain code, not a model. It never changes scores and never drops text from your draft.
+It compares your draft with the official Part B template of the chosen topic:
+
+1. **Reading the draft.** In a `.docx` file, Word's heading styles are used. In a PDF, fonts and positions are
+   used to separate headings from footnotes, page headers, lists and body text, and to split a heading from a
+   sentence that starts on the same line. **A `.docx` file is read more accurately**; a PDF is needed to count
+   pages.
+2. **Reading the template.** Each section and table is mandatory, optional or conditional. "Optional" and
+   "conditional" are used only when the template's own sentence says so, and that sentence is shown.
+3. **Matching.** Headings are matched in document order, by title first. A matching number alone is accepted only
+   when the headings around it agree.
+
+### The four statuses
+
+| Status | Meaning | Evaluation |
+|---|---|---|
+| Passed | Nothing found | allowed |
+| Warning | Different wording or order, template instructions left in | allowed |
+| Needs your review | CASI cannot be sure: conditional table, uncertain match, Word page count, unknown page limit | allowed after you tick that you reviewed them |
+| Action needed | A mandatory section or table is missing or empty, the PDF is over the page limit, or the draft is unreadable | **blocked** |
+
+A wrong "Action needed" for a section can be fixed with "Which heading in your draft is this?". For a table,
+make sure its caption starts with its label (for example `Table 3.1b`).
+
+### Correcting a match
+
+Choose the heading under the item, or under "Sections and matches". The choice is stored for that exact draft
+file and template, and used again on the next check. Optional, conditional and uncertain sections can also be
+marked as not applying to you.
+
+### Model suggestions (optional, off)
+
+Set `CASI_SEMANTIC_MATCH=1` in `.env` (it needs `MESH_API_KEY`). A button then appears that, after your
+confirmation, sends **only section and heading titles** to one Mesh model. A suggestion is shown as "Needs your
+review" and does nothing until you accept it. **Tested with simulated responses only.**
+
+### Looking into a result
+
+    python tools/compat_debug.py your_draft.pdf data\sources\<the stored template file>
+
+It prints the headings found, the lines rejected and why, what each template item requires, and each matching
+decision. It prints headings and short line starts, so read it before sharing it.
+
 ## Mesh basic models (development)
 
 The "Mesh basic (development)" choice sends the draft to five low-cost models through one
@@ -103,7 +148,7 @@ your computer and are not committed by git.
       "Auto-extracted, not yet verified", and quotes on the verification screen.
 - [ ] The rules panel shows the topic's award exception.
 - [ ] The template was fetched, or its upload slot with a link is shown.
-- [ ] A complete synthetic draft passes; one without Impact is flagged and blocked until confirmed.
+- [ ] A complete synthetic draft can be evaluated after review; one without Impact is blocked.
 - [ ] A free-model run is not possible without the synthetic-or-public confirmation.
 - [ ] The run's `runs/<id>/inputs/protocol.json` is the framework built from the call.
 - [ ] With `$env:CASI_OFFLINE = "1"` the stored topic still works.
@@ -113,8 +158,9 @@ your computer and are not committed by git.
 
 - The EU portal search service and the download addresses are not a documented interface.
 - Reading criteria, aspects and topics depends on the layout of the PDFs.
-- Template reading can report a section as missing although it is there. Check the list of
-  expected sections.
+- The check can still misread a layout. Use "Which heading in your draft is this?" or a `.docx` file.
+- Tables drawn in a PDF are mostly recognised by their captions, not their contents.
+- Whether a conditional table applies (for example the 15% equipment rule) is never decided for you.
 - Page limits are only checked for PDF drafts.
 - Score descriptors are not verified against the official evaluation form.
 - Call-specific rules (for example award exceptions) are shown, not applied.

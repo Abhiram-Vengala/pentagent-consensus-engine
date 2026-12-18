@@ -9,7 +9,9 @@ from pentagent.protocol import load_protocol
 
 from . import db, engine, evaluation, sources
 from . import profiles as profile_registry
+from .compat import semantic
 from .compat.check import check as run_check
+from .compat.match import candidates
 from .compat.template import structure as template_structure
 from .documents import extract, upload
 from .errors import ApiError, not_found
@@ -36,6 +38,7 @@ class Casi:
         self.frameworks = Frameworks(self.db_path, self.sources, self.opportunities, settings.inline_jobs)
         self.frameworks.fail_interrupted()
         self._templates: dict[str, tuple[dict, dict]] = {}
+        self.semantic_transport = None  # tests replace the network here
 
     def _one(self, sql: str, args: tuple) -> dict | None:
         with db.connect(self.db_path) as con:
@@ -188,6 +191,7 @@ class Casi:
         try:
             extracted = extract.extract(data, kind)
             warnings = extracted.pop("warnings")
+            extracted.pop("removed", None)
         except ValueError as exc:
             status, warnings = "FAILED", [str(exc)]
         except Exception as exc:  # a bad file must never crash the server or leak its text
@@ -255,7 +259,7 @@ class Casi:
                 extracted = extract.extract(data, "pdf" if data[:4] == b"%PDF" else "docx")
             except ValueError as exc:
                 raise ApiError(409, "template_unreadable", f"The template cannot be read: {exc}") from exc
-            self._templates[sha] = (template_structure(extracted), extracted)
+            self._templates[sha] = (template_structure(extracted, sha), extracted)
         return self._templates[sha]
 
     def template_state(self, context: dict) -> dict:
@@ -278,6 +282,70 @@ class Casi:
         context = self._context_or_404(proposal_id)
         self._template_source(context, download=True)
         return self.template_state(context)
+
+    # ---- the user's corrections ------------------------------------------------
+
+    def _draft_version(self, proposal_id: str, version_id: str) -> dict:
+        self._context_or_404(proposal_id)
+        row = self._document(version_id)
+        if row["proposal_id"] != proposal_id or row["role"] != "draft" or not row["extracted_json"]:
+            raise not_found("draft version", version_id)
+        return row
+
+    def headings(self, proposal_id: str, version_id: str) -> list[dict]:
+        """Lines of one draft the user can pick as a section's heading."""
+        blocks = json.loads(self._draft_version(proposal_id, version_id)["extracted_json"])["blocks"]
+        out = []
+        for found in candidates(blocks):
+            block = found["block"]
+            after = next((b["text"] for b in blocks if b["index"] > block["index"]
+                          and b["type"] == "paragraph"), "")
+            out.append({"block": block["index"], "number": found["number"], "title": found["title"][:200],
+                        "page": block["page"], "excerpt": after[:120]})
+        return out
+
+    def _saved(self, document_sha256: str, template_sha256: str, blocks: list[dict]) -> dict:
+        """{template section: block index or None}. A saved choice whose heading no longer reads the same
+        (a newer reader) is ignored rather than applied to the wrong line."""
+        with db.connect(self.db_path) as con:
+            found = db.rows(con, "SELECT * FROM compat_mappings WHERE document_sha256=? AND template_sha256=?",
+                            (document_sha256, template_sha256))
+        texts = {b["index"]: b["text"][:300] for b in blocks}
+        return {r["template_section"]: r for r in found
+                if r["draft_block_index"] is None or texts.get(r["draft_block_index"]) == r["draft_heading_text"]}
+
+    def set_mappings(self, proposal_id: str, version_id: str, items: list[dict]) -> dict:
+        context = self._context_or_404(proposal_id)
+        row = self._draft_version(proposal_id, version_id)
+        source = self._template_source(context, download=True)
+        built, _ = self._template(source)
+        sections = {s["number"]: s for s in built["sections"]}
+        blocks = json.loads(row["extracted_json"])["blocks"]
+        allowed = {f["block"]["index"]: f["block"]["text"][:300] for f in candidates(blocks)}
+        report = self.run_compatibility(proposal_id)
+        reviewable = {i["template_ref"] for i in report["issues"] if i["status"] == "needs_review"}
+        for item in items:  # everything is validated before anything is written
+            number, index = item["template_section"], item.get("draft_block_index")
+            if number not in sections:
+                raise ApiError(400, "invalid_request", "Unknown template section.")
+            if index is not None and index not in allowed:
+                raise ApiError(400, "invalid_request", "That heading is not part of this draft.")
+            if item.get("not_applicable") and (index is not None or not (
+                    sections[number]["requirement"] != "mandatory" or number in reviewable)):
+                raise ApiError(400, "invalid_request",
+                               "Only an optional, conditional or uncertain section can be marked not applicable.")
+        with db.connect(self.db_path) as con:
+            for item in items:
+                number, index = item["template_section"], item.get("draft_block_index")
+                key = (row["sha256"], source["sha256"], number)
+                con.execute("DELETE FROM compat_mappings WHERE document_sha256=? AND template_sha256=? "
+                            "AND template_section=?", key)
+                if index is None and not item.get("not_applicable"):
+                    continue
+                con.execute("INSERT INTO compat_mappings VALUES (?,?,?,?,?,?,?,?,?,?)",
+                            (db.new_id("map"), proposal_id, version_id, *key, index, allowed.get(index),
+                             "suggestion" if item.get("accepted_suggestion") else "user", db.now()))
+        return self.run_compatibility(proposal_id)
 
     # ---- compatibility --------------------------------------------------------
 
@@ -305,7 +373,8 @@ class Casi:
             return built["page_limit"], "template, general limit"
         return None, ""
 
-    def run_compatibility(self, proposal_id: str) -> dict:
+    def run_compatibility(self, proposal_id: str, semantic_profile: str = "",
+                          confirm_public: bool = False) -> dict:
         context = self._context_or_404(proposal_id)
         framework = self._framework(context)
         draft = self._latest_draft(proposal_id)
@@ -314,9 +383,17 @@ class Casi:
         item = self.opportunities.get(context["topic_id"])
         extracted = json.loads(draft["extracted_json"])
         limit, limit_source = self._page_limit(built, item, framework)
+        saved = self._saved(draft["sha256"], source["sha256"], extracted["blocks"])
         report = run_check(built, extracted, framework["record"]["criteria"],
                            is_pdf=draft["mime"] == upload.MIME["pdf"],
-                           page_limit=limit, page_limit_source=limit_source)
+                           page_limit=limit, page_limit_source=limit_source,
+                           manual={number: r["draft_block_index"] for number, r in saved.items()})
+        for section in report["sections"]:
+            choice = saved.get(section["number"])
+            section["mapping"] = choice["source"] if choice else None
+        report["semantic"] = {"enabled": semantic.enabled(), "status": "off", "suggestions": []}
+        if semantic.enabled() and semantic_profile and confirm_public:
+            semantic.add_to_report(report, self._suggest(semantic_profile, report, built, extracted))
         sections, omitted = evaluation.build_sections(extracted, report["sections"])
         data = self._package_data(proposal_id, draft, item, framework, sections)
         info = {"sections": len(sections), "omitted_empty": omitted, "est_tokens": 0, "injection_hits": [],
@@ -333,6 +410,15 @@ class Casi:
                         (report["id"], proposal_id, draft["id"], source["sha256"], framework["id"],
                          json.dumps(report, ensure_ascii=False), report["created_at"]))
         return report
+
+    def _suggest(self, name: str, report: dict, built: dict, extracted: dict) -> dict:
+        engine.load_env()
+        if not profile_registry.known(name) or not profile_registry.is_live(name) \
+                or not profile_registry.needs_confirm_public(engine.load_profile(name)):
+            return {"status": "needs a live development profile", "suggestions": []}
+        return semantic.suggest(db_path=self.db_path, report=report, template=built, blocks=extracted["blocks"],
+                                profile=engine.to_plain(engine.load_profile(name)),
+                                transport=self.semantic_transport)
 
     def _package_data(self, proposal_id, draft, item, framework, sections) -> dict:
         proposal = self._one("SELECT title FROM proposals WHERE id=?", (proposal_id,))
@@ -359,10 +445,14 @@ class Casi:
             raise ApiError(400, "unknown_profile",
                            f"profile must be one of: {', '.join(engine.profile_names())}.")
         report = report or self.run_compatibility(proposal_id)
-        if report["counts"]["action_required"] and not acknowledge:
+        if report["counts"]["action_required"]:
             raise ApiError(409, "compatibility_blocked",
-                           f"{report['counts']['action_required']} issue(s) need action. Fix them, or confirm "
-                           "that you understand and want to evaluate anyway.")
+                           f"{report['counts']['action_required']} issue(s) need action. Fix them in your draft "
+                           "(or correct a wrong match) and check again.")
+        if report["counts"]["needs_review"] and not acknowledge:
+            raise ApiError(409, "review_required",
+                           f"{report['counts']['needs_review']} item(s) need your review. Look at them, then "
+                           "confirm that you have.")
         if profile_registry.needs_confirm_public(engine.load_profile(profile)) and not confirm_public:
             raise ApiError(409, "confirm_public_required",
                            "Development models may keep what you send. Confirm the text is synthetic "
@@ -387,7 +477,7 @@ class Casi:
                     f"Draft {draft['version_no']}: {draft['filename']}")
         with db.connect(self.db_path) as con:
             con.execute("INSERT OR REPLACE INTO version_links VALUES (?,?,?,?)",
-                        (version_id, draft["id"], report["id"], int(bool(report["counts"]["action_required"]))))
+                        (version_id, draft["id"], report["id"], int(bool(report["counts"]["needs_review"]))))
         started = self.runner.start_run(version_id, profile, scenario, None, confirm_public)
         return {**started, "version_id": version_id}
 
@@ -396,6 +486,8 @@ class Casi:
         item = self.opportunities.get(context["topic_id"])
         framework = self.frameworks.get(context["framework_id"]) if context["framework_id"] else None
         report = self.latest_report(proposal_id)
+        if report and "needs_review" not in report["counts"]:
+            report = None  # made by the earlier check, which had no such status: check again
         documents = self.documents(proposal_id)
         drafts = [d for d in documents if d["role"] == "draft"]
         if report:

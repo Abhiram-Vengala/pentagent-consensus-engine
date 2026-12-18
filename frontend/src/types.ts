@@ -293,26 +293,44 @@ export interface DocumentInfo {
   warnings: string[];
   stats: { pages: number | null; words: number; headings: number; tables: number } | null;
 }
+export type CompatStatus = "passed" | "warning" | "needs_review" | "action_required";
 export interface Issue {
   code: string;
-  severity: "action_required" | "warning";
+  status: Exclude<CompatStatus, "passed">;
+  requirement: "mandatory" | "optional" | "conditional" | "informational";
   message: string;
-  suggestion: string;
+  reason: string;
+  how_to_fix: string;
   template_ref: string;
   template_excerpt: string;
-  draft_ref: { block: number; page: number | null; excerpt: string } | null;
+  evidence: { block: number; page: number | null; excerpt: string } | null;
+}
+export interface DraftHeading { block: number; number: string | null; title: string; page: number | null; excerpt: string }
+export interface MappingChange {
+  template_section: string;
+  draft_block_index: number | null;
+  not_applicable?: boolean;
+  accepted_suggestion?: boolean;
+}
+export interface Suggestion {
+  template_section: string; draft_block_index: number; title: string; page: number | null; explanation: string;
 }
 export interface CompatReport {
-  status: "passed" | "warning" | "action_required";
-  counts: { action_required: number; warning: number };
+  id: string;
+  status: CompatStatus;
+  counts: Record<CompatStatus, number>;
   sections: {
     number: string; title: string; level: number; optional: boolean; matched: boolean;
-    draft_title: string | null; draft_page: number | null; word_count: number;
+    requirement: Issue["requirement"]; not_applicable: boolean; mapping: "user" | "suggestion" | null;
+    draft_block: number | null; draft_title: string | null; draft_page: number | null; word_count: number;
   }[];
   criteria: { id: string; criterion: string; covered: boolean; sections: string[] }[];
   issues: Issue[];
+  passed: string[];
+  semantic?: { enabled: boolean; status: string; suggestions: Suggestion[] };
   disclaimer: string;
   package: { sections: number; omitted_empty: string[]; est_tokens: number; injection_hits: unknown[]; problems: unknown[] };
+  draft_id: string;
   draft_filename: string;
   draft_version: number;
   stale?: boolean;

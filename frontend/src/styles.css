@@ -161,3 +161,12 @@ pre { white-space: pre-wrap; max-height: 300px; overflow: auto; background: var(
 .confirm label { flex: 1 1 280px; margin: 0; }
 .panel.target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .criteria-cards + p .chip, .panel p .chip { margin-right: 6px; }
+
+/* compatibility report */
+.group > summary { font-weight: 600; }
+.group { overflow-wrap: anywhere; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip { white-space: normal; }
+.choose { margin-top: 8px; }
+.choose select { max-width: 100%; }
+@media (max-width: 800px) { .chip { white-space: normal; } }

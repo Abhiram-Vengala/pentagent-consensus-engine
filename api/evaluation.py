@@ -35,9 +35,10 @@ def build_sections(extracted: dict, matched: list[dict]) -> tuple[list[dict], li
             if match:
                 current = open_section(f"B-{match['number']}", match["title"])
                 continue
-            if current is None or block["level"] <= 2:
-                current = unassigned()
-        elif current is None:
+        elif block["index"] in by_block:  # a heading the user chose, or one set in body text
+            match = by_block[block["index"]]
+            current = open_section(f"B-{match['number']}", match["title"])
+        if current is None:
             current = unassigned()
         label = f"{block['number']} " if block["type"] == "heading" and block["number"] else ""
         texts[current].append(label + block["text"])

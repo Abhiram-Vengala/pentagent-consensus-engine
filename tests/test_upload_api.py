@@ -20,7 +20,9 @@ def test_end_to_end_from_pasted_id_to_audited_result(tmp_path):
         assert document["status"] == "READY" and Path(client.app.state.casi.data_dir).is_dir()
         report = client.post(f"/api/proposals/{pid}/check").json()
         assert report["counts"]["action_required"] == 0 and report["package"]["problems"] == []
-        started = evaluate(client, pid)
+        unreviewed = evaluate(client, pid)  # a .docx page count cannot be computed: needs review
+        assert unreviewed.json()["error"]["code"] == "review_required"
+        started = evaluate(client, pid, acknowledge=True)
         assert started.status_code == 202, started.text
         run_id = started.json()["run_id"]
         assert finish(client, run_id)["status"] == "VALID"
@@ -52,8 +54,9 @@ def test_gate_needs_acknowledgement_and_public_confirmation(tmp_path, monkeypatc
         pid = application(client)
         assert evaluate(client, pid).json()["error"]["code"] == "no_draft"
         upload(client, pid, fx.draft_docx(skip=("2",)))
-        blocked = evaluate(client, pid)
+        blocked = evaluate(client, pid, acknowledge=True)  # a confirmed gap cannot be ticked past
         assert blocked.status_code == 409 and blocked.json()["error"]["code"] == "compatibility_blocked"
+        upload(client, pid, fx.draft_docx())
         unconfirmed = evaluate(client, pid, acknowledge=True, profile="dev-free")
         assert unconfirmed.json()["error"]["code"] == "confirm_public_required"
         allowed = evaluate(client, pid, acknowledge=True)
@@ -108,7 +111,7 @@ def test_missing_template_can_be_uploaded_by_hand(tmp_path):
         assert evaluate(client, pid).json()["error"]["code"] == "template_required"
         assert upload(client, pid, fx.template_pdf(), "template.pdf", "template").status_code == 201
         assert client.get(f"/api/proposals/{pid}/workspace").json()["template"]["origin"] == "upload"
-        assert evaluate(client, pid).status_code == 202
+        assert evaluate(client, pid, acknowledge=True).status_code == 202
 
 
 def test_foreign_web_pages_cannot_post_to_the_local_api(tmp_path):

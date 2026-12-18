@@ -37,17 +37,17 @@ def test_mesh_without_key_or_confirmation_is_refused(tmp_path, monkeypatch):
     with app(tmp_path) as client:
         pid = application(client)
         upload(client, pid, fx.draft_docx())
-        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "mesh-basic"})
+        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "mesh-basic", "acknowledge": True})
         assert r.status_code == 409 and r.json()["error"]["code"] == "confirm_public_required"
         monkeypatch.setenv("MESH_API_KEY", "k")
-        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "mesh-basic"})
+        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "mesh-basic", "acknowledge": True})
         assert r.json()["error"]["code"] == "confirm_public_required"
         monkeypatch.delenv("MESH_API_KEY")
         r = client.post(f"/api/proposals/{pid}/evaluate",
-                        json={"profile": "mesh-basic", "confirm_public": True})
+                        json={"profile": "mesh-basic", "confirm_public": True, "acknowledge": True})
         assert r.status_code == 400 and r.json()["error"]["code"] == "missing_api_key"
         assert "MESH_API_KEY" in r.json()["error"]["message"]
-        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "nope"})
+        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "nope", "acknowledge": True})
         assert r.json()["error"]["code"] == "unknown_profile"
 
 
@@ -58,7 +58,8 @@ def test_dev_free_still_asks_for_its_own_keys(tmp_path, monkeypatch):
     with app(tmp_path) as client:
         pid = application(client)
         upload(client, pid, fx.draft_docx())
-        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "dev-free", "confirm_public": True})
+        r = client.post(f"/api/proposals/{pid}/evaluate", json={"profile": "dev-free", "confirm_public": True,
+                                                           "acknowledge": True})
         assert r.json()["error"]["code"] == "missing_api_key"
 
 

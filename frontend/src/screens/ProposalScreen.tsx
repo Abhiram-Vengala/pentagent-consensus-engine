@@ -4,72 +4,11 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { del, get, post, postForm } from "../api";
 import { CriteriaCards, FilePicker, FrameworkStatus } from "../components/common";
+import Compatibility from "../components/CompatReport";
 import { ErrorBox, Loading } from "../components/States";
 import StatusChip from "../components/StatusChip";
 import { PROFILE_NAMES, text, when } from "../format";
 import type { CompatReport, DocumentInfo, Workspace } from "../types";
-
-const BANNER = {
-  passed: ["success", "The draft follows the template"],
-  warning: ["caution", "The draft can be evaluated, with warnings"],
-  action_required: ["danger", "Action needed before evaluation"],
-} as const;
-
-function Compatibility({ report }: { report: CompatReport }) {
-  const [tone, headline] = BANNER[report.status];
-  return (
-    <>
-      <div className={`panel ${tone}`} role="status">
-        <h2>{headline}</h2>
-        <span className="chip bad">{report.counts.action_required} need action</span>{" "}
-        <span className="chip warn">{report.counts.warning} warning(s)</span>{" "}
-        <span className="chip info">{report.sections.filter((s) => s.matched).length} of {report.sections.length} sections found</span>
-        <p>{report.disclaimer}</p>
-      </div>
-      {report.stale && <p className="panel caution">The draft or framework changed since this check. Check again.</p>}
-      <section className="panel scroll">
-        <h3>Sections</h3>
-        <table>
-          <thead><tr><th>Template</th><th>Your draft ({report.draft_filename})</th><th className="n">Words</th></tr></thead>
-          <tbody>
-            {report.sections.map((s) => (
-              <tr key={s.number} className={s.matched || s.optional ? "" : "changed"}>
-                <td>{s.number} {s.title}{s.optional && " (optional)"}</td>
-                <td>{s.matched ? <>{s.draft_title}{s.draft_page ? ` (page ${s.draft_page})` : ""}</> : <em>not found</em>}</td>
-                <td className="n">{s.matched ? s.word_count : ""}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>{report.criteria.map((c) => (
-          <span key={c.id} className={`chip ${c.covered ? "good" : "bad"}`}>{c.covered ? "✓" : "✕"} {c.criterion}</span>
-        ))}</p>
-      </section>
-      {report.issues.length > 0 && (
-        <section className="panel">
-          <h3>Issues</h3>
-          {report.issues.map((issue, i) => (
-            <article key={i} className="issue">
-              <p>
-                <span className={`chip ${issue.severity === "warning" ? "warn" : "bad"}`}>
-                  {issue.severity === "warning" ? "Warning" : "Action needed"}
-                </span>{" "}
-                {issue.message} <small>{issue.suggestion}</small>
-              </p>
-              {(issue.template_excerpt || issue.draft_ref) && (
-                <div className="columns">
-                  <blockquote>{issue.template_excerpt || "No template text for this issue."}<cite>Template</cite></blockquote>
-                  <blockquote>{issue.draft_ref?.excerpt || "Nothing in the draft."}<cite>Your draft
-                    {issue.draft_ref?.page ? `, page ${issue.draft_ref.page}` : ""}</cite></blockquote>
-                </div>
-              )}
-            </article>
-          ))}
-        </section>
-      )}
-    </>
-  );
-}
 
 function Evaluate({ id, report }: { id: string; report: CompatReport }) {
   const navigate = useNavigate();
@@ -90,7 +29,8 @@ function Evaluate({ id, report }: { id: string; report: CompatReport }) {
   const profiles = useProfiles();
   const info = profiles.data?.find((p) => p.name === profile);
   const confirmNeeded = needsConfirm(info, profile);
-  const blocked = (report.counts.action_required > 0 && !acknowledge) || (confirmNeeded && !confirmPublic);
+  const review = report.counts.needs_review;
+  const blocked = report.counts.action_required > 0 || (review > 0 && !acknowledge) || (confirmNeeded && !confirmPublic);
   return (
     <section className="panel run-dialog">
       <h2>Evaluate</h2>
@@ -119,9 +59,12 @@ function Evaluate({ id, report }: { id: string; report: CompatReport }) {
         </>
       )}
       {report.counts.action_required > 0 && (
+        <p className="panel danger">{report.counts.action_required} item(s) need action. Fix them in your draft, or correct a wrong match, then check again.</p>
+      )}
+      {report.counts.action_required === 0 && review > 0 && (
         <label className="check">
           <input type="checkbox" checked={acknowledge} onChange={(e) => setAcknowledge(e.target.checked)} />
-          I understand and want to evaluate anyway ({report.counts.action_required} unresolved issue(s)).
+          I have reviewed the {review} item(s) marked “Needs your review” and want to evaluate.
         </label>
       )}
       <button type="button" disabled={blocked || start.isPending} onClick={() => start.mutate()}>Run evaluation</button>
@@ -188,6 +131,8 @@ export default function ProposalScreen() {
               label={draft ? "Replace: drop your new draft here or choose a file (DOCX or PDF)"
                 : "Drop your draft here or choose a file (DOCX or PDF, up to 25 MB)"}
               onFile={(file) => upload.mutate({ role: "draft", file })} />
+            {(!draft || draft.filename.toLowerCase().endsWith(".pdf")) &&
+              <p className="hint">A Word file (.docx) is read more accurately than a PDF. A PDF is needed to count pages.</p>}
             {draft && proposal.versions.length > 0 && <p><Link to={`/p/${id}/sections`}>Read the text as evaluated</Link></p>}
             <ErrorBox error={upload.error ?? remove.error} />
           </section>
@@ -224,7 +169,7 @@ export default function ProposalScreen() {
 
           {check.isPending && <Loading what="Checking compatibility" />}
           <ErrorBox error={check.error} />
-          {report && <Compatibility report={report} />}
+          {report && <Compatibility id={id} report={report} />}
         </div>
 
         <div>
@@ -254,7 +199,7 @@ export default function ProposalScreen() {
             ) : <p><Link to={frameworkLink}>Build the evaluation framework</Link></p>}
           </section>
           {draft && draft.status === "READY" && report && !report.stale && framework && framework.status !== "rejected" && (
-            <Evaluate key={draft.id} id={id} report={report} />
+            <Evaluate key={`${draft.id}-${report.id}`} id={id} report={report} />
           )}
           <section className="panel">
             <h3>Runs</h3>

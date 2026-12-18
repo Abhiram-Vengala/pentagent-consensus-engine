@@ -90,3 +90,18 @@ CREATE TABLE IF NOT EXISTS version_links (
     version_id TEXT PRIMARY KEY REFERENCES proposal_versions(id), draft_id TEXT NOT NULL,
     report_id TEXT NOT NULL, acknowledged INTEGER NOT NULL
 );
+
+-- The user's own corrections to the compatibility check. version_id is the uploaded draft (documents.id).
+-- draft_block_index NULL means "marked not applicable".
+CREATE TABLE IF NOT EXISTS compat_mappings (
+    id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL REFERENCES proposals(id), version_id TEXT NOT NULL,
+    document_sha256 TEXT NOT NULL, template_sha256 TEXT NOT NULL, template_section TEXT NOT NULL,
+    draft_block_index INTEGER, draft_heading_text TEXT, source TEXT NOT NULL DEFAULT 'user',
+    created_at TEXT NOT NULL,
+    UNIQUE (document_sha256, template_sha256, template_section)
+);
+CREATE TABLE IF NOT EXISTS semantic_cache (
+    template_sha256 TEXT NOT NULL, heading_text TEXT NOT NULL, model TEXT NOT NULL, answer_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (template_sha256, heading_text, model)
+);

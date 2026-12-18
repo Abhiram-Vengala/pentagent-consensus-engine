@@ -26,6 +26,9 @@ export const get = <T>(path: string): Promise<T> => request(path).then(json<T>);
 export const post = <T>(path: string, body: unknown = {}): Promise<T> =>
   request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then(json<T>);
+export const put = <T>(path: string, body: unknown): Promise<T> =>
+  request(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(json<T>);
 export const postForm = <T>(path: string, fields: Record<string, string | Blob>): Promise<T> => {
   const form = new FormData();
   Object.entries(fields).forEach(([name, value]) => form.append(name, value));
