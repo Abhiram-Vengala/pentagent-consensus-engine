@@ -67,15 +67,29 @@ export function SourceList({ sources }: { sources: SourceDoc[] }) {
 }
 
 /** A drop zone that is also an ordinary, keyboard-usable file input. */
-export function FilePicker({ label, accept, busy, onFile }:
-  { label: ReactNode; accept: string; busy?: boolean; onFile: (file: File) => void }) {
+export function FilePicker({ label, accept, busy, onFile, big, sub, button = "Choose file" }:
+  { label: ReactNode; accept: string; busy?: boolean; onFile: (file: File) => void;
+    big?: boolean; sub?: ReactNode; button?: string }) {
   const id = useId();
+  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]; if (file) onFile(file); e.target.value = "";
+  };
   return (
-    <div className="drop" onDragOver={(e) => e.preventDefault()}
+    <div className={big ? "drop big" : "drop"} onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => { e.preventDefault(); const file = e.dataTransfer.files[0]; if (file && !busy) onFile(file); }}>
-      <label htmlFor={id}>{busy ? "Uploading and reading…" : label}</label>
-      <input id={id} type="file" accept={accept} disabled={busy}
-        onChange={(e) => { const file = e.target.files?.[0]; if (file) onFile(file); e.target.value = ""; }} />
+      {big ? (
+        <>
+          <label htmlFor={id}>{busy ? "Uploading and reading…" : label}</label>
+          {sub && <p className="sub">{sub}</p>}
+          <input id={id} type="file" accept={accept} disabled={busy} onChange={pick} />
+          <label htmlFor={id} className="pick">{button}</label>
+        </>
+      ) : (
+        <>
+          <label htmlFor={id}>{busy ? "Uploading and reading…" : label}</label>
+          <input id={id} type="file" accept={accept} disabled={busy} onChange={pick} />
+        </>
+      )}
     </div>
   );
 }

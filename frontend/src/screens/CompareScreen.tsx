@@ -58,7 +58,9 @@ export default function CompareScreen() {
 
   return (
     <>
+      <p className="eyebrow">My work</p>
       <h1>Compare versions</h1>
+      <p className="lead">See how the score changed between two evaluations of your proposal.</p>
       <div className="columns">{picker("Run A (before)", a, "a")}{picker("Run B (after)", b, "b")}</div>
       {(!a || !b) && <p className="empty">Choose two finished runs. Evaluate two versions of a proposal to fill these in.</p>}
       {a && b && comparison.isPending && <Loading what="Comparing" />}

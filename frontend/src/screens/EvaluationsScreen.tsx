@@ -3,10 +3,18 @@ import HistorySidebar from "../components/HistorySidebar";
 
 export default function EvaluationsScreen() {
   return (
-    <>
-      <h1>My evaluations</h1>
-      <p><Link to="/">Start a new one</Link> · <Link to="/compare">Compare versions</Link></p>
+    <div className="narrow">
+      <div className="card-head page-head">
+        <div>
+          <p className="eyebrow">My work</p>
+          <h1>My evaluations</h1>
+        </div>
+        <div className="actions">
+          <Link className="button" to="/">New evaluation</Link>
+          <Link className="button quiet" to="/compare">Compare versions</Link>
+        </div>
+      </div>
       <HistorySidebar />
-    </>
+    </div>
   );
 }

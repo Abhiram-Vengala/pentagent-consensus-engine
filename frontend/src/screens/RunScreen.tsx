@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { get } from "../api";
+import ResultSummary from "../components/ResultSummary";
 import ResultTabs from "../components/ResultTabs";
 import RunProgress from "../components/RunProgress";
 import { ErrorBox, Loading } from "../components/States";
@@ -12,6 +13,7 @@ import type { RunResult, RunState } from "../types";
 export default function RunScreen() {
   const { runId = "" } = useParams();
   const client = useQueryClient();
+  const [search] = useSearchParams();
   const run = useQuery({
     queryKey: ["run", runId],
     queryFn: () => get<RunState>(`/runs/${runId}`),
@@ -35,41 +37,40 @@ export default function RunScreen() {
   if (!run.data) return <ErrorBox error={run.error} onRetry={() => run.refetch()} />;
   const data = run.data;
 
+  const details = search.has("tab");
+  const back = data.flow === "documents" ? `/p/${data.proposal_id}` : `/proposal/${data.proposal_id}`;
   return (
     <>
-      <h1>
-        {data.proposal_title} <span className="chip info">Version {data.version}</span> <StatusChip status={data.status} />
-        {data.recorded && <span className="chip warn">Recorded</span>}
-      </h1>
-      <p className="hint">
-        {data.call_title} · {data.topic_title} · {data.destination_title} · {data.protocol_id} · {PROFILE_NAMES[data.profile] ?? data.profile} · {data.run_id}
-      </p>
-      <p><Link to={data.flow === "documents" ? `/p/${data.proposal_id}` : `/proposal/${data.proposal_id}`}>
-        {data.flow === "documents" ? "Back to the application" : "Revise this proposal"}</Link></p>
+      <p className="crumbs"><Link to={back}>{data.flow === "documents" ? "Back to the application" : "Revise this proposal"}</Link>
+        {finished && result.data && !details && <> · <Link to="?tab=overview">Full details</Link></>}
+        {details && <> · <Link to="?">Back to the summary</Link></>}</p>
       <ErrorBox error={run.error} onRetry={() => run.refetch()} />
       {data.status === "FAILED" && (
         <div className="panel danger" role="alert">
-          <h3>The run failed</h3>
+          <h3>The evaluation did not finish</h3>
           <p>{data.error ?? "No error message was recorded."}</p>
-          <p>Go back to the proposal and run again, or choose Replay or Fake.</p>
+          <p>Go back to the proposal and run it again.</p>
         </div>
       )}
-      {!finished && <RunProgress run={data} />}
+      {!finished && data.status !== "FAILED" && <RunProgress run={data} />}
       {finished && result.isPending && <Loading what="Loading result" />}
       {finished && <ErrorBox error={result.error} onRetry={() => result.refetch()} />}
       {finished && result.data && (
         <>
           {result.data.status === "INVALID" && (
             <div className="panel danger" role="alert">
-              <h3>INVALID run: no recommendation</h3>
+              <h3>No recommendation could be made</h3>
               <ul>{result.data.invalid_reasons.map((r, i) => <li key={i}>{text(r)}</li>)}</ul>
             </div>
           )}
-          <ResultTabs result={result.data} />
-          <details className="progress-log">
-            <summary>Run progress and event log</summary>
-            <RunProgress run={data} />
-          </details>
+          {details ? (
+            <>
+              <h1>{data.proposal_title} <span className="chip info">Version {data.version}</span></h1>
+              <p className="hint">{data.call_title} · {data.topic_title} · {PROFILE_NAMES[data.profile] ?? data.profile} · {data.run_id}</p>
+              <ResultTabs result={result.data} />
+              <details className="progress-log"><summary>Run status</summary><StatusChip status={data.status} /></details>
+            </>
+          ) : <ResultSummary result={result.data} title={data.proposal_title} />}
         </>
       )}
     </>

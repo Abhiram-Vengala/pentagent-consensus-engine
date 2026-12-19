@@ -22,7 +22,8 @@ export default function SectionViewer() {
   if (detail.error) return <ErrorBox error={detail.error} onRetry={() => detail.refetch()} />;
   return (
     <>
-      <h1>Evaluated text</h1>
+      <p className="eyebrow">Your proposal</p>
+      <h1>Text as evaluated</h1>
       <p><Link to={`/p/${id}`}>Back to the application</Link></p>
       {!version && <p className="empty">Nothing has been evaluated yet. The text is fixed when an evaluation starts.</p>}
       {version?.sections?.map((s) => (

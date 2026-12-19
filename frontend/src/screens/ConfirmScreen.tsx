@@ -72,40 +72,44 @@ export default function ConfirmScreen() {
   const o = topic.data;
   const text = (value: string) => value || "Not found in the source.";
 
+  const facts: [string, string][] = [
+    ["Action type", o.action_type || "not found"], ["Stages", o.two_stage ? "Two-stage" : "Single stage"],
+    ["Deadline", o.deadlines.join(", ") || "not found"], ["Budget", o.budget_total || "not found"],
+  ];
   return (
     <>
-      <p className="crumbs">{[o.programme, o.cluster, o.call_id, o.topic_id].filter(Boolean).join(" › ")}</p>
-      <h1>Confirm that this is the right opportunity</h1>
-      <p className="lead">{o.title}</p>
-      <div className="columns wide-left">
-        <div>
-          <section className="panel"><h2>Topic scope</h2><p className="prewrap clamp">{text(o.scope_text)}</p></section>
-          <section className="panel"><h2>Expected outcomes</h2>
-            <p className="prewrap">{text(o.expected_outcomes_text)}</p></section>
-          <section className="panel">
-            <h2>Conditions and action type</h2>
-            <dl className="facts">
-              <div><dt>Action type</dt><dd>{o.action_type || "not found"}</dd></div>
-              <div><dt>Evaluation stages</dt><dd>{o.two_stage ? "Two-stage" : "Single stage"}</dd></div>
-              <div><dt>Deadline</dt><dd>{o.deadlines.join(", ") || "not found"}</dd></div>
-              <div><dt>Status</dt><dd>{o.status || "not found"}</dd></div>
-              <div><dt>Budget</dt><dd>{o.budget_total || "not found"}</dd></div>
-              <div><dt>Lump sum</dt><dd>{o.lump_sum ? "Yes" : "Not mentioned"}</dd></div>
-            </dl>
-            {o.two_stage && (
-              <label>Which stage is this proposal for?
-                <select value={stage || job?.stage || ""} onChange={(e) => { fallback.reset(); setStage(e.target.value); }}>
-                  <option value="stage1">First stage</option>
-                  <option value="full">Full application</option>
-                </select>
-              </label>
-            )}
-            <details><summary>Full conditions text</summary><p className="prewrap">{text(o.conditions_text)}</p></details>
-          </section>
+      <div className="narrow">
+      <section className="card">
+        <p className="eyebrow">Step 1 · Confirm</p>
+        <div className="card-head">
+          <div>
+            <h1>{o.title}</h1>
+            <p className="sub">{[o.programme, o.cluster, o.call_id, o.topic_id].filter(Boolean).join(" · ")}</p>
+          </div>
+          {o.status && <span className="pill idle">{o.status}</span>}
+        </div>
+        <hr className="divider" />
+        <div className="facts-row">
+          {facts.map(([k, v]) => <div key={k}><span>{k}</span><strong>{v}</strong></div>)}
+        </div>
+        {o.two_stage && (
+          <label className="field">Which stage is this proposal for?
+            <select value={stage || job?.stage || ""} onChange={(e) => { fallback.reset(); setStage(e.target.value); }}>
+              <option value="stage1">First stage</option>
+              <option value="full">Full application</option>
+            </select>
+          </label>
+        )}
+        <details className="more"><summary>Read the topic text (scope, expected outcomes, conditions)</summary>
+          <h3>Scope</h3><p className="prewrap clamp">{text(o.scope_text)}</p>
+          <h3>Expected outcomes</h3><p className="prewrap">{text(o.expected_outcomes_text)}</p>
+          <h3>Conditions</h3><p className="prewrap">{text(o.conditions_text)}</p>
+        </details>
+      </section>
 
-          <section className="panel">
-            <h2>Evaluation framework</h2>
-            <p className="hint">Criteria, scale, thresholds and weights read from the official documents, not assumed.</p>
+          <section className="card">
+            <h2>How your proposal will be scored</h2>
+            <p className="sub">Criteria, scale and pass marks are read from the official documents, not assumed.</p>
             {job && (
               <ul className="steps">
                 {job.steps.map((s) => (
@@ -148,11 +152,10 @@ export default function ConfirmScreen() {
               </>
             )}
           </section>
+          <details className="card more"><summary>Sources and special rules</summary>
           {job && <RulesPanel rules={job.rules} />}
-        </div>
-        <div>
-          <section className="panel">
-            <h2>Source documents</h2>
+          <section>
+            <h3>Source documents</h3>
             <p className="hint">Each source is recorded for traceability.</p>
             {job && <SourceList sources={job.sources} />}
             {o.source_url && <p><a href={o.source_url} target="_blank" rel="noreferrer">Open the topic's source</a></p>}
@@ -160,11 +163,9 @@ export default function ConfirmScreen() {
               <p className="panel caution">The Part B template could not be fetched. You can upload it on the next screen.</p>
             )}
           </section>
-          <p className="panel caution"><strong>Different topics, different rules.</strong> CASI configures the evaluation
-            for the selected topic and stage.</p>
-        </div>
-      </div>
-      <section className="panel confirm">
+          <p className="hint">Different topics have different rules. CASI configures the evaluation for the selected topic and stage.</p>
+          </details>
+      <section className="card confirm">
         {!forProposal && (
           <label className="field">Name your application
             <input value={title} placeholder={o.title} onChange={(e) => setTitle(e.target.value)} />
@@ -177,6 +178,7 @@ export default function ConfirmScreen() {
         <Link to="/">Choose another opportunity</Link>
         <ErrorBox error={proceed.error} />
       </section>
+      </div>
     </>
   );
 }

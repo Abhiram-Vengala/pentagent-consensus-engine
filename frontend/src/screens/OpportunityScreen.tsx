@@ -34,8 +34,10 @@ function Browse() {
   const choose = (patch: Partial<typeof pick>) => { load.reset(); setPick({ ...pick, ...patch }); };
 
   return (
-    <section className="panel">
-      <h2>Browse hierarchy</h2>
+    <section className="card">
+      <h2>Or browse the Horizon Europe programme</h2>
+      <p className="sub">Pick a work programme, then a call and a topic.</p>
+      <div className="grid2">
       <label>Programme<select value="he" disabled><option value="he">Horizon Europe</option></select></label>
       <label>Work programme
         <select value={pick.period}
@@ -52,6 +54,7 @@ function Browse() {
             .map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
         </select>
       </label>
+      </div>
       {programme && (
         <div className="inline-note">
           {topics.isPending ? "Looking for stored topics…" : `${items.length} topic(s) stored.`}{" "}
@@ -63,6 +66,7 @@ function Browse() {
         </div>
       )}
       <ErrorBox error={load.error ?? topics.error} />
+      <div className="grid2">
       <label>Call
         <select value={pick.call} disabled={!items.length}
           onChange={(e) => choose({ call: e.target.value, destination: "", topic: "" })}>
@@ -77,6 +81,7 @@ function Browse() {
           {unique(inCall.map((t) => t.destination)).map((d) => <option key={d}>{d}</option>)}
         </select>
       </label>
+      </div>
       <label>Topic
         <select value={pick.topic} disabled={!shown.length} onChange={(e) => choose({ topic: e.target.value })}>
           <option value="">Select topic</option>
@@ -91,11 +96,11 @@ function Browse() {
 function Preview({ result }: { result: Resolved }) {
   const found = result.opportunity ? [result.opportunity] : result.topics ?? [];
   return (
-    <section className="panel">
+    <section className="card">
       <h2>Search result</h2>
       {result.kind === "call" && <p>Call {result.identifier}: {found.length} topic(s). Choose one.</p>}
       {found.map((o) => (
-        <article key={o.topic_id} className="result">
+        <article key={o.topic_id} className="result-card">
           <h3>{o.title || "Title not found"}</h3>
           <p>{[o.call_title, o.call_id || "call ID not found", o.topic_id].filter(Boolean).join(" · ")}</p>
           <p>{[o.programme, o.cluster, o.destination || o.destination_note].filter(Boolean).join(" · ")}</p>
@@ -123,14 +128,13 @@ export default function OpportunityScreen() {
 
   return (
     <>
-      <h1>Select a funding opportunity</h1>
-      <p className="lead">Browse the Horizon Europe hierarchy or search directly by identifier. CASI shows what it
-        found before anything is evaluated.</p>
-      <div className="columns">
-        <Browse />
+      <div className="narrow">
+      <section className="card hero">
+        <p className="eyebrow">Step 1</p>
+        <h1>Which funding call are you applying to?</h1>
+        <p className="sub">Paste a Topic ID, a Call ID or a Funding &amp; Tenders Portal link. CASI shows what it found before anything is evaluated.</p>
         <div>
-          <section className="panel">
-            <h2>Search by Call ID or Topic ID</h2>
+            <h2 className="visually-hidden">Search by Call ID or Topic ID</h2>
             <form className="search" onSubmit={(e) => { e.preventDefault(); search.mutate(); }}>
               <input aria-label="Call ID, Topic ID or portal link" placeholder="Identifier or Funding & Tenders Portal link"
                 value={input} onChange={(e) => { setInput(e.target.value); search.reset(); }} />
@@ -138,8 +142,7 @@ export default function OpportunityScreen() {
                 {search.isPending ? "Searching…" : "Search"}
               </button>
             </form>
-            <p className="inline-note"><strong>Call ID</strong> → lists the call's topics for you to choose from.</p>
-            <p className="inline-note"><strong>Topic ID</strong> → finds the exact topic with its call and programme.</p>
+            <p className="foot">A Call ID lists its topics. A Topic ID finds the exact topic.</p>
             <ErrorBox error={search.error} />
             {canUpload && (
               <>
@@ -149,9 +152,10 @@ export default function OpportunityScreen() {
                 <ErrorBox error={upload.error} />
               </>
             )}
-          </section>
-          {search.data && <Preview result={search.data} />}
         </div>
+      </section>
+      {search.data && <Preview result={search.data} />}
+      <Browse />
       </div>
     </>
   );

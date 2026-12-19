@@ -72,8 +72,9 @@ export default function FrameworkScreen() {
   const f = found.data;
 
   return (
-    <>
+    <div className="narrow">
       <h1>Verify the evaluation framework</h1>
+      <p className="lead">Check that each value below matches the quoted sentence from the official source.</p>
       <p><FrameworkStatus status={f.status} by={f.verified_by} at={f.verified_at} /> <code>{f.protocol_id}</code></p>
       <CriteriaCards framework={f} />
       <p>Source: {f.source.url.startsWith("https://")
@@ -82,7 +83,7 @@ export default function FrameworkScreen() {
       <h2>Values and the sentences they were read from</h2>
       {Object.keys(f.numbers).length === 0 && <p className="empty">No quoted values: nothing was read from a source.</p>}
       {Object.entries(f.numbers).map(([key, n]) => (
-        <section key={key} className="panel">
+        <section key={key} className="card">
           <h3>{RULE_NAMES[key] ?? key}{n.value !== null && `: ${n.value}`}</h3>
           <blockquote>“{n.quote}”<cite>page {n.page}</cite></blockquote>
           <PageText sha={f.source.sha256} page={n.page} quote={n.quote} />
@@ -111,6 +112,6 @@ export default function FrameworkScreen() {
         <p className="hint">A rejected framework blocks evaluation.</p>
         <ErrorBox error={review.error} />
       </section>
-    </>
+    </div>
   );
 }

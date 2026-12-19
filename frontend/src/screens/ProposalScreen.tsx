@@ -33,20 +33,23 @@ function Evaluate({ id, report }: { id: string; report: CompatReport }) {
   const blocked = report.counts.action_required > 0 || (review > 0 && !acknowledge) || (confirmNeeded && !confirmPublic);
   return (
     <section className="panel run-dialog">
-      <h2>Evaluate</h2>
-      <p className="hint">About {report.package.est_tokens.toLocaleString()} tokens in {report.package.sections} section(s).
+      <h2>Ready to evaluate</h2>
+      <p className="hint">{report.package.sections} section(s) will be read by five independent reviewers.
         {report.package.omitted_empty.length > 0 && ` Empty, so left out: ${report.package.omitted_empty.join(", ")}.`}</p>
       {report.package.injection_hits.length > 0 &&
         <p className="panel caution">Text that looks like instructions to a model: {text(report.package.injection_hits)}</p>}
-      <ProfilePicker value={profile} onChange={setProfile} />
-      {profile === "fake" && (
-        <label>Scenario
-          <select value={scenario} onChange={(e) => setScenario(e.target.value)}>
-            <option value="agree">Agree</option><option value="disagree">Disagree</option>
-            <option value="omission">Omission</option>
-          </select>
-        </label>
-      )}
+      <details className="inline-note">
+        <summary>Test settings (for developers)</summary>
+        <ProfilePicker value={profile} onChange={setProfile} />
+        {profile === "fake" && (
+          <label>Scenario
+            <select value={scenario} onChange={(e) => setScenario(e.target.value)}>
+              <option value="agree">Agree</option><option value="disagree">Disagree</option>
+              <option value="omission">Omission</option>
+            </select>
+          </label>
+        )}
+      </details>
       {confirmNeeded && (
         <>
           {report.package.est_tokens > 6000 && info?.name === "dev-free" && (
@@ -67,7 +70,7 @@ function Evaluate({ id, report }: { id: string; report: CompatReport }) {
           I have reviewed the {review} item(s) marked “Needs your review” and want to evaluate.
         </label>
       )}
-      <button type="button" disabled={blocked || start.isPending} onClick={() => start.mutate()}>Run evaluation</button>
+      <button type="button" disabled={blocked || start.isPending} onClick={() => start.mutate()}>Evaluate my proposal</button>
       <ErrorBox error={start.error} />
     </section>
   );
@@ -127,9 +130,9 @@ export default function ProposalScreen() {
           <section className="panel">
             <h2>Your proposal draft <span className="tag">Required</span></h2>
             {draft && <Draft document={draft} onDelete={() => remove.mutate(draft.id)} />}
-            <FilePicker accept=".docx,.pdf" busy={upload.isPending}
-              label={draft ? "Replace: drop your new draft here or choose a file (DOCX or PDF)"
-                : "Drop your draft here or choose a file (DOCX or PDF, up to 25 MB)"}
+            <FilePicker big accept=".docx,.pdf" busy={upload.isPending}
+              label={draft ? "Replace your draft" : "Drop your proposal draft here"}
+              sub="Word (.docx) or PDF, up to 25 MB" button={draft ? "Choose a new file" : "Choose file"}
               onFile={(file) => upload.mutate({ role: "draft", file })} />
             {(!draft || draft.filename.toLowerCase().endsWith(".pdf")) &&
               <p className="hint">A Word file (.docx) is read more accurately than a PDF. A PDF is needed to count pages.</p>}
@@ -170,6 +173,9 @@ export default function ProposalScreen() {
           {check.isPending && <Loading what="Checking compatibility" />}
           <ErrorBox error={check.error} />
           {report && <Compatibility id={id} report={report} />}
+          {draft && draft.status === "READY" && report && !report.stale && framework && framework.status !== "rejected" && (
+            <Evaluate key={`${draft.id}-${report.id}`} id={id} report={report} />
+          )}
         </div>
 
         <div>
@@ -198,9 +204,6 @@ export default function ProposalScreen() {
               </>
             ) : <p><Link to={frameworkLink}>Build the evaluation framework</Link></p>}
           </section>
-          {draft && draft.status === "READY" && report && !report.stale && framework && framework.status !== "rejected" && (
-            <Evaluate key={`${draft.id}-${report.id}`} id={id} report={report} />
-          )}
           <section className="panel">
             <h3>Runs</h3>
             {runs.length === 0 ? <p className="empty">No runs yet.</p> : (

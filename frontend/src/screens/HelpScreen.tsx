@@ -1,23 +1,30 @@
+const STEPS = [
+  ["Choose the call", "Search a topic ID, call ID or Funding & Tenders Portal link, or browse the programme."],
+  ["Confirm the rules", "Check the topic, its sources and the criteria CASI read from them. Verify them if you can."],
+  ["Upload your draft", "CASI compares its structure with the Part B template. This says nothing about quality."],
+  ["Read the result", "Five reviewers score independently. You see the score, where they agree, where they differ and the evidence."],
+];
+
 export default function HelpScreen() {
   return (
-    <>
-      <h1>Help</h1>
-      <section className="panel">
-        <ol>
-          <li>Search a topic ID, call ID or Funding & Tenders Portal link, or browse the hierarchy.</li>
-          <li>Check the topic, the sources and the criteria read from them. Verify them if you can.</li>
-          <li>Upload your draft. CASI compares its structure with the Part B template.</li>
-          <li>Run the evaluation and read the result with its evidence.</li>
+    <div className="narrow">
+      <section className="card">
+        <p className="eyebrow">Help</p>
+        <h1>How CASI works</h1>
+        <ol className="numbered">
+          {STEPS.map(([title, body], i) => (
+            <li key={title}><span>{i + 1}</span><div><strong>{title}</strong><p>{body}</p></div></li>
+          ))}
         </ol>
       </section>
-      <section className="panel caution">
-        <h3>What CASI does not do</h3>
-        <ul>
+      <section className="card">
+        <h2>What CASI does not do</h2>
+        <ul className="plain">
           <li>Results are indicative, not an official evaluation. Accuracy against human evaluators has not been measured.</li>
           <li>Part A, administrative eligibility and call-specific award rules are not applied.</li>
           <li>The structure check says nothing about quality.</li>
         </ul>
       </section>
-    </>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import type { Chair } from "../types";
 const words = (value: unknown) => text(value).replace(/_/g, " ");
 
 /** One readable sentence for the Chair's structured disagreement and minority entries. */
-function line(item: unknown): string {
+export function line(item: unknown): string {
   if (typeof item !== "object" || item === null) return words(item);
   const e = item as Record<string, unknown>;
   if (e.summary !== undefined) {

@@ -21,7 +21,7 @@ export default function HistorySidebar() {
       <ErrorBox error={history.error} onRetry={() => history.refetch()} />
       {history.data?.length === 0 && <p className="empty">No proposals yet.</p>}
       {history.data?.map((proposal) => (
-        <section key={proposal.id} className="history-item">
+        <section key={proposal.id} className="card history-item">
           <NavLink to={proposal.flow === "documents" ? `/p/${proposal.id}` : `/proposal/${proposal.id}`}
             className="history-title">{proposal.title}</NavLink>
           <small>{proposal.topic_title}{proposal.versions[0] && ` · ${when(proposal.versions[0].created_at)}`}</small>
@@ -35,7 +35,8 @@ export default function HistorySidebar() {
                 {proposal.runs.filter((run) => run.version_id === version.id).map((run) => (
                   <li key={run.id}>
                     <NavLink to={`/run/${run.id}`}>
-                      <span>{PROFILE_NAMES[run.profile] ?? run.profile} · {when(run.started_at)}</span>
+                      <span>{PROFILE_NAMES[run.profile] ?? run.profile} · {when(run.started_at)}
+                        {run.total_median != null && <strong> · score {run.total_median}</strong>}</span>
                       <StatusChip status={run.status} />
                     </NavLink>
                   </li>

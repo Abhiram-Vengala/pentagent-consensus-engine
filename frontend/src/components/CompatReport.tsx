@@ -5,10 +5,10 @@ import type { CompatReport, CompatStatus, DraftHeading, Issue, MappingChange } f
 import { ErrorBox } from "./States";
 
 const BANNER: Record<CompatStatus, [string, string]> = {
-  passed: ["success", "The draft follows the template"],
-  warning: ["caution", "The draft can be evaluated, with warnings"],
-  needs_review: ["caution", "Please review these items before evaluating"],
-  action_required: ["danger", "Action needed before evaluation"],
+  passed: ["", "The draft follows the template"],
+  warning: ["warn", "Can be evaluated, with warnings"],
+  needs_review: ["warn", "A few items need your review"],
+  action_required: ["bad", "Action needed before evaluation"],
 };
 const LABEL: Record<CompatStatus, [string, string]> = {
   action_required: ["bad", "Action needed"],
@@ -87,7 +87,7 @@ export default function Compatibility({ id, report }: { id: string; report: Comp
     const items = report.issues.filter((i) => i.status === status);
     if (items.length === 0) return null;
     return (
-      <details className="panel group" open={open}>
+      <details className="card group" open={open}>
         <summary><span className={`chip ${LABEL[status][0]}`}>{LABEL[status][1]}</span> {items.length}</summary>
         {items.map(card)}
       </details>
@@ -96,18 +96,24 @@ export default function Compatibility({ id, report }: { id: string; report: Comp
 
   return (
     <>
-      <div className={`panel ${tone}`} role="status">
-        <h2>{headline}</h2>
-        <p className="chips">
+      <section className="card" role="status">
+        <div className="card-head">
+          <div>
+            <p className="eyebrow">Structure check</p>
+            <h2>{headline}</h2>
+          </div>
+          <span className={`pill ${tone}`}>{LABEL[report.status][1]}</span>
+        </div>
+        <div className="facts-row">
           {(Object.keys(LABEL) as CompatStatus[]).map((s) => (
-            <span key={s} className={`chip ${LABEL[s][0]}`}>{report.counts[s]} {LABEL[s][1].toLowerCase()}</span>
+            <div key={s}><span>{LABEL[s][1]}</span><strong>{report.counts[s]}</strong></div>
           ))}
-        </p>
-        <p>{report.disclaimer}</p>
-        <p><small>Semantic suggestions: {report.semantic?.status ?? "off"}</small></p>
-      </div>
+        </div>
+        <p className="foot">{report.disclaimer}</p>
+        {report.semantic?.enabled && <p className="foot">Heading suggestions: {report.semantic.status}</p>}
+      </section>
       {report.semantic?.enabled && (report.counts.needs_review > 0 || report.counts.action_required > 0) && (
-        <section className="panel">
+        <section className="card">
           <label className="check">
             <input type="checkbox" checked={publicTitles} onChange={(e) => setPublicTitles(e.target.checked)} />
             My headings are synthetic or already public. Only headings are sent to the Mesh model service.
@@ -124,12 +130,12 @@ export default function Compatibility({ id, report }: { id: string; report: Comp
       {group("needs_review", true)}
       {group("warning", false)}
       {report.passed.length > 0 && (
-        <details className="panel group">
+        <details className="card group">
           <summary><span className="chip good">Passed</span> {report.passed.length}</summary>
           <ul>{report.passed.map((p) => <li key={p}>{p}</li>)}</ul>
         </details>
       )}
-      <details className="panel group">
+      <details className="card group">
         <summary>Sections and matches ({report.sections.filter((s) => s.matched).length} of {report.sections.length} found)</summary>
         <div className="scroll">
           <table>
@@ -150,7 +156,7 @@ export default function Compatibility({ id, report }: { id: string; report: Comp
         <p className="hint">Wrong match? Choose the right heading.</p>
         {report.sections.map((s) => <Choose key={s.number} {...choose} section={s.number} />)}
       </details>
-      <p>{report.criteria.map((c) => (
+      <p className="chips">{report.criteria.map((c) => (
         <span key={c.id} className={`chip ${c.covered ? "good" : "bad"}`}>{c.covered ? "✓" : "✕"} {c.criterion}</span>
       ))}</p>
     </>
