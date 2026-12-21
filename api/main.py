@@ -18,6 +18,7 @@ from .catalogue import Catalogue
 from .compare import compare
 from . import esr_report
 from .errors import ApiError
+from .improve import routes as improve_routes
 from .routes_casi import router as casi_router
 from .service import Service, Settings
 
@@ -227,6 +228,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return service(request).load_demo_pack()
 
     app.include_router(casi_router)
+    improve_routes.register(app)
     return app
 
 

@@ -5,6 +5,7 @@ import ConfirmScreen from "./screens/ConfirmScreen";
 import EvaluationsScreen from "./screens/EvaluationsScreen";
 import FrameworkScreen from "./screens/FrameworkScreen";
 import HelpScreen from "./screens/HelpScreen";
+import ImproveScreen from "./screens/ImproveScreen";
 import NewProposalScreen from "./screens/NewProposalScreen";
 import OpportunityScreen from "./screens/OpportunityScreen";
 import ProposalScreen from "./screens/ProposalScreen";
@@ -19,12 +20,15 @@ const STEPS = ["Select opportunity", "Add proposal", "Evaluate", "Improve"];
 function stepOf(path: string): number {
   if (path === "/" || path.startsWith("/opportunity")) return 1;
   if (path.startsWith("/p/") && !path.endsWith("/sections")) return 2;
+  if (/^\/run\/[^/]+\/improve\/?$/.test(path)) return 4;
   if (path.startsWith("/run/")) return 3;
   return 0;
 }
 
 export default function App() {
-  const step = stepOf(useLocation().pathname);
+  const path = useLocation().pathname;
+  const step = stepOf(path);
+  const runId = /^\/run\/([^/]+)/.exec(path)?.[1];
   return (
     <div className="app">
       <header className="topbar">
@@ -40,9 +44,9 @@ export default function App() {
         <ol className="flow" aria-label="Progress">
           {STEPS.map((name, i) => (
             <li key={name} className={i + 1 === step ? "now" : i + 1 < step ? "done" : ""}
-              aria-current={i + 1 === step ? "step" : undefined}
-              title={name === "Improve" ? "Not part of this version" : undefined}>
-              <span>{i + 1 < step ? "✓" : i + 1}</span>{name}{name === "Improve" && <small> (not yet available)</small>}
+              aria-current={i + 1 === step ? "step" : undefined}>
+              <span>{i + 1 < step ? "✓" : i + 1}</span>
+              {name === "Improve" && runId && step !== 4 ? <Link to={`/run/${runId}/improve`}>{name}</Link> : name}
             </li>
           ))}
         </ol>
@@ -60,6 +64,7 @@ export default function App() {
           {DEV_TOOLS && <Route path="/proposal/new" element={<NewProposalScreen />} />}
           <Route path="/proposal/:id" element={<WorkspaceScreen />} />
           <Route path="/run/:runId" element={<RunScreen />} />
+          <Route path="/run/:runId/improve" element={<ImproveScreen />} />
           <Route path="/compare" element={<CompareScreen />} />
           <Route path="*" element={<p className="empty">Page not found. <Link to="/">Go to the start</Link>.</p>} />
         </Routes>

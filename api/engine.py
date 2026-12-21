@@ -7,6 +7,7 @@ Run ``python check_engine.py`` to see where each one was found.
 """
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import functools
 import hashlib
@@ -268,3 +269,17 @@ def without_limits(profile: Any) -> Any:
 def replay_providers(run_dir: Path, evaluator_ids: list[str]) -> dict:
     provider = get("ReplayProvider")
     return {eid: provider(run_dir, eid) for eid in evaluator_ids}
+
+def complete_text(profile: Any, system: str, user: str, schema: dict, *, max_tokens: int = 1500,
+                  provider: Any = None) -> tuple[str, dict]:
+    """One answer from the profile's first evaluator (the chair if it has one), through the engine's own
+    provider layer. Returns (answer text, usage). ``provider`` lets a test stand in for a live model."""
+    anchor_to_project()
+    evaluators = list(profile.evaluators)
+    chosen = next((e for e in evaluators if e.id == "LLM1"), evaluators[0])
+    adapter = provider or get("build_provider")(chosen)
+    request = get("LLMRequest")(system=system, user=user, schema_name="revision_wording", schema=schema,
+                                max_tokens=max_tokens)
+    reply = asyncio.run(adapter.complete(request))
+    return reply.text, {"input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
+                        "model": reply.resolved_model or chosen.model}

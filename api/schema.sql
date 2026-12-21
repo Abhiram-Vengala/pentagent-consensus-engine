@@ -105,3 +105,19 @@ CREATE TABLE IF NOT EXISTS semantic_cache (
     created_at TEXT NOT NULL,
     PRIMARY KEY (template_sha256, heading_text, model)
 );
+
+-- The Improve step: one plan per finished run, built from the saved results, plus the user's progress.
+-- New tables only; older databases get them the next time the server starts.
+CREATE TABLE IF NOT EXISTS improve_plans (
+    run_id TEXT PRIMARY KEY REFERENCES runs(id), proposal_id TEXT NOT NULL, plan_json TEXT NOT NULL,
+    built_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS improve_items (
+    run_id TEXT NOT NULL REFERENCES runs(id), item_id TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('open','done','skipped')), note TEXT, updated_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, item_id)
+);
+CREATE TABLE IF NOT EXISTS improve_suggestions (
+    run_id TEXT NOT NULL REFERENCES runs(id), item_id TEXT NOT NULL, suggestion_json TEXT NOT NULL,
+    created_at TEXT NOT NULL, PRIMARY KEY (run_id, item_id)
+);

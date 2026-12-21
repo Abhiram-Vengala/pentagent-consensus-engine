@@ -355,3 +355,33 @@ export interface Workspace {
   template: TemplateState;
   report: CompatReport | null;
 }
+
+// ---- Improve step ---------------------------------------------------------------------------------
+export type ImproveAction = "Remove" | "Replace" | "Add" | "Clarify" | "Fix";
+export type ImproveStatus = "open" | "done" | "skipped";
+export type ImproveChange = "fixed" | "still_open" | "new" | "needs_review";
+export interface ImproveSuggestion {
+  status: "ok" | "needs_review" | "stand_in"; stand_in: boolean; flagged: string[]; text: string; label: string;
+}
+export interface ImproveItem {
+  id: string; number: string; action: ImproveAction; title: string; instruction: string; why: string;
+  priority: "high" | "medium" | "low"; minority: boolean; needs_review: boolean; kind: string;
+  where: { section: string | null; paragraph_start: string | null; verified: boolean | null; note: string | null };
+  raised_by: { count: number; total: number } | null;
+  replacements?: { from: string; to: string }[];
+  change: ImproveChange | null; reopened?: boolean;
+  status: ImproveStatus; note: string; suggestion: ImproveSuggestion | null;
+}
+export interface ImproveStep { number: number; name: string; items: ImproveItem[]; empty_message?: string }
+export interface ImproveChangeBlock {
+  previous_version: number; comparable: boolean; notes: string[];
+  counts: Record<ImproveChange, number>;
+  fixed: { id: string; number: string; title: string; label: "fixed" | "needs_review" }[];
+  score_changes: { name: string; before: number | null; after: number | null; delta: number | null }[];
+  total_delta: number | null;
+}
+export interface ImprovePlan {
+  title: string; notice: string; run_id: string; profile: string; proposal_title: string | null; version: number | null;
+  steps: ImproveStep[]; change: ImproveChangeBlock | null;
+  summary: { items: number; open: number; done: number; skipped: number; high_open: number };
+}

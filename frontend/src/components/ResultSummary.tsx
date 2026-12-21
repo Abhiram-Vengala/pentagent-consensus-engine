@@ -155,6 +155,9 @@ export default function ResultSummary({ result, title }: { result: RunResult; ti
           </div>
         </div>
         {result.status === "VALID" && <div className="report-actions"><ReportDownload runId={result.run_id} /></div>}
+        {result.status === "VALID" && (
+          <p className="cta"><Link to={`/run/${result.run_id}/improve`} className="pill-button">Improve this proposal</Link></p>
+        )}
         <p className="foot">Indicative, not an official evaluation result.{result.profile === "fake" && " This run used made-up test scores."}
           {result.traceability && <> Framework: <FrameworkStatus status={result.traceability.status} /></>}</p>
       </section>
