@@ -113,6 +113,35 @@ def evidence_list(raw: Any) -> list[dict]:
     return out
 
 
+def quote_checks(evaluation: dict, axis_id: str, evidence: list[dict]) -> list[dict]:
+    """Add ``quote_check`` ("found" / "not_found" / None) to each evidence item, read-only.
+
+    The engine's validator stored a warning for every quote it could not find in the proposal text. A
+    quote with no such warning was found. That reading is used only when the stored counts agree
+    (verified + not found = total); otherwise the answer stays None ("not known").
+    """
+    warnings = [w for w in (evaluation.get("warnings") or []) if isinstance(w, str)]
+    missing = [w for w in warnings if "quote not found verbatim in package" in w]
+    total, verified = evaluation.get("total_quotes"), evaluation.get("verified_quotes")
+    consistent = (isinstance(total, int) and isinstance(verified, int)
+                  and verified + len(missing) == total)
+    out = []
+    for item in evidence:
+        quote = item.get("quote")
+        check = None
+        if consistent and isinstance(quote, str) and quote:
+            marker = f"{axis_id}: quote not found verbatim in package: '{quote[:60]}'"
+            check = "not_found" if marker in warnings else "found"
+        out.append({**item, "quote_check": check})
+    return out
+
+
+def _text_list(value: Any) -> list[str]:
+    if isinstance(value, str):
+        value = [value]
+    return [v.strip() for v in value if isinstance(v, str) and v.strip()] if isinstance(value, list) else []
+
+
 def _find_key(node: Any, names: tuple[str, ...]) -> Any:
     if isinstance(node, dict):
         for name in names:
@@ -270,8 +299,16 @@ def result_view(run_dir: Path, consensus: dict, framework: dict,
             score = reliability.get(eid)
         if isinstance(score, dict):
             score = score.get("score", score.get("ers"))
+        output = evaluation.get("output") if isinstance(evaluation.get("output"), dict) else {}
         evaluators.append({
             **{k: meta.get(eid, {}).get(k) for k in ("provider", "model")},
+            # read-only additions for the downloadable report: the reviewer's own overall lists
+            "strengths": _text_list(output.get("principal_strengths")),
+            "weaknesses": _text_list(output.get("principal_weaknesses")),
+            "critical_assumptions": _text_list(output.get("critical_assumptions")),
+            "improvement": output.get("most_important_improvement")
+            if isinstance(output.get("most_important_improvement"), str) else None,
+            "reviewer_confidence": output.get("confidence") if isinstance(output.get("confidence"), str) else None,
             "id": eid,
             "is_chair": meta.get(eid, {}).get("is_chair", False),
             "round": evaluation.get("round"),
@@ -286,7 +323,8 @@ def result_view(run_dir: Path, consensus: dict, framework: dict,
                 "score": scores[eid].get(c["id"]),
                 "justification": details.get(c["id"], {}).get("justification")
                 or details.get(c["id"], {}).get("rationale"),
-                "evidence": evidence_list(details.get(c["id"], {}).get("evidence")),
+                "evidence": quote_checks(evaluation, c["id"],
+                                         evidence_list(details.get(c["id"], {}).get("evidence"))),
             } for c in framework["criteria"]],
         })
 

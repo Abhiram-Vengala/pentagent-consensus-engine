@@ -6,6 +6,7 @@ import { num, text } from "../format";
 import type { ResultCriterion, ResultEvaluator, RunResult } from "../types";
 import { line } from "./ChairPanel";
 import { FrameworkStatus } from "./common";
+import ReportDownload from "./ReportDownload";
 import { Loading } from "./States";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -115,6 +116,7 @@ function Trail({ result }: { result: RunResult }) {
       {audit.isPending ? <Loading what="Checking the saved record" />
         : audit.data?.intact ? <p><span className="pill">✓ Record intact</span> The saved record has not been changed since the evaluation.</p>
         : <p><span className="pill bad">✕ Problem found</span> {audit.data?.problems.join("; ") ?? "The record could not be checked."}</p>}
+      {result.status === "VALID" && <p><ReportDownload runId={result.run_id} /></p>}
       <p><Link to={`?tab=report`}>Open the full report</Link> · <Link to={`?tab=audit`}>Technical audit</Link>
         {result.traceability && <> · <Link to={`?tab=sources`}>Sources and rules</Link></>}</p>
     </>
@@ -152,6 +154,7 @@ export default function ResultSummary({ result, title }: { result: RunResult; ti
             <div className="note">How closely the reviewers agree</div>
           </div>
         </div>
+        {result.status === "VALID" && <div className="report-actions"><ReportDownload runId={result.run_id} /></div>}
         <p className="foot">Indicative, not an official evaluation result.{result.profile === "fake" && " This run used made-up test scores."}
           {result.traceability && <> Framework: <FrameworkStatus status={result.traceability.status} /></>}</p>
       </section>

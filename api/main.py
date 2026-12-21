@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -16,6 +16,7 @@ from . import profiles as profile_registry
 from .casi import Casi
 from .catalogue import Catalogue
 from .compare import compare
+from . import esr_report
 from .errors import ApiError
 from .routes_casi import router as casi_router
 from .service import Service, Settings
@@ -191,6 +192,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/runs/{run_id}/report", response_class=HTMLResponse)
     def report(run_id: str, request: Request):
         return HTMLResponse(service(request).report_html(run_id))
+
+    def _esr(request: Request, run_id: str, download: str, extension: str):
+        model = esr_report.build_model(esr_report.assemble(service(request), run_id))
+        headers = {"X-Content-Type-Options": "nosniff"}
+        if download.lower() in ("1", "true", "yes"):
+            name = esr_report.report_filename(model["proposal_title"], model["version"], extension)
+            headers["Content-Disposition"] = esr_report.content_disposition(name)
+        return model, headers
+
+    @app.get("/api/runs/{run_id}/esr", response_class=HTMLResponse)
+    def esr_html(run_id: str, request: Request, download: str = ""):
+        model, headers = _esr(request, run_id, download, "html")
+        # the page has no scripts and loads nothing, so say so to the browser as well
+        headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+        return HTMLResponse(esr_report.render_html(model), headers=headers)
+
+    @app.get("/api/runs/{run_id}/esr.docx")
+    def esr_docx(run_id: str, request: Request, download: str = ""):
+        model, headers = _esr(request, run_id, download, "docx")
+        return Response(esr_report.render_docx(model), headers=headers, media_type=(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
 
     @app.get("/api/runs/{run_id}/verify")
     def verify(run_id: str, request: Request):

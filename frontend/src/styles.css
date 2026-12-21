@@ -286,3 +286,12 @@ details.card.group > summary { font-size: 15px; }
 .facts-row.four { grid-template-columns: repeat(4, 1fr); }
 .issue { padding: 12px 0; }
 .issue small { color: var(--muted); }
+
+/* download menu for the indicative report */
+.menu-wrap { position: relative; display: inline-block; }
+.report-actions { margin-top: 14px; }
+.menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; min-width: 270px; background: #fff;
+  border: 1px solid #d6d6d6; border-radius: 14px; padding: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+.menu a { display: block; padding: 9px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.menu a:hover, .menu a:focus-visible { background: var(--tile); }
+.menu .foot { margin: 4px 12px 8px; }
