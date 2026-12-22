@@ -59,8 +59,8 @@ class AgentManager:
         self.profile, self.protocol, self.package, self.store, self.run_id = profile, protocol, package, store, run_id
         self.sleep = sleep
         providers = providers or {}
-        self.providers = {e.id: providers.get(e.id) or build_provider(e) for e in profile.evaluators}
-        self.limiters = {e.id: RateLimiter(e.rpm, e.tpm) for e in profile.evaluators}
+        self.providers = {e.id: providers.get(e.id) or build_provider(e) for e in profile.model_configs()}
+        self.limiters = {e.id: RateLimiter(e.rpm, e.tpm) for e in profile.model_configs()}
         self.pkg_sha = package.sha256()
         self._quotes = package_quotes(package)
 

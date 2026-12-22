@@ -1,4 +1,4 @@
-import ProfilePicker, { needsConfirm, useProfiles } from "../components/ProfilePicker";
+import ProfilePicker, { DEFAULT_PROFILE, needsConfirm, useProfiles } from "../components/ProfilePicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -14,7 +14,7 @@ import { useDraft } from "../useDraft";
 function RunDialog({ versionId, version, blocked }: { versionId: string; version: number; blocked: boolean }) {
   const navigate = useNavigate();
   const client = useQueryClient();
-  const [profile, setProfile] = useState("fake");
+  const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [scenario, setScenario] = useState("agree");
   const [confirmPublic, setConfirmPublic] = useState(false);
   const sources = useQuery({

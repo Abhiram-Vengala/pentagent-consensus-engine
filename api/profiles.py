@@ -31,6 +31,9 @@ def is_live(name: str) -> bool:
 
 def key_vars(name: str, profile) -> set[str]:
     wanted = {e["api_key_env"] for e in engine.profile_evaluators(profile) if e["api_key_env"]}
+    chair = engine.profile_chair_model(profile)
+    if chair and chair["api_key_env"]:
+        wanted.add(chair["api_key_env"])
     if name == "dev-free":
         wanted |= set(LEGACY_KEYS)
     return wanted
@@ -70,6 +73,8 @@ def listing() -> list[dict]:
             "name": name, "label": LABELS.get(name, name), "live": is_live(name),
             "development": bool(plain.get("is_development")),
             "models": [{"id": e.get("id"), "model": e.get("model")} for e in evaluators],
+            "chair": ({"id": plain["chair_model"].get("id"), "model": plain["chair_model"].get("model")}
+                      if plain.get("chair_model") else None),
             "key_vars": keys, "missing_keys": [k for k in keys if not os.environ.get(k)],
             "priced": all(("price_in" in (e.get("options") or {})) for e in evaluators) and bool(evaluators),
         })
@@ -86,7 +91,7 @@ def run_cost(run_dir: Path) -> dict | None:
     if not profile:
         return None
     prices = {}
-    for e in profile.get("evaluators") or []:
+    for e in [*(profile.get("evaluators") or []), *([profile["chair_model"]] if profile.get("chair_model") else [])]:
         opts = e.get("options") or {}
         if "price_in" in opts and "price_out" in opts:
             prices[e.get("model")] = (float(opts["price_in"]), float(opts["price_out"]))
@@ -115,4 +120,5 @@ def needs_confirm_public(profile) -> bool:
     """True for a live development profile: free or test tiers may keep or train on what is sent."""
     plain = engine.to_plain(profile)
     return bool(plain.get("is_development")) and not all(
-        (e.get("provider") == "fake") for e in (plain.get("evaluators") or []))
+        (e.get("provider") == "fake") for e in [*(plain.get("evaluators") or []),
+                                                *([plain["chair_model"]] if plain.get("chair_model") else [])])

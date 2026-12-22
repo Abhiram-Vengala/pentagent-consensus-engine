@@ -106,7 +106,7 @@ def replay(run_dir: Path, runs_dir: Path = typer.Option(HOME / "runs")) -> None:
     """Re-run the pipeline from stored responses (zero API calls) and compare results."""
     pkg, proto, cfg = load_run_inputs(run_dir)
     profile = Profile.model_validate(json.loads((Path(run_dir) / "inputs/profile.json").read_text(encoding="utf-8")))
-    providers = {e.id: ReplayProvider(run_dir, e.id) for e in profile.evaluators}
+    providers = {e.id: ReplayProvider(run_dir, e.id) for e in profile.model_configs()}
 
     async def _no_sleep(_: float) -> None:
         return None

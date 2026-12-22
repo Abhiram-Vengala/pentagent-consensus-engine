@@ -8,7 +8,11 @@
 # Test data rule: synthetic or already public text only, until Mesh's data-retention terms are confirmed.
 profile: mesh-basic
 is_development: true
-chair: LLM1
+# The Chair is a separate, mid-range model: it reads the five anonymised assessments and writes the consensus
+# notes, but it does not score. Check the model ID with `python tools/mesh_check.py --no-calls` before the first
+# run (STATUS: not yet run against the live API). To use another model, change only `model` below; add
+# price_in / price_out (USD per 1M tokens, from the listing) if you want the cost estimate to include it.
+chair: CHAIR
 max_provider_retries: 3
 max_repairs: 2
 backoff_base_s: 2.0
@@ -59,3 +63,14 @@ evaluators:
     temperature: null              # Haiku 5.5: "temperature is deprecated for this model"
     max_tokens: 16000
     timeout_s: 240
+chair_model:
+  id: CHAIR
+  provider: openai_compat
+  model: anthropic/claude-sonnet-5.5
+  api_key_env: MESH_API_KEY
+  base_url: https://api.meshapi.ai/v1
+  # does not advertise structured output (like claude-haiku-5.5) -> JSON mode plus the repair loop
+  options: {json_mode_only: true}
+  temperature: null                # newer Claude models: "temperature is deprecated"
+  max_tokens: 16000
+  timeout_s: 300

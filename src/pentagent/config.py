@@ -31,6 +31,9 @@ class Profile(BaseModel):
     profile: str
     is_development: bool
     chair: str
+    # Optional: a sixth model that only chairs. It is not one of the five scoring evaluators and never scores.
+    # When it is set, `chair` must be its id and the id must differ from every evaluator id.
+    chair_model: EvaluatorConfig | None = None
     max_provider_retries: int = 3
     max_repairs: int = 2
     backoff_base_s: float = 2.0
@@ -43,12 +46,26 @@ class Profile(BaseModel):
             raise ValueError("duplicate evaluator ids")
         if len(ids) != 5:
             raise ValueError(f"Pentagent requires exactly 5 evaluators, got {len(ids)}")
-        if self.chair not in ids:
+        if self.chair_model is not None:
+            if self.chair_model.id in ids:
+                raise ValueError("chair_model id must differ from the evaluator ids")
+            if self.chair != self.chair_model.id:
+                raise ValueError("chair must be the id of chair_model when chair_model is set")
+        elif self.chair not in ids:
             raise ValueError("chair must be one of the evaluators")
         return self
 
     def evaluator(self, eid: str) -> EvaluatorConfig:
+        if self.chair_model is not None and eid == self.chair_model.id:
+            return self.chair_model
         return next(e for e in self.evaluators if e.id == eid)
+
+    def chair_config(self) -> EvaluatorConfig:
+        return self.evaluator(self.chair)
+
+    def model_configs(self) -> list[EvaluatorConfig]:
+        """Every model the run calls: the five evaluators, plus the separate Chair when there is one."""
+        return [*self.evaluators, *([self.chair_model] if self.chair_model is not None else [])]
 
 
 def load_profile(path: str | Path) -> Profile:

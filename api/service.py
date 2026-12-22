@@ -306,6 +306,9 @@ class Service:
     def _queue_replay(self, version: dict, source: Path, profile_name: str) -> dict:
         recorded = engine.load_recorded(source)
         ids = [e["id"] for e in engine.profile_evaluators(recorded["profile"])]
+        chair = engine.profile_chair_model(recorded["profile"])
+        if chair:
+            ids.append(chair["id"])
         providers = engine.replay_providers(source, ids)
         return self._queue(version, recorded["package"], recorded["protocol"],
                            engine.without_limits(recorded["profile"]),

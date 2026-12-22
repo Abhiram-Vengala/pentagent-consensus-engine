@@ -197,6 +197,15 @@ def profile_evaluators(profile: Any) -> list[dict]:
     return result
 
 
+def profile_chair_model(profile: Any) -> dict | None:
+    """The separate Chair model ({id, provider, model, api_key_env, options}) when the profile has one."""
+    item = to_plain(profile).get("chair_model")
+    if not item:
+        return None
+    return {"id": item.get("id"), "provider": item.get("provider"), "model": item.get("model"),
+            "api_key_env": item.get("api_key_env"), "options": item.get("options") or {}}
+
+
 def set_evaluator_options(profile: Any, evaluator_id: str, options: dict) -> Any:
     data = to_plain(profile)
     evaluators = data.get("evaluators")
@@ -261,7 +270,7 @@ def without_limits(profile: Any) -> Any:
     """For replay only: no provider is called, so rate limits and backoff would only stall the demo."""
     data = to_plain(profile)
     data["backoff_base_s"] = 0.0
-    for evaluator in data["evaluators"]:
+    for evaluator in [*data["evaluators"], *([data["chair_model"]] if data.get("chair_model") else [])]:
         evaluator["rpm"] = evaluator["tpm"] = None
     return validate_profile(data)
 
