@@ -341,3 +341,4 @@ ul.plain li { padding: 4px 0; overflow-wrap: anywhere; }
   .flow { gap: 14px; padding: 12px 16px; }
 }
 .card-head + .stats { margin-top: 18px; }
+.menu-head { margin: 8px 12px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }

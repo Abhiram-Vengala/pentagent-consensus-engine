@@ -21,9 +21,13 @@ export default function ReportDownload({ runId }: { runId: string }) {
       </button>
       {open && (
         <div className="menu" role="menu">
-          <a role="menuitem" href={`${base}/esr.docx?download=1`} onClick={() => setOpen(false)}>Report (.docx)</a>
-          <a role="menuitem" href={`${base}/esr?download=1`} onClick={() => setOpen(false)}>Printable report (.html)</a>
-          <p className="foot">Indicative, not an official evaluation result. To make a PDF, open the .html file and print it.</p>
+          <p className="menu-head">Summary report (short)</p>
+          <a role="menuitem" href={`${base}/esr.docx?download=1`} onClick={() => setOpen(false)}>Summary (.docx)</a>
+          <a role="menuitem" href={`${base}/esr?download=1`} onClick={() => setOpen(false)}>Printable summary (.html)</a>
+          <p className="menu-head">Audit report (every reviewer, evidence, record)</p>
+          <a role="menuitem" href={`${base}/esr/audit.docx?download=1`} onClick={() => setOpen(false)}>Audit report (.docx)</a>
+          <a role="menuitem" href={`${base}/esr/audit?download=1`} onClick={() => setOpen(false)}>Printable audit report (.html)</a>
+          <p className="foot">Indicative, not an official evaluation result. To make a PDF, open an .html file and print it.</p>
         </div>
       )}
     </div>

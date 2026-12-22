@@ -194,11 +194,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def report(run_id: str, request: Request):
         return HTMLResponse(service(request).report_html(run_id))
 
-    def _esr(request: Request, run_id: str, download: str, extension: str):
-        model = esr_report.build_model(esr_report.assemble(service(request), run_id))
+    def _esr(request: Request, run_id: str, download: str, extension: str, kind: str = "summary"):
+        data = esr_report.assemble(service(request), run_id)
+        model = esr_report.build_audit_model(data) if kind == "audit" else esr_report.build_model(data)
         headers = {"X-Content-Type-Options": "nosniff"}
         if download.lower() in ("1", "true", "yes"):
-            name = esr_report.report_filename(model["proposal_title"], model["version"], extension)
+            name = esr_report.report_filename(model["proposal_title"], model["version"], extension, kind)
             headers["Content-Disposition"] = esr_report.content_disposition(name)
         return model, headers
 
@@ -212,6 +213,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/runs/{run_id}/esr.docx")
     def esr_docx(run_id: str, request: Request, download: str = ""):
         model, headers = _esr(request, run_id, download, "docx")
+        return Response(esr_report.render_docx(model), headers=headers, media_type=(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+
+    @app.get("/api/runs/{run_id}/esr/audit", response_class=HTMLResponse)
+    def esr_audit_html(run_id: str, request: Request, download: str = ""):
+        model, headers = _esr(request, run_id, download, "html", "audit")
+        headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+        return HTMLResponse(esr_report.render_html(model), headers=headers)
+
+    @app.get("/api/runs/{run_id}/esr/audit.docx")
+    def esr_audit_docx(run_id: str, request: Request, download: str = ""):
+        model, headers = _esr(request, run_id, download, "docx", "audit")
         return Response(esr_report.render_docx(model), headers=headers, media_type=(
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
 

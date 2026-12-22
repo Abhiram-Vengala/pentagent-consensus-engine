@@ -50,8 +50,8 @@ function Domains({ result }: { result: RunResult }) {
 
 function Reviewers({ result }: { result: RunResult }) {
   const [open, setOpen] = useState<string | null>(null);
-  const list = result.evaluators.filter((e) => !e.is_chair);
-  const shown = list.length ? list : result.evaluators;
+  // all five evaluators score; the Chair model (LLM1) is one of them, so it is shown too
+  const shown = result.evaluators;
   const sel = shown.find((e) => e.id === open) as ResultEvaluator | undefined;
   return (
     <>
@@ -59,13 +59,13 @@ function Reviewers({ result }: { result: RunResult }) {
         {shown.map((e, i) => (
           <button key={e.id} type="button" className="tile" aria-expanded={open === e.id}
             onClick={() => setOpen(open === e.id ? null : e.id)}>
-            <span className="score">{num(e.overall_score)}</span><span className="who">Reviewer {i + 1}</span>
+            <span className="score">{num(e.overall_score)}</span><span className="who">Reviewer {i + 1}{e.is_chair ? " (also Chair)" : ""}</span>
           </button>
         ))}
       </div>
       {sel && (
         <div className="inline-note">
-          <strong>Reviewer {shown.indexOf(sel) + 1}</strong>
+          <strong>Reviewer {shown.indexOf(sel) + 1}{sel.is_chair ? " (also Chair)" : ""}</strong>
           {sel.criteria.map((c) => (
             <p key={c.axis_id}><strong>{c.name}: {num(c.score)}</strong><br />{c.justification ?? "No reasoning recorded."}</p>
           ))}
@@ -92,7 +92,7 @@ function Points({ result }: { result: RunResult }) {
 }
 
 function Evidence({ result }: { result: RunResult }) {
-  const quotes = result.evaluators.filter((e) => !e.is_chair).flatMap((e) => e.criteria.flatMap((c) =>
+  const quotes = result.evaluators.flatMap((e) => e.criteria.flatMap((c) =>
     c.evidence.filter((x) => x.quote).map((x) => ({ criterion: c.name, quote: x.quote as string, verified: x.verified }))));
   if (quotes.length === 0) return <p className="empty">No quoted evidence was recorded.</p>;
   return (
@@ -127,7 +127,7 @@ export default function ResultSummary({ result, title }: { result: RunResult; ti
   const [label, tone, why] = outcome(result);
   const fig = result.framework.aggregation === "sum" ? "total" : "overall score";
   const max = result.framework.scale?.max;
-  const n = result.evaluators.filter((e) => !e.is_chair).length || result.evaluators.length;
+  const n = result.evaluators.length;
   const count = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][n] ?? String(n);
   return (
     <>

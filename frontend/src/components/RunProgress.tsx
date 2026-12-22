@@ -18,9 +18,11 @@ function minutes(start: string | null | undefined): string {
 export default function RunProgress({ run }: { run: RunState }) {
   const stage = run.stage === "REPORTING" ? "DELIBERATING" : run.stage;
   const current = STAGES.findIndex(([key]) => key === stage);
-  const reviewers = run.evaluators.filter((e) => !e.is_chair);
-  const total = reviewers.length || 5;
-  const done = new Set(run.events.filter((e) => e.type === "evaluator_overall").map((e) => String(e.data.evaluator_id ?? ""))).size;
+  // every evaluator is a reviewer (the Chair model is one of the five); the engine writes a "call" event
+  // with outcome "ok" each time one reviewer's assessment has been received
+  const total = run.evaluators.length || 5;
+  const done = new Set(run.events.filter((e) => e.type === "call" && e.data.kind === "evaluator" && e.data.outcome === "ok")
+    .map((e) => String(e.data.evaluator ?? ""))).size;
   const reviewed = run.events.some((e) => e.type === "rereview");
   return (
     <section className="card progress-card" aria-live="polite">
