@@ -121,3 +121,9 @@ CREATE TABLE IF NOT EXISTS improve_suggestions (
     run_id TEXT NOT NULL REFERENCES runs(id), item_id TEXT NOT NULL, suggestion_json TEXT NOT NULL,
     created_at TEXT NOT NULL, PRIMARY KEY (run_id, item_id)
 );
+
+-- Runs started although the structure check had blocking items (the user chose "Evaluate anyway").
+CREATE TABLE IF NOT EXISTS run_overrides (
+    run_id TEXT PRIMARY KEY REFERENCES runs(id), action_required INTEGER NOT NULL,
+    needs_review INTEGER NOT NULL, created_at TEXT NOT NULL
+);

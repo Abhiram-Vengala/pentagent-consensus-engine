@@ -342,3 +342,17 @@ ul.plain li { padding: 4px 0; overflow-wrap: anywhere; }
 }
 .card-head + .stats { margin-top: 18px; }
 .menu-head { margin: 8px 12px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+/* the template summary */
+.summary .against { color: var(--muted); font-size: 13px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.summary .verdict { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+.summary .verdict.good { color: var(--good); }
+.summary .verdict.warn { color: var(--warn); }
+.summary .verdict.bad { color: var(--bad); }
+.summary-links { display: flex; flex-wrap: wrap; gap: 18px; margin: 8px 0 0; }
+.summary-links:empty { display: none; }
+button.link { background: none; border: 0; border-radius: 0; padding: 2px 0; color: var(--good); text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions button.first { order: -1; }
+@media (max-width: 560px) { .actions button { width: 100%; } }
+.file button { flex: none; white-space: nowrap; }
+.file > div { min-width: 0; overflow-wrap: anywhere; }

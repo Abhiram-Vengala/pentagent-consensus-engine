@@ -58,6 +58,7 @@ class EvaluateIn(BaseModel):
     scenario: str = "agree"
     acknowledge: bool = False
     confirm_public: bool = False
+    proceed_anyway: bool = False
 
 
 class MappingIn(BaseModel):
@@ -235,4 +236,5 @@ def mappings(proposal_id: str, version_id: str, body: MappingsIn, request: Reque
 async def evaluate(proposal_id: str, body: EvaluateIn, request: Request):
     flow = casi(request)
     report = await run_in_threadpool(flow.run_compatibility, proposal_id)
-    return flow.evaluate(proposal_id, body.profile, body.scenario, body.acknowledge, body.confirm_public, report)
+    return flow.evaluate(proposal_id, body.profile, body.scenario, body.acknowledge, body.confirm_public, report,
+                         body.proceed_anyway)

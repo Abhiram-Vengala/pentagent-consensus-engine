@@ -45,6 +45,7 @@ export default function RunScreen() {
         {finished && result.data && !details && <> · <Link to="?tab=overview">Full details</Link></>}
         {details && <> · <Link to="?">Back to the summary</Link></>}</p>
       <ErrorBox error={run.error} onRetry={() => run.refetch()} />
+      {data.structure_note && <p className="panel caution">{data.structure_note}</p>}
       {data.status === "FAILED" && (
         <div className="panel danger" role="alert">
           <h3>The evaluation did not finish</h3>

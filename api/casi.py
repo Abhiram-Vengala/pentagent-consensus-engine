@@ -24,6 +24,16 @@ from .opportunities.service import Opportunities
 log = logging.getLogger("casi")
 ROLES = ("draft", "template")
 UPLOAD_SOURCES = ("general_annexes", "work_programme")
+# Below this share of the template's mandatory numbered sections found, the draft is shown as not looking
+# like the template. It changes only what the user is told, never what is blocked.
+TEMPLATE_MATCH_MIN_SHARE = 0.3
+
+
+def template_match(sections: list[dict]) -> dict:
+    expected = [s for s in sections if s["requirement"] == "mandatory" and not s["not_applicable"]]
+    found = sum(1 for s in expected if s["matched"])
+    return {"expected": len(expected), "found": found,
+            "looks_like_template": not expected or found / len(expected) >= TEMPLATE_MATCH_MIN_SHARE}
 
 
 class Casi:
@@ -391,6 +401,7 @@ class Casi:
         for section in report["sections"]:
             choice = saved.get(section["number"])
             section["mapping"] = choice["source"] if choice else None
+        report["template_match"] = template_match(report["sections"])
         report["semantic"] = {"enabled": semantic.enabled(), "status": "off", "suggestions": []}
         if semantic.enabled() and semantic_profile and confirm_public:
             semantic.add_to_report(report, self._suggest(semantic_profile, report, built, extracted))
@@ -438,14 +449,16 @@ class Casi:
     # ---- evaluation -----------------------------------------------------------
 
     def evaluate(self, proposal_id: str, profile: str, scenario: str, acknowledge: bool,
-                 confirm_public: bool, report: dict | None = None) -> dict:
+                 confirm_public: bool, report: dict | None = None, proceed_anyway: bool = False) -> dict:
         """``report`` is a compatibility check just run on the current draft (the route runs it off the
         event loop); without one it is run here. A stored, older report is never reused."""
         if not profile_registry.known(profile):
             raise ApiError(400, "unknown_profile",
                            f"profile must be one of: {', '.join(engine.profile_names())}.")
         report = report or self.run_compatibility(proposal_id)
-        if report["counts"]["action_required"]:
+        # The owner's decision for now: the user may override blocking structure items, and the run records it.
+        # To block again, remove "and not proceed_anyway".
+        if report["counts"]["action_required"] and not proceed_anyway:
             raise ApiError(409, "compatibility_blocked",
                            f"{report['counts']['action_required']} issue(s) need action. Fix them in your draft "
                            "(or correct a wrong match) and check again.")
@@ -478,7 +491,11 @@ class Casi:
         with db.connect(self.db_path) as con:
             con.execute("INSERT OR REPLACE INTO version_links VALUES (?,?,?,?)",
                         (version_id, draft["id"], report["id"], int(bool(report["counts"]["needs_review"]))))
-        started = self.runner.start_run(version_id, profile, scenario, None, confirm_public)
+        override = None
+        if report["counts"]["action_required"]:
+            override = {"action_required": report["counts"]["action_required"],
+                        "needs_review": report["counts"]["needs_review"]}
+        started = self.runner.start_run(version_id, profile, scenario, None, confirm_public, override=override)
         return {**started, "version_id": version_id}
 
     def workspace(self, proposal_id: str) -> dict:

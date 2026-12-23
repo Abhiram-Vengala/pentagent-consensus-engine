@@ -93,6 +93,8 @@ export interface RunHeader {
   topic_title: string;
   destination_title: string;
   protocol_id: string;
+  /** Set when the run was started although the structure check had blocking items. */
+  structure_note?: string | null;
 }
 export interface EvaluatorMeta { id: string; provider: string | null; model: string | null; is_chair: boolean }
 export interface RunEvent { type: string; ts: string | null; data: Record<string, unknown> }
@@ -333,6 +335,8 @@ export interface CompatReport {
   draft_id: string;
   draft_filename: string;
   draft_version: number;
+  template_sha256: string;
+  template_match?: { expected: number; found: number; looks_like_template: boolean };
   stale?: boolean;
 }
 export interface TemplateState {

@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import random
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -58,6 +59,13 @@ def _redact(text: str) -> str:
         if value:
             text = text.replace(value, "***")
     return text[:500]
+
+
+SAME_AS_LAST = "same as the last run of this version"
+
+
+def override_note(count: int) -> str:
+    return f"Run started with {count} unresolved structure issue{'' if count == 1 else 's'}."
 
 
 class Service:
@@ -273,13 +281,21 @@ class Service:
         return profile
 
     def start_run(self, version_id: str, profile_name: str, scenario: str,
-                  source_run_id: str | None, confirm_public: bool = False) -> dict:
+                  source_run_id: str | None, confirm_public: bool = False,
+                  override: dict | None | str = SAME_AS_LAST) -> dict:
         if profile_name != "replay" and not profile_registry.known(profile_name):
             raise ApiError(400, "unknown_profile",
                            f"profile must be replay or one of: {', '.join(engine.profile_names())}.")
         if scenario not in SCENARIOS:
             raise ApiError(400, "unknown_scenario", "scenario must be agree, disagree or omission.")
         version = self._version(version_id)
+        if override == SAME_AS_LAST:  # running the same text again keeps the note
+            with self.connect() as con:
+                override = db.row(con, "SELECT o.action_required, o.needs_review FROM runs r LEFT JOIN "
+                                       "run_overrides o ON o.run_id=r.id WHERE r.version_id=? "
+                                       "ORDER BY r.started_at DESC LIMIT 1", (version_id,))
+            if override and override["action_required"] is None:
+                override = None
         with self.connect() as con:
             if db.row(con, "SELECT id FROM runs WHERE version_id=? AND status IN ('QUEUED','RUNNING')",
                       (version_id,)):
@@ -292,7 +308,7 @@ class Service:
                 raise ApiError(409, "no_replay_source",
                                "No sealed run matches this exact text and framework. "
                                "Use Fake or Free live models.")
-            return self._queue_replay(version, Path(source["run_dir"]), "replay")
+            return self._queue_replay(version, Path(source["run_dir"]), "replay", override)
         protocol = self.protocol_for(version["proposal_id"], version["protocol_id"])
         profile = self._build_profile(profile_name, scenario, version["protocol_id"])
         if profile_registry.needs_confirm_public(profile) and not confirm_public:
@@ -301,9 +317,10 @@ class Service:
                            "or already public.")
         package = self.build_package(json.loads(version["package_json"]))
         return self._queue(version, package, protocol, profile, profile_name,
-                           seed=random.SystemRandom().randrange(1, 2**31), providers=None)
+                           seed=random.SystemRandom().randrange(1, 2**31), providers=None, override=override)
 
-    def _queue_replay(self, version: dict, source: Path, profile_name: str) -> dict:
+    def _queue_replay(self, version: dict, source: Path, profile_name: str,
+                      override: dict | None = None) -> dict:
         recorded = engine.load_recorded(source)
         ids = [e["id"] for e in engine.profile_evaluators(recorded["profile"])]
         chair = engine.profile_chair_model(recorded["profile"])
@@ -312,9 +329,10 @@ class Service:
         providers = engine.replay_providers(source, ids)
         return self._queue(version, recorded["package"], recorded["protocol"],
                            engine.without_limits(recorded["profile"]),
-                           profile_name, seed=recorded["shuffle_seed"], providers=providers)
+                           profile_name, seed=recorded["shuffle_seed"], providers=providers, override=override)
 
-    def _queue(self, version, package, protocol, profile, profile_name, *, seed, providers) -> dict:
+    def _queue(self, version, package, protocol, profile, profile_name, *, seed, providers,
+               override: dict | None = None) -> dict:
         run_id = db.new_id("run")
         run_dir = self.settings.runs_dir / run_id
         self.settings.runs_dir.mkdir(parents=True, exist_ok=True)
@@ -324,6 +342,9 @@ class Service:
                 "shuffle_seed, run_dir, started_at) VALUES (?,?,?,?,?,'QUEUED',?,?,?)",
                 (run_id, version["id"], version["protocol_id"], engine.protocol_sha256(protocol),
                  profile_name, seed, str(run_dir), db.now()))
+            if override:
+                con.execute("INSERT INTO run_overrides VALUES (?,?,?,?)",
+                            (run_id, override["action_required"], override["needs_review"], db.now()))
         task = asyncio.get_running_loop().create_task(
             self._execute(run_id, package, protocol, profile, seed, providers))
         self.tasks.add(task)
@@ -419,7 +440,9 @@ class Service:
     def _header(self, run: dict) -> dict:
         with self.connect() as con:
             proposal = db.row(con, "SELECT * FROM proposals WHERE id=?", (run["proposal_id"],))
+            override = db.row(con, "SELECT action_required FROM run_overrides WHERE run_id=?", (run["id"],))
         return {
+            "structure_note": override_note(override["action_required"]) if override else None,
             "run_id": run["id"], "status": run["status"], "profile": run["profile"],
             "recorded": run["profile"] == "recorded",
             "development": True,  # every profile in this demo is a development profile
@@ -470,10 +493,15 @@ class Service:
                     if r.startswith("{")]}
 
     def report_html(self, run_id: str) -> str:
-        path = Path(self.run_row(run_id)["run_dir"]) / "report" / "report.html"
+        run = self.run_row(run_id)
+        path = Path(run["run_dir"]) / "report" / "report.html"
         if not path.exists():
             raise ApiError(404, "no_report", "This run has no report.")
-        return path.read_text(encoding="utf-8")
+        page = path.read_text(encoding="utf-8")
+        note = self._header(run)["structure_note"]
+        if note:  # added when shown; the sealed file on disk is not changed
+            page = re.sub(r"<body[^>]*>", lambda m: f"{m.group(0)}<p><strong>{note}</strong></p>", page, count=1)
+        return page
 
     def verify(self, run_id: str) -> dict:
         run, _ = self._finished(run_id)

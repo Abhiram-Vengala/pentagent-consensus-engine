@@ -262,6 +262,8 @@ def build_audit_model(data: dict) -> dict:
             else "By median score, no criterion is below its threshold.")})
     if result.get("final_recommendation"):
         block.append({"t": "comment", "text": f"Outcome category (indicative): {one_line(result['final_recommendation'])}."})
+    if result.get("structure_note"):
+        block.append({"t": "para", "text": result["structure_note"]})
     sections.append({"id": "result", "bar": "Evaluation Result", "blocks": block})
 
     # -- one block per criterion --
@@ -606,6 +608,8 @@ def build_model(data: dict) -> dict:
                                                 if overall.get("minimum") is not None and overall.get("maximum") is not None else ""))
              if agreement else NOT_FOUND)]
     head.append({"t": "kv", "rows": rows})
+    if result.get("structure_note"):
+        head.append({"t": "para", "text": result["structure_note"]})
     sections.append({"id": "result", "bar": "Evaluation Result", "blocks": head})
 
     for index, c in enumerate(criteria):

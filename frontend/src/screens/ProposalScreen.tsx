@@ -1,25 +1,29 @@
 import ProfilePicker, { DEFAULT_PROFILE, needsConfirm, useProfiles } from "../components/ProfilePicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { del, get, post, postForm } from "../api";
 import { CriteriaCards, FilePicker, FrameworkStatus } from "../components/common";
 import Compatibility from "../components/CompatReport";
 import { ErrorBox, Loading } from "../components/States";
 import StatusChip from "../components/StatusChip";
+import TemplateSummary, { isCurrent } from "../components/TemplateSummary";
 import { PROFILE_NAMES, text, when } from "../format";
 import type { CompatReport, DocumentInfo, Workspace } from "../types";
 
-function Evaluate({ id, report }: { id: string; report: CompatReport }) {
+function Evaluate({ id, report, onNewDraft, onNewTemplate }: {
+  id: string; report: CompatReport; onNewDraft: () => void; onNewTemplate: () => void;
+}) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [scenario, setScenario] = useState("agree");
-  const [acknowledge, setAcknowledge] = useState(false);
   const [confirmPublic, setConfirmPublic] = useState(false);
   const start = useMutation({
     mutationFn: () => post<{ run_id: string }>(`/proposals/${id}/evaluate`,
-      { profile, scenario, acknowledge, confirm_public: confirmPublic }),
+      // the button says "Evaluate anyway" whenever either of these is sent as true
+      { profile, scenario, confirm_public: confirmPublic,
+        acknowledge: report.counts.needs_review > 0, proceed_anyway: report.counts.action_required > 0 }),
     onSuccess: (data) => {
       client.invalidateQueries({ queryKey: ["proposals"] });
       client.invalidateQueries({ queryKey: ["workspace", id] });
@@ -29,11 +33,13 @@ function Evaluate({ id, report }: { id: string; report: CompatReport }) {
   const profiles = useProfiles();
   const info = profiles.data?.find((p) => p.name === profile);
   const confirmNeeded = needsConfirm(info, profile);
-  const review = report.counts.needs_review;
-  const blocked = report.counts.action_required > 0 || (review > 0 && !acknowledge) || (confirmNeeded && !confirmPublic);
+  const problems = report.counts.action_required > 0;
+  const anyway = problems || report.counts.needs_review > 0;
+  const wrongTemplate = report.template_match?.looks_like_template === false;
+  const waiting = confirmNeeded && !confirmPublic;
   return (
     <section className="panel run-dialog">
-      <h2>Ready to evaluate</h2>
+      <h2>{problems ? "Evaluate" : "Ready to evaluate"}</h2>
       <p className="hint">{report.package.sections} section(s) will be read by five independent reviewers.
         {report.package.omitted_empty.length > 0 && ` Empty, so left out: ${report.package.omitted_empty.join(", ")}.`}</p>
       {report.package.injection_hits.length > 0 &&
@@ -61,16 +67,22 @@ function Evaluate({ id, report }: { id: string; report: CompatReport }) {
           </label>
         </>
       )}
-      {report.counts.action_required > 0 && (
-        <p className="panel danger">{report.counts.action_required} item(s) need action. Fix them in your draft, or correct a wrong match, then check again.</p>
-      )}
-      {report.counts.action_required === 0 && review > 0 && (
-        <label className="check">
-          <input type="checkbox" checked={acknowledge} onChange={(e) => setAcknowledge(e.target.checked)} />
-          I have reviewed the {review} item(s) marked “Needs your review” and want to evaluate.
-        </label>
-      )}
-      <button type="button" disabled={blocked || start.isPending} onClick={() => start.mutate()}>Evaluate my proposal</button>
+      <div className="actions">
+        {(problems || wrongTemplate) && (
+          <>
+            <button type="button" className={wrongTemplate ? "quiet" : ""} onClick={onNewDraft}>
+              Upload a different draft
+            </button>
+            <button type="button" className={wrongTemplate ? "first" : "quiet"} onClick={onNewTemplate}>
+              Use a different template
+            </button>
+          </>
+        )}
+        <button type="button" className={problems || wrongTemplate ? "quiet" : ""}
+          disabled={waiting || start.isPending} onClick={() => start.mutate()}>
+          {anyway ? "Evaluate anyway" : "Evaluate my proposal"}
+        </button>
+      </div>
       <ErrorBox error={start.error} />
     </section>
   );
@@ -100,16 +112,40 @@ export default function ProposalScreen() {
   const space = useQuery({ queryKey: key, queryFn: () => get<Workspace>(`/proposals/${id}/workspace`), staleTime: 0 });
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const check = useMutation({ mutationFn: () => post<CompatReport>(`/proposals/${id}/check`), onSettled: refresh });
+  // run the check again after the draft or the template changed, if there is a readable draft
+  const recheck = () => {
+    const latest = client.getQueryData<Workspace>(key)?.documents.filter((d) => d.role === "draft").at(-1);
+    if (latest?.status === "READY") check.mutate();
+  };
+  const [changeOpen, setChangeOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const draftPanel = useRef<HTMLElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
   const upload = useMutation({
     mutationFn: ({ role, file }: { role: string; file: File }) =>
       postForm<DocumentInfo>(`/proposals/${id}/documents`, { role, file }),
     onSuccess: async (document) => {
       await refresh();
-      if (document.status === "READY") check.mutate();
+      if (document.status === "READY") {
+        if (document.role === "template") setChangeOpen(false);
+        recheck();
+      }
     },
   });
-  const remove = useMutation({ mutationFn: (doc: string) => del(`/documents/${doc}`), onSettled: refresh });
-  const fetchTemplate = useMutation({ mutationFn: () => post(`/proposals/${id}/template`), onSettled: refresh });
+  const remove = useMutation({
+    mutationFn: (doc: DocumentInfo) => del(`/documents/${doc.id}`),
+    onSuccess: async (_, doc) => {
+      await refresh();
+      if (doc.role === "template") recheck();
+    },
+  });
+  const fetchTemplate = useMutation({
+    mutationFn: () => post(`/proposals/${id}/template`),
+    onSuccess: async () => {
+      await refresh();
+      recheck();
+    },
+  });
 
   if (space.isPending) return <Loading what="Loading your application" />;
   if (space.error) return <ErrorBox error={space.error} onRetry={() => space.refetch()} />;
@@ -118,6 +154,12 @@ export default function ProposalScreen() {
   const uploadedTemplate = documents.filter((d) => d.role === "template").at(-1);
   const runs = proposal.runs;
   const frameworkLink = `/opportunity/${o.topic_id}?proposal=${id}`;
+  const current = isCurrent(report, draft, template);
+  const newDraft = () => draftPanel.current?.querySelector<HTMLInputElement>("input[type=file]")?.click();
+  const newTemplate = () => {
+    setChangeOpen(true);
+    summary.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const ready = (ok: boolean) => <span className={`dot ${ok ? "good" : "warn"}`}>{ok ? "✓" : "!"}</span>;
 
   return (
@@ -127,9 +169,9 @@ export default function ProposalScreen() {
       <p className="lead">Upload your draft. CASI checks that it follows the template before anything is evaluated.</p>
       <div className="columns wide-left">
         <div>
-          <section className="panel">
+          <section className="panel" ref={draftPanel}>
             <h2>Your proposal draft <span className="tag">Required</span></h2>
-            {draft && <Draft document={draft} onDelete={() => remove.mutate(draft.id)} />}
+            {draft && <Draft document={draft} onDelete={() => remove.mutate(draft)} />}
             <FilePicker big accept=".docx,.pdf" busy={upload.isPending}
               label={draft ? "Replace your draft" : "Drop your proposal draft here"}
               sub="Word (.docx) or PDF, up to 25 MB" button={draft ? "Choose a new file" : "Choose file"}
@@ -137,45 +179,44 @@ export default function ProposalScreen() {
             {(!draft || draft.filename.toLowerCase().endsWith(".pdf")) &&
               <p className="hint">A Word file (.docx) is read more accurately than a PDF. A PDF is needed to count pages.</p>}
             {draft && proposal.versions.length > 0 && <p><Link to={`/p/${id}/sections`}>Read the text as evaluated</Link></p>}
-            <ErrorBox error={upload.error ?? remove.error} />
+            <ErrorBox error={(upload.variables?.role === "draft" ? upload.error : null) ?? remove.error} />
           </section>
 
-          <section className="panel">
-            <h2>Official Part B template <span className="tag">Used for the check</span></h2>
-            {template.available ? (
-              <>
-                <p>{template.origin === "upload" ? "Uploaded by you" : "Fetched from the official source"} on{" "}
-                  {template.retrieved_at?.slice(0, 10)} · {template.sections?.length} numbered sections</p>
-                <details><summary>Sections the check expects</summary>
-                  <ul>{template.sections?.map((s) => <li key={s.number}>{s.number} {s.title}</li>)}</ul></details>
-              </>
-            ) : (
-              <>
-                <p className="panel caution">{template.error ?? "The template has not been fetched."}</p>
-                <button type="button" className="quiet" onClick={() => fetchTemplate.mutate()}
-                  disabled={fetchTemplate.isPending}>Fetch the official template</button>
-                <ErrorBox error={fetchTemplate.error} />
-              </>
-            )}
-            {template.download_url && (
-              <p><a href={template.download_url} target="_blank" rel="noreferrer">Download the public template</a>{" "}
-                <small>(the binding version is inside the submission system)</small></p>
-            )}
-            {uploadedTemplate && <Draft document={uploadedTemplate} onDelete={() => remove.mutate(uploadedTemplate.id)} />}
-            <details open={!template.available}>
-              <summary>Upload a template instead</summary>
+          <div ref={summary}>
+            <TemplateSummary template={template} actionType={o.action_type} stage={space.data.stage}
+              uploaded={uploadedTemplate} report={report} current={current} checking={check.isPending}
+              canCheck={draft?.status === "READY"} onCheck={() => check.mutate()}
+              changeOpen={changeOpen} onChange={setChangeOpen} detailsOpen={detailsOpen} onDetails={setDetailsOpen}>
+              {!template.available && (
+                <>
+                  <p className="panel caution">{template.error ?? "The template has not been fetched."}</p>
+                  <button type="button" className="quiet" onClick={() => fetchTemplate.mutate()}
+                    disabled={fetchTemplate.isPending}>Fetch the official template</button>
+                  <ErrorBox error={fetchTemplate.error} />
+                </>
+              )}
+              {uploadedTemplate && <Draft document={uploadedTemplate} onDelete={() => remove.mutate(uploadedTemplate)} />}
               <FilePicker accept=".docx,.pdf" busy={upload.isPending} label="Choose the Part B template (DOCX or PDF)"
                 onFile={(file) => upload.mutate({ role: "template", file })} />
-            </details>
-          </section>
-          <p className="hint">Supporting annexes (CVs, letters, budgets) are not read by this version.</p>
-
-          {check.isPending && <Loading what="Checking compatibility" />}
+              <ErrorBox error={upload.variables?.role === "template" ? upload.error : null} />
+              {template.available && (
+                <details><summary>Sections the check expects ({template.sections?.length})</summary>
+                  <ul>{template.sections?.map((s) => <li key={s.number}>{s.number} {s.title}</li>)}</ul></details>
+              )}
+              {template.download_url && (
+                <p><a href={template.download_url} target="_blank" rel="noreferrer">Download the public template</a>{" "}
+                  <small>(the binding version is inside the submission system)</small></p>
+              )}
+            </TemplateSummary>
+          </div>
           <ErrorBox error={check.error} />
-          {report && <Compatibility id={id} report={report} />}
-          {draft && draft.status === "READY" && report && !report.stale && framework && framework.status !== "rejected" && (
-            <Evaluate key={`${draft.id}-${report.id}`} id={id} report={report} />
+          {report && detailsOpen && <Compatibility id={id} report={report} />}
+          {draft && draft.status === "READY" && report && current && !check.isPending
+            && framework && framework.status !== "rejected" && (
+            <Evaluate key={`${draft.id}-${report.id}`} id={id} report={report}
+              onNewDraft={newDraft} onNewTemplate={newTemplate} />
           )}
+          <p className="hint">Supporting annexes (CVs, letters, budgets) are not read by this version.</p>
         </div>
 
         <div>
@@ -184,7 +225,7 @@ export default function ProposalScreen() {
             <ul className="readiness">
               <li>{ready(!!draft && draft.status === "READY")} Draft readable</li>
               <li>{ready(template.available)} Template available</li>
-              <li>{ready(!!report && !report.stale)} Structure checked</li>
+              <li>{ready(current)} Structure checked</li>
               <li>{ready(!!framework && framework.status !== "rejected")} Evaluation framework</li>
             </ul>
             {draft && draft.status === "READY" && (
