@@ -1,4 +1,4 @@
-# CASI demo frontend
+# Pentagent demo frontend
 
 Node 20.9.0 or newer. React 18, Vite 6, React Router 7, TypeScript.
 

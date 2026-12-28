@@ -50,7 +50,7 @@ export default function RunScreen() {
         <div className="panel danger" role="alert">
           <h3>The evaluation did not finish</h3>
           <p>{data.error ?? "No error message was recorded."}</p>
-          <p>Go back to the proposal and run it again.</p>
+          <p><Link to={back}>Go back to the proposal and run it again</Link></p>
         </div>
       )}
       {!finished && data.status !== "FAILED" && <RunProgress run={data} />}
@@ -71,7 +71,7 @@ export default function RunScreen() {
               <ResultTabs result={result.data} />
               <details className="progress-log"><summary>Run status</summary><StatusChip status={data.status} /></details>
             </>
-          ) : <ResultSummary result={result.data} title={data.proposal_title} />}
+          ) : <ResultSummary result={result.data} />}
         </>
       )}
     </>

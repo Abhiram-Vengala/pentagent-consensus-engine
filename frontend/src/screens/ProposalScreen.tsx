@@ -166,7 +166,7 @@ export default function ProposalScreen() {
     <>
       <p><span className="chip good">Confirmed: {o.topic_id} · {o.title}</span></p>
       <h1>{proposal.proposal.title}</h1>
-      <p className="lead">Upload your draft. CASI checks that it follows the template before anything is evaluated.</p>
+      <p className="lead">Upload your draft. Pentagent checks that it follows the template before anything is evaluated.</p>
       <div className="columns wide-left">
         <div>
           <section className="panel" ref={draftPanel}>

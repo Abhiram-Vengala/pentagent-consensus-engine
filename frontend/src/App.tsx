@@ -1,4 +1,8 @@
+import { useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
+import AnalyseScreen from "./screens/AnalyseScreen";
+import CallScreen from "./screens/CallScreen";
+import UploadScreen from "./screens/UploadScreen";
 import { DEV_TOOLS } from "./devtools";
 import CompareScreen from "./screens/CompareScreen";
 import ConfirmScreen from "./screens/ConfirmScreen";
@@ -14,46 +18,25 @@ import SectionViewer from "./screens/SectionViewer";
 import SelectScreen from "./screens/SelectScreen";
 import WorkspaceScreen from "./screens/WorkspaceScreen";
 
-const STEPS = ["Select opportunity", "Add proposal", "Evaluate", "Improve"];
-
-/** Which of the four steps the current page belongs to; 0 for pages outside the flow. */
-function stepOf(path: string): number {
-  if (path === "/" || path.startsWith("/opportunity")) return 1;
-  if (path.startsWith("/p/") && !path.endsWith("/sections")) return 2;
-  if (/^\/run\/[^/]+\/improve\/?$/.test(path)) return 4;
-  if (path.startsWith("/run/")) return 3;
-  return 0;
-}
-
 export default function App() {
-  const path = useLocation().pathname;
-  const step = stepOf(path);
-  const runId = /^\/run\/([^/]+)/.exec(path)?.[1];
+  const { pathname: path, key } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [path]);
   return (
     <div className="app">
       <header className="topbar">
-        <Link to="/" className="brand"><span className="logo" aria-hidden="true">C</span> CASI</Link>
-        <span className="tagline">Grant Proposal Evaluation</span>
+        <Link to="/" className="brand"><span className="logo" aria-hidden="true" /> Pentagent</Link>
         <nav>
           {DEV_TOOLS && <Link to="/dev">Developer tools</Link>}
           <Link to="/evaluations">My evaluations</Link>
           <Link to="/help">Help</Link>
         </nav>
       </header>
-      {step > 0 && (
-        <ol className="flow" aria-label="Progress">
-          {STEPS.map((name, i) => (
-            <li key={name} className={i + 1 === step ? "now" : i + 1 < step ? "done" : ""}
-              aria-current={i + 1 === step ? "step" : undefined}>
-              <span>{i + 1 < step ? "✓" : i + 1}</span>
-              {name === "Improve" && runId && step !== 4 ? <Link to={`/run/${runId}/improve`}>{name}</Link> : name}
-            </li>
-          ))}
-        </ol>
-      )}
       <main>
         <Routes>
-          <Route path="/" element={<OpportunityScreen />} />
+          <Route path="/" element={<UploadScreen key={key} />} />
+          <Route path="/confirm/:topicId" element={<CallScreen key={path} />} />
+          <Route path="/p/:id/evaluate" element={<AnalyseScreen key={path} />} />
+          <Route path="/browse" element={<OpportunityScreen />} />
           <Route path="/opportunity/:topicId" element={<ConfirmScreen />} />
           <Route path="/framework/:id" element={<FrameworkScreen />} />
           <Route path="/p/:id" element={<ProposalScreen />} />

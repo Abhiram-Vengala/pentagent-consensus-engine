@@ -6,7 +6,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from . import concerns, esr_report
 from .casi import Casi, framework_view
+from .documents import topic_ids
+from .documents import upload as uploads
 from .documents.upload import MAX_UPLOAD
 from .errors import ApiError, not_found
 
@@ -91,6 +94,24 @@ def read_upload(file: UploadFile) -> bytes:
 @router.post("/resolve")
 def resolve(body: ResolveIn, request: Request):
     return casi(request).opportunities.resolve(body.input, body.refresh)
+
+
+@router.post("/detect-ids")
+def detect_ids(file: UploadFile = File(...)):
+    """Call or Topic IDs written in a proposal file. The file is read and dropped."""
+    data = read_upload(file)
+    kind = uploads.sniff(data, file.filename or "")
+    try:
+        candidates = topic_ids.find(data, kind)
+    except Exception as exc:  # no text is logged or returned, only that it could not be read
+        raise ApiError(400, "unreadable_file",
+                       "The file could not be read. Try saving it again as .docx.") from exc
+    return {"candidates": candidates}
+
+
+@router.get("/runs/{run_id}/concerns")
+def run_concerns(run_id: str, request: Request):
+    return concerns.build(esr_report.assemble(casi(request).runner, run_id))
 
 
 @router.get("/opportunities/facets")

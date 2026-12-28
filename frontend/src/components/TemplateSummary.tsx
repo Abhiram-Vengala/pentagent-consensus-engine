@@ -29,7 +29,7 @@ function reason(report: CompatReport): string {
   return `${many(report.counts.action_required, "problem needs", "problems need")} fixing.`;
 }
 
-function verdict(report: CompatReport): [string, string, string] {
+export function verdict(report: CompatReport): [string, string, string] {
   const { action_required: blocked, needs_review: review } = report.counts;
   if (report.template_match && !report.template_match.looks_like_template)
     return [blocked ? "bad" : "warn", blocked ? "✕" : "!", "This draft doesn't look like this template."];

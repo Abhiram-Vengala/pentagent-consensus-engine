@@ -41,7 +41,7 @@ export function CriteriaCards({ framework }: { framework: FrameworkRecord }) {
 export function RulesPanel({ rules }: { rules: Rule[] }) {
   return (
     <section className="panel caution">
-      <h3>Rules CASI does not apply automatically</h3>
+      <h3>Rules Pentagent does not apply automatically</h3>
       {rules.length === 0 ? <p>No special wording was detected. Read the topic conditions yourself.</p> : (
         <ul>{rules.map((r) => <li key={r.sentence}>{r.sentence}</li>)}</ul>
       )}

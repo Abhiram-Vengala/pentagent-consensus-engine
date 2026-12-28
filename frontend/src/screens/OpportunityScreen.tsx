@@ -130,9 +130,9 @@ export default function OpportunityScreen() {
     <>
       <div className="narrow">
       <section className="card hero">
-        <p className="eyebrow">Step 1</p>
+        <p><Link to="/">Back to upload</Link></p>
         <h1>Which funding call are you applying to?</h1>
-        <p className="sub">Paste a Topic ID, a Call ID or a Funding &amp; Tenders Portal link. CASI shows what it found before anything is evaluated.</p>
+        <p className="sub">Paste a Topic ID, a Call ID or a Funding &amp; Tenders Portal link. Pentagent shows what it found before anything is evaluated.</p>
         <div>
             <h2 className="visually-hidden">Search by Call ID or Topic ID</h2>
             <form className="search" onSubmit={(e) => { e.preventDefault(); search.mutate(); }}>
@@ -146,7 +146,7 @@ export default function OpportunityScreen() {
             <ErrorBox error={search.error} />
             {canUpload && (
               <>
-                <p>If you have the official work programme that contains this topic, upload it and CASI will read it.</p>
+                <p>If you have the official work programme that contains this topic, upload it and Pentagent will read it.</p>
                 <FilePicker accept=".pdf" busy={upload.isPending} label="Upload the work programme (PDF)"
                   onFile={(file) => upload.mutate(file)} />
                 <ErrorBox error={upload.error} />

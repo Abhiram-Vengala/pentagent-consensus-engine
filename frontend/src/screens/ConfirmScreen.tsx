@@ -80,8 +80,7 @@ export default function ConfirmScreen() {
     <>
       <div className="narrow">
       <section className="card">
-        <p className="eyebrow">Step 1 · Confirm</p>
-        <div className="card-head">
+                <div className="card-head">
           <div>
             <h1>{o.title}</h1>
             <p className="sub">{[o.programme, o.cluster, o.call_id, o.topic_id].filter(Boolean).join(" · ")}</p>
@@ -163,7 +162,7 @@ export default function ConfirmScreen() {
               <p className="panel caution">The Part B template could not be fetched. You can upload it on the next screen.</p>
             )}
           </section>
-          <p className="hint">Different topics have different rules. CASI configures the evaluation for the selected topic and stage.</p>
+          <p className="hint">Different topics have different rules. Pentagent configures the evaluation for the selected topic and stage.</p>
           </details>
       <section className="card confirm">
         {!forProposal && (
@@ -175,7 +174,7 @@ export default function ConfirmScreen() {
           onClick={() => proceed.mutate()}>
           {forProposal ? "Use this framework" : "This is right: add my proposal"}
         </button>
-        <Link to="/">Choose another opportunity</Link>
+        <Link to="/browse">Choose another opportunity</Link>
         <ErrorBox error={proceed.error} />
       </section>
       </div>
