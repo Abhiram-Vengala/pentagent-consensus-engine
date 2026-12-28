@@ -88,7 +88,7 @@ function Browse() {
           {shown.map((t) => <option key={t.topic_id} value={t.topic_id}>{t.topic_id}: {t.title}</option>)}
         </select>
       </label>
-      {pick.topic && <Link className="button" to={`/opportunity/${pick.topic}`}>Continue to overview</Link>}
+      {pick.topic && <Link className="button" to={`/confirm/${pick.topic}`}>Continue</Link>}
     </section>
   );
 }
@@ -108,7 +108,7 @@ function Preview({ result }: { result: Resolved }) {
             <strong>Status:</strong> {o.status || "not found"}{o.status_note && ` (${o.status_note})`}{" "}
             <strong>Deadline:</strong> {o.deadlines.join(", ") || "not found"}
           </p>
-          <Link className="button" to={`/opportunity/${o.topic_id}`}>Continue to overview</Link>
+          <Link className="button" to={`/confirm/${o.topic_id}`}>Continue</Link>
         </article>
       ))}
       <p className="hint">Source: {result.source}. Retrieved {result.fetched_at.slice(0, 10)}.</p>

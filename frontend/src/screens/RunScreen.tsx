@@ -2,12 +2,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { get } from "../api";
+import Membership from "../components/Membership";
 import ResultSummary from "../components/ResultSummary";
 import ResultTabs from "../components/ResultTabs";
 import RunProgress from "../components/RunProgress";
 import { ErrorBox, Loading } from "../components/States";
 import StatusChip from "../components/StatusChip";
-import { PROFILE_NAMES, text } from "../format";
+import { PROFILE_NAMES } from "../format";
 import type { RunResult, RunState } from "../types";
 
 export default function RunScreen() {
@@ -37,42 +38,37 @@ export default function RunScreen() {
   if (!run.data) return <ErrorBox error={run.error} onRetry={() => run.refetch()} />;
   const data = run.data;
 
+  // the old full report has no link any more; it opens only when its address is typed
   const details = search.has("tab");
-  const back = data.flow === "documents" ? `/p/${data.proposal_id}` : `/proposal/${data.proposal_id}`;
+  const again = data.flow === "documents" ? `/p/${data.proposal_id}/evaluate` : `/proposal/${data.proposal_id}`;
   return (
     <>
-      <p className="crumbs"><Link to={back}>{data.flow === "documents" ? "Back to the application" : "Revise this proposal"}</Link>
-        {finished && result.data && !details && <> · <Link to="?tab=overview">Full details</Link></>}
-        {details && <> · <Link to="?">Back to the summary</Link></>}</p>
       <ErrorBox error={run.error} onRetry={() => run.refetch()} />
-      {data.structure_note && <p className="panel caution">{data.structure_note}</p>}
       {data.status === "FAILED" && (
-        <div className="panel danger" role="alert">
-          <h3>The evaluation did not finish</h3>
-          <p>{data.error ?? "No error message was recorded."}</p>
-          <p><Link to={back}>Go back to the proposal and run it again</Link></p>
-        </div>
+        <section className="card lift center narrow" role="alert">
+          <h1>The evaluation did not finish.</h1>
+          <p className="muted">{data.error ?? "Please try again."}</p>
+          <div className="actions middle">
+            <Link className="button" to={again} state={{ go: true }}>Try again</Link>
+            <Link className="button quiet" to="/">Start over</Link>
+          </div>
+        </section>
       )}
       {!finished && data.status !== "FAILED" && <RunProgress run={data} />}
       {finished && result.isPending && <Loading what="Loading result" />}
       {finished && <ErrorBox error={result.error} onRetry={() => result.refetch()} />}
       {finished && result.data && (
-        <>
-          {result.data.status === "INVALID" && (
-            <div className="panel danger" role="alert">
-              <h3>No recommendation could be made</h3>
-              <ul>{result.data.invalid_reasons.map((r, i) => <li key={i}>{text(r)}</li>)}</ul>
-            </div>
-          )}
-          {details ? (
-            <>
-              <h1>{data.proposal_title} <span className="chip info">Version {data.version}</span></h1>
-              <p className="hint">{data.call_title} · {data.topic_title} · {PROFILE_NAMES[data.profile] ?? data.profile} · {data.run_id}</p>
-              <ResultTabs result={result.data} />
-              <details className="progress-log"><summary>Run status</summary><StatusChip status={data.status} /></details>
-            </>
-          ) : <ResultSummary result={result.data} />}
-        </>
+        details ? (
+          <>
+            <p><Link to="?">Back to your result</Link></p>
+            {data.structure_note && <p className="panel caution">{data.structure_note}</p>}
+            <h1>{data.proposal_title} <span className="chip info">Version {data.version}</span></h1>
+            <p className="hint">{data.call_title} · {data.topic_title} · {PROFILE_NAMES[data.profile] ?? data.profile} · {data.run_id}</p>
+            <ResultTabs result={result.data} />
+            <details className="progress-log"><summary>Run status</summary><StatusChip status={data.status} /></details>
+          </>
+        ) : search.get("view") === "reasons" && result.data.status === "VALID" ? <Membership />
+          : <ResultSummary result={result.data} />
       )}
     </>
   );

@@ -11,7 +11,6 @@ export default function EvaluationsScreen() {
         </div>
         <div className="actions">
           <Link className="button" to="/">New evaluation</Link>
-          <Link className="button quiet" to="/compare">Compare versions</Link>
         </div>
       </div>
       <HistorySidebar />

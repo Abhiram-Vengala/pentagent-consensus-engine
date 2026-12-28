@@ -6,6 +6,11 @@ export interface IdCandidate {
 
 export const flow: { file: File | null; candidates: IdCandidate[] } = { file: null, candidates: [] };
 
+/** What every evaluation started from these screens sends. By the owner's decision the screens ask nothing:
+ *  confirm_public is sent without a tick box (development model services may keep what they receive, so use only
+ *  synthetic or public proposals with them), and structure findings do not stop the run (the run records them). */
+export const RUN_SETTINGS = { confirm_public: true, acknowledge: true, proceed_anyway: true };
+
 export const ACCEPT = ".docx,.pdf";
 const MAX_BYTES = 25 * 1024 * 1024;
 

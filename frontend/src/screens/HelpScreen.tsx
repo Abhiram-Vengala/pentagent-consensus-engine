@@ -1,7 +1,7 @@
 const STEPS = [
   ["Upload your Part B", "Pentagent looks for the Call or Topic ID in your file. You can also type it, or browse the programme."],
   ["Confirm the call", "Check the call and how it is scored. Nothing is evaluated until you confirm."],
-  ["Read the result", "Several independent AI evaluators score the proposal. You see the scores, the main concerns and how closely they agreed."],
+  ["Read the result", "You see whether the proposal meets the pass marks and the score for each area."],
 ];
 
 export default function HelpScreen() {

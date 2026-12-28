@@ -21,15 +21,18 @@ import WorkspaceScreen from "./screens/WorkspaceScreen";
 export default function App() {
   const { pathname: path, key } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
+  const focused = /^\/(confirm|run)\/|\/evaluate$/.test(path);
   return (
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand"><span className="logo" aria-hidden="true" /> Pentagent</Link>
-        <nav>
-          {DEV_TOOLS && <Link to="/dev">Developer tools</Link>}
-          <Link to="/evaluations">My evaluations</Link>
-          <Link to="/help">Help</Link>
-        </nav>
+        {!focused && (
+          <nav>
+            {DEV_TOOLS && <Link to="/dev">Developer tools</Link>}
+            <Link to="/evaluations">My evaluations</Link>
+            <Link to="/help">Help</Link>
+          </nav>
+        )}
       </header>
       <main>
         <Routes>

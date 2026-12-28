@@ -22,3 +22,5 @@ frontend/dist/
 frontend/.env.local
 live_check_report.txt
 data/live_check/
+
+.install_minimal_ui.py

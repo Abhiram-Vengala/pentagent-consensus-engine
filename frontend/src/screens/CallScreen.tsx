@@ -2,15 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { get, post, postForm } from "../api";
-import { CriteriaCards, FrameworkStatus, RulesPanel } from "../components/common";
 import FileDrop from "../components/FileDrop";
-import ProfilePicker, { DEFAULT_PROFILE, needsConfirm, useProfiles } from "../components/ProfilePicker";
 import { ErrorBox, Loading } from "../components/States";
 import { flow } from "../flow";
 import type { DocumentInfo, FrameworkRecord, Job, Opportunity } from "../types";
-
-const short = (text: string, limit = 320) =>
-  text.length <= limit ? text : `${text.slice(0, text.lastIndexOf(" ", limit))}…`;
 
 /** Screen 2: the user confirms what CASI found before anything is evaluated. */
 export default function CallScreen() {
@@ -18,10 +13,8 @@ export default function CallScreen() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [file, setFile] = useState<File | null>(flow.file);
+  const [askForFile] = useState(!flow.file);
   const [stage, setStage] = useState("");
-  const [profile, setProfile] = useState(DEFAULT_PROFILE);
-  const [scenario, setScenario] = useState("agree");
-  const [confirmPublic, setConfirmPublic] = useState(false);
   const created = useRef<{ key: string; id: string } | null>(null);
 
   const topic = useQuery({
@@ -44,8 +37,6 @@ export default function CallScreen() {
     queryFn: () => get<FrameworkRecord>(`/frameworks/${job!.framework_id}`),
     enabled: !!job?.framework_id, staleTime: 0,
   });
-  const profiles = useProfiles();
-  const confirmNeeded = needsConfirm(profiles.data?.find((p) => p.name === profile), profile);
   const chosen = framework.data;
 
   const proceed = useMutation({
@@ -68,54 +59,24 @@ export default function CallScreen() {
       if (document.status !== "READY") return;
       flow.file = null;
       flow.candidates = [];
-      navigate(`/p/${id}/evaluate`, { state: { go: true, profile, scenario, confirmPublic } });
+      navigate(`/p/${id}/evaluate`, { state: { go: true } });
     },
   });
 
   if (topic.isPending) return <Loading what="Loading the call" />;
   if (topic.error) return <ErrorBox error={topic.error} onRetry={() => topic.refetch()} />;
   const o = topic.data;
-  const others = flow.candidates.filter((c) => c.identifier !== o.topic_id && c.identifier !== o.call_id);
   const unreadable = proceed.data && proceed.data.document.status !== "READY" ? proceed.data.document : null;
-  const facts: [string, string][] = [
-    ["Programme", o.programme], ["Destination or cluster", o.destination || o.cluster],
-    ["Type of action", o.action_type], ["Submission deadline", o.deadlines.join(", ")],
-    ["Call", o.call_id], ["Status", o.status],
-  ];
-  const description = o.expected_outcomes_text || o.scope_text;
+  const preparing = started.isFetching || job?.state === "RUNNING" || (!!job?.framework_id && framework.isPending);
+  const deadline = o.deadlines.join(", ");
 
   return (
-    <div className="narrow">
+    <div className="narrow center">
       <h1>Is this your funding call?</h1>
-      <p className="lead">Check the details before anything is evaluated.</p>
-
-      {others.length > 0 && (
-        <div className="panel caution">
-          <strong>We found more than one ID in your document.</strong> Shown below is {o.topic_id}. If another one is
-          right, choose it:
-          <ul className="others">
-            {others.map((c) => (
-              <li key={c.identifier}>
-                <button type="button" className="link" onClick={() => post<{ opportunity?: Opportunity }>("/resolve",
-                  { input: c.identifier })
-                  .then((r) => r.opportunity ? navigate(`/confirm/${r.opportunity.topic_id}`) : navigate("/", { state: { manual: true } }))
-                  .catch(() => navigate("/", { state: { manual: true } }))}>{c.identifier}</button>{" "}
-                <span>({c.where})</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <section className="card lift">
         <p className="idline">{o.topic_id}</p>
-        <h2 className="call-title">{o.title || "Title not found in the source"}</h2>
-        {description && <p className="muted">{short(description)}</p>}
-        <dl className="call-facts">
-          {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || "Not found in the source"}</dd></div>)}
-        </dl>
-        <p className="retrieved">Retrieved from {o.source}{o.fetched_at && ` on ${o.fetched_at.slice(0, 10)}`}.
-          {o.source_url && <> <a href={o.source_url} target="_blank" rel="noreferrer">Open the source</a></>}</p>
+        <h2 className="call-title">{o.title || "Title not found"}</h2>
+        {deadline && <p className="muted">Deadline: {deadline}</p>}
 
         {o.two_stage && (
           <label className="field">Which stage is this proposal for?
@@ -126,58 +87,24 @@ export default function CallScreen() {
           </label>
         )}
 
-        {(started.isFetching || job?.state === "RUNNING") && <Loading what="Reading the official scoring rules" />}
+        {/* only when the file was lost (page reload, or coming from Browse) or could not be read */}
+        {(askForFile || unreadable) && (
+          <div className="your-file">
+            <FileDrop file={file} busy={proceed.isPending}
+              onChange={(next) => { flow.file = next; setFile(next); proceed.reset(); }} />
+          </div>
+        )}
+        {unreadable && <p className="panel danger" role="alert">We couldn't read your file. Please choose another one.</p>}
         <ErrorBox error={started.error ?? polled.error ?? framework.error} onRetry={() => started.refetch()} />
-        {job?.state === "FAILED" && (
-          <div className="panel danger" role="alert">
-            <p><strong>The scoring rules could not be read.</strong> {job.error}</p>
-            <p><Link to={`/opportunity/${topicId}`}>Upload the official documents or try again</Link></p>
-          </div>
-        )}
-        {chosen && (
-          <details className="more">
-            <summary>How it will be scored <FrameworkStatus status={chosen.status} by={chosen.verified_by}
-              at={chosen.verified_at} /></summary>
-            <CriteriaCards framework={chosen} />
-            {chosen.checks.warnings.map((w) => <p key={w} className="panel caution">{w}</p>)}
-            {job && job.rules.length > 0 && <RulesPanel rules={job.rules} />}
-            <p><Link to={`/framework/${chosen.id}`}>Sources and verification</Link></p>
-          </details>
-        )}
-
-        <div className="your-file">
-          <FileDrop file={file} busy={proceed.isPending}
-            onChange={(next) => { flow.file = next; setFile(next); proceed.reset(); }} />
-        </div>
-
-        {confirmNeeded && (
-          <label className="check">
-            <input type="checkbox" checked={confirmPublic} onChange={(e) => setConfirmPublic(e.target.checked)} />
-            This proposal is synthetic or already public. Development model services may keep what is sent to them.
-          </label>
-        )}
-        <details className="more">
-          <summary>Test settings (for developers)</summary>
-          <ProfilePicker value={profile} onChange={setProfile} />
-          {profile === "fake" && (
-            <label>Scenario
-              <select value={scenario} onChange={(e) => setScenario(e.target.value)}>
-                <option value="agree">Agree</option><option value="disagree">Disagree</option>
-                <option value="omission">Omission</option>
-              </select>
-            </label>
-          )}
-        </details>
-
-        {unreadable && (
-          <div className="panel danger" role="alert">
-            <p><strong>Your file could not be read.</strong> {unreadable.warnings.join(" ")}</p>
-          </div>
+        {(job?.state === "FAILED" || chosen?.status === "rejected") && (
+          <p className="panel danger" role="alert">We couldn't prepare the scoring rules for this call.{" "}
+            <Link to={`/opportunity/${topicId}`}>Fix this</Link></p>
         )}
         <ErrorBox error={proceed.error} />
-        <div className="actions">
+
+        <div className="actions middle">
           <button type="button" onClick={confirm}
-            disabled={!file || !chosen || chosen.status === "rejected" || (confirmNeeded && !confirmPublic) || proceed.isPending}>
+            disabled={!file || !chosen || chosen.status === "rejected" || proceed.isPending}>
             {proceed.isPending ? "Uploading your file…" : "Yes, this is my call — continue"}
           </button>
           <button type="button" className="quiet" disabled={proceed.isPending}
@@ -185,6 +112,7 @@ export default function CallScreen() {
             This is not correct
           </button>
         </div>
+        {preparing && <p className="muted small" role="status">Getting things ready…</p>}
       </section>
     </div>
   );
