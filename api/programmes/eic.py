@@ -13,7 +13,7 @@ import re
 import statistics
 from datetime import datetime, timezone
 
-from . import registry
+from . import prefill, registry
 
 PROTOCOL_ID = "eic-pathfinder-open-2027-stage1-v1.0"  # registry.protocol_id() of the 2027 rules
 EVALUATORS = 5
@@ -146,12 +146,30 @@ def layout(extracted: dict, data: dict) -> dict:
     end = total
     if stop is not None and blocks[stop].get("page"):
         end = blocks[stop - 1].get("page") or blocks[stop]["page"]
+    if end and end == total:  # a receipt or seal page at the end of a Portal PDF is not part of the proposal
+        last = blocks[implementation if implementation is not None else impact].get("page") or start
+        written: dict[int, str] = {}
+        for block in blocks:
+            if block.get("page"):
+                written[block["page"]] = written.get(block["page"], "") + " " + _line(block)
+        while end > last and (end not in written or prefill.is_receipt(written[end])):
+            end -= 1
+        out["last_page"] = end
     if not end:
         return out
     out["section_pages"] = end - start + 1
     if out["section_pages"] > out["limit"]:
         out["cut_after_page"] = start + out["limit"] - 1
     return out
+
+
+def _first_page(blocks: list[dict], found: dict) -> int:
+    """Where the text for the evaluators starts. A Portal PDF begins with administrative forms (names,
+    addresses, budget): they are not part of Part B and are never sent to a model."""
+    if found["excellence"] is not None:
+        return blocks[found["excellence"]].get("page") or 0
+    admin = [b.get("page") or 0 for b in blocks if prefill.is_admin(_line(b))]
+    return max(admin) + 1 if admin else 0
 
 
 def build_sections(extracted: dict, data: dict) -> tuple[list[dict], dict]:
@@ -168,14 +186,17 @@ def build_sections(extracted: dict, data: dict) -> tuple[list[dict], dict]:
                                                  ("after", "A-1")) if found[name] is not None}
     texts: dict[str, list[str]] = {key: [] for key in titles}
     current = "X-1"
+    first = _first_page(extracted["blocks"], found)
+    last = found.get("last_page")
     for position, block in enumerate(extracted["blocks"]):
-        if cut is not None and (block.get("page") or 0) > cut:
+        page = block.get("page") or 0
+        if (cut is not None and page > cut) or (page and page < first) or (last and page > last):
             continue
         if position in starts:
             current = starts[position]
             if current != "A-1":
                 continue
-        texts[current].append(_line(block))
+        texts[current].append(prefill.without_emails(_line(block)))
     return [{"id": key, "title": titles[key], "text": "\n".join(texts[key]).strip()}
             for key in titles if "\n".join(texts[key]).strip()], found
 
@@ -231,7 +252,9 @@ def eligibility(data: dict, organisations: int | None, letters: int, found: dict
     issues += pages + closed if full else closed + pages
     unchecked = "organisation countries were not checked" if not need["letters"] else \
         "letters were counted, not read"
-    return {"line": issues[0][1] if issues else f"Eligibility was only partly checked: {unchecked}.",
+    serious = {"too_few_organisations", "letters_missing", "budget_table_missing", "over_page_limit"}
+    return {"notice": next((text for code, text in issues if code in serious), None),  # all the screen shows
+            "line": issues[0][1] if issues else f"Eligibility was only partly checked: {unchecked}.",
             "problem": bool(issues), "issues": [code for code, _ in issues],
             "organisations": organisations, "letters": letters, "letters_missing": missing,
             "budget_table": budget_table, "section_pages": found.get("section_pages"), "page_limit": limit,

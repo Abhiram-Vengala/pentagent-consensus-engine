@@ -19,9 +19,16 @@ export default function CallScreen() {
   const [extras, setExtras] = useState(NO_EXTRAS);
   // EIC calls need more than the proposal. The server enforces every one of these again.
   const eic = /^HORIZON-EIC-/i.test(topicId);
-  const organisations = organisationCount(extras.organisations);
   const notPdf = eic && !!file && !/\.pdf$/i.test(file.name);
-  const ready = !eic || (organisations !== null && extras.confirmed && !notPdf);
+  // what the PDF already says is not asked again
+  const facts = useQuery({
+    queryKey: ["eic-read", file?.name, file?.size, file?.lastModified],
+    queryFn: () => postForm<{ organisations: number | null; budget_in_pdf: boolean }>("/eic/read", { file: file! }),
+    enabled: eic && !!file && !notPdf, staleTime: Infinity, retry: false,
+  });
+  const found = facts.data?.organisations ?? null;
+  const organisations = found ?? organisationCount(extras.organisations);
+  const ready = !eic || (organisations !== null && !facts.isFetching && !notPdf);
   const created = useRef<{ key: string; id: string } | null>(null);
 
   const topic = useQuery({
@@ -64,12 +71,12 @@ export default function CallScreen() {
             { role: "commitment_letter", file: letter });
           letterIds.push(sent.id);
         }
-        if (needs.budget_table && extras.budget) {
+        if (needs.budget_table && !facts.data?.budget_in_pdf && extras.budget) {
           await postForm<DocumentInfo>(`/proposals/${id}/documents`,
             { role: "budget_table", file: extras.budget });
         }
         await post(`/proposals/${id}/eic`,
-          { organisations, public_text_confirmed: extras.confirmed, letter_ids: letterIds });
+          { organisations, letter_ids: letterIds });
       }
       return { id, document };
     },
@@ -125,7 +132,11 @@ export default function CallScreen() {
         )}
         {unreadable && <p className="panel danger" role="alert">We couldn't read your file. Please choose another one.</p>}
         {notPdf && <p className="panel danger" role="alert">For this call, upload your Part B as a PDF.</p>}
-        {eic && chosen && <RequiredFiles needs={needs} value={extras} busy={proceed.isPending} onChange={setExtras} />}
+        {eic && chosen && !facts.isFetching && (
+          <RequiredFiles value={extras} busy={proceed.isPending} onChange={setExtras}
+            needs={{ letters: needs.letters, budget_table: needs.budget_table && !facts.data?.budget_in_pdf }}
+            askOrganisations={!!file && found === null} />
+        )}
         <ErrorBox error={started.error ?? polled.error ?? framework.error} onRetry={() => started.refetch()} />
         {(job?.state === "FAILED" || chosen?.status === "rejected") && (
           <p className="panel danger" role="alert">We couldn't prepare the scoring rules for this call.{" "}

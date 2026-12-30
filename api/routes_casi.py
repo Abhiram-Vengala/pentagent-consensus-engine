@@ -76,7 +76,7 @@ class MappingsIn(BaseModel):
 
 
 class EicDetailsIn(BaseModel):
-    organisations: int
+    organisations: int | None = None  # read from the PDF when not given
     public_text_confirmed: bool = False
     letter_ids: list[str] = []
 
@@ -113,6 +113,12 @@ def detect_ids(file: UploadFile = File(...)):
         raise ApiError(400, "unreadable_file",
                        "The file could not be read. Try saving it again as .docx.") from exc
     return {"candidates": candidates}
+
+
+@router.post("/eic/read")
+def read_eic_proposal(request: Request, file: UploadFile = File(...)):
+    """Organisations and budget as written in an EIC proposal PDF."""
+    return casi(request).read_proposal(read_upload(file))
 
 
 @router.get("/runs/{run_id}/concerns")

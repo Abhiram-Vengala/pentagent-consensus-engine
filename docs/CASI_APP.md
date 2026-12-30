@@ -178,9 +178,13 @@ your computer and are not committed by git.
 Every other identifier starting with `HORIZON-EIC` is refused; none is scored with Horizon rules. The 2025 and
 2026 IDs are also recognised without the final `-01`.
 
-**Screens.** The upload screen is unchanged. After the call is identified, the confirmation screen also asks
-for the number of organisations, the call's extra documents and a tick saying the text is public or test text.
-The Part B must be a PDF.
+**Screens.** The upload screen is unchanged. The confirmation screen asks only for what the PDF does not say:
+the number of organisations if it cannot be read from the participant list or participant codes, the budget
+table if no budget page is found (2026), and the letters of commitment (2027). There is no public-text tick
+(owner's decision): the app treats the text as confirmed. The Part B must be a PDF.
+
+**What models see.** Pages before the Excellence heading (a Portal PDF's administrative forms) and a trailing
+receipt page are not sent, and e-mail addresses are removed. Names written inside Part B are sent.
 
 **Rules.** `data/programmes/eic/pathfinder-open-*.yaml` holds each call's criteria, pass marks, weights, page
 limit, minimum consortium and deadline, with a page and quotation from that year's Work Programme. They were
@@ -207,3 +211,10 @@ section-by-section improve screen for EIC runs.
 
 **Confidential material.** Do not upload confidential applications, financial files or IP files. Files are
 stored unencrypted on this computer, and the proposal text goes to development model services that may keep it.
+
+## Estimated potential score
+
+The result page shows one extra figure: the total the Chair estimates the proposal could reach if the
+weaknesses fixable by revising the text were fixed. The Chair gives it inside its existing answer (no extra
+model call), per criterion; code applies the weights, never goes above the scale or below the current score,
+and shows nothing when the Chair gave none. It is a model's estimate, not a validated prediction.

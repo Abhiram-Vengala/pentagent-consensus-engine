@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
 import { fileProblem } from "../flow";
 
-export interface Extras { organisations: string; letters: File[]; budget: File | null; confirmed: boolean }
+export interface Extras { organisations: string; letters: File[]; budget: File | null }
 export interface Needs { letters: boolean; budget_table: boolean }
 
-export const NO_EXTRAS: Extras = { organisations: "", letters: [], budget: null, confirmed: false };
+export const NO_EXTRAS: Extras = { organisations: "", letters: [], budget: null };
 
 /** A whole number from 1 to 200, else null. */
 export const organisationCount = (text: string) => {
@@ -14,14 +14,12 @@ export const organisationCount = (text: string) => {
 
 const same = (a: File, b: File) => a.name === b.name && a.size === b.size;
 
-/** What a call needs besides the proposal: the number of organisations, the documents this call asks for,
- *  and a confirmation that the text may be sent to development model services. */
-export default function RequiredFiles({ needs, value, busy, onChange }:
-  { needs: Needs; value: Extras; busy?: boolean; onChange: (next: Extras) => void }) {
+/** Only what the proposal PDF itself does not say: the number of organisations when it cannot be read, and
+ *  the documents this call asks for that are not inside it. */
+export default function RequiredFiles({ needs, askOrganisations, value, busy, onChange }:
+  { needs: Needs; askOrganisations: boolean; value: Extras; busy?: boolean; onChange: (next: Extras) => void }) {
   const id = useId();
   const [problem, setProblem] = useState("");
-  const count = organisationCount(value.organisations);
-  const missing = count === null ? null : Math.max(count - value.letters.length, 0);
   const add = (list: FileList | null) => {
     const picked = Array.from(list ?? []);
     const bad = picked.find((f) => fileProblem(f));
@@ -31,20 +29,18 @@ export default function RequiredFiles({ needs, value, busy, onChange }:
   };
   return (
     <div className="extras">
-      <label className="field">How many organisations are in your consortium?
-        <input type="number" min={1} max={200} inputMode="numeric" value={value.organisations} disabled={busy}
-          onChange={(e) => onChange({ ...value, organisations: e.target.value })} />
-      </label>
+      {askOrganisations && (
+        <label className="field">How many organisations are in your consortium?
+          <input type="number" min={1} max={200} inputMode="numeric" value={value.organisations} disabled={busy}
+            onChange={(e) => onChange({ ...value, organisations: e.target.value })} />
+        </label>
+      )}
 
       {needs.budget_table && (
         <>
           <label className="field" htmlFor={`${id}-budget`}>Detailed budget table (Excel, PDF or Word)</label>
           <input id={`${id}-budget`} type="file" accept=".xlsx,.pdf,.docx" disabled={busy}
             onChange={(e) => onChange({ ...value, budget: e.target.files?.[0] ?? null })} />
-          <p className={value.budget ? "muted small" : "panel caution"} role="status">
-            {value.budget ? `${value.budget.name} added. It is not read.`
-              : "Not added. You can continue, but the application is incomplete without it."}
-          </p>
         </>
       )}
 
@@ -65,20 +61,8 @@ export default function RequiredFiles({ needs, value, busy, onChange }:
         </ul>
       )}
       {problem && <p className="panel danger" role="alert">{problem}</p>}
-      {missing !== null && (
-        <p className={missing ? "panel caution" : "muted small"} role="status">
-          {missing
-            ? `${missing} of ${count} letters still missing. You can continue, but the proposal is not eligible without them.`
-            : `${count} of ${count} letters added. They are counted, not read.`}
-        </p>
-      )}
       </>)}
 
-      <label className="tick">
-        <input type="checkbox" checked={value.confirmed} disabled={busy}
-          onChange={(e) => onChange({ ...value, confirmed: e.target.checked })} />
-        {" "}This is public or test text. I understand it may be kept by the model services used.
-      </label>
     </div>
   );
 }

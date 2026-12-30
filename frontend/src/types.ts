@@ -154,6 +154,8 @@ export interface RunResult extends RunHeader {
   criteria: ResultCriterion[];
   evaluators: ResultEvaluator[];
   traceability: Traceability | null;
+  /** The Chair's estimate of the total if the fixable weaknesses were fixed. */
+  potential?: { total: number } | null;
   /** Present when a programme computes its own result (EIC). It replaces the generic verdict. */
   programme_result?: ProgrammeResult | null;
 }
@@ -164,7 +166,7 @@ export interface ProgrammeResult {
   meets_thresholds: boolean | null;
   below: string[];
   criteria: { axis_id: string; name: string; score: number; threshold: number; weight: number; meets: boolean }[];
-  eligibility: { line: string; problem: boolean } | null;
+  eligibility: { line: string; problem: boolean; notice?: string | null } | null;
 }
 export interface Traceability {
   status: string;

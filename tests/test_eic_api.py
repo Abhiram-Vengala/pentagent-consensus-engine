@@ -135,11 +135,12 @@ def test_letters_are_counted_once_each_and_missing_ones_reported(client, tmp_pat
     assert details(client, pid, 0).status_code == 400
 
 
-def test_nothing_runs_without_the_users_own_tick(client, tmp_path):
+def test_no_tick_is_asked_for_but_the_details_are_still_needed(client, tmp_path):
     pid = proposal(client)
-    assert details(client, pid, tick=False).status_code == 409
-    refused = evaluate(client, pid)  # confirm_public in the request is not the tick
-    assert refused.status_code == 409 and refused.json()["error"]["code"] == "confirm_public_required"
+    refused = evaluate(client, pid)
+    assert refused.status_code == 409 and refused.json()["error"]["code"] == "eic_details_required"
+    assert details(client, pid, tick=False).status_code == 200
+    assert evaluate(client, pid).status_code == 202
 
 
 def test_a_run_reports_the_weighted_result_and_keeps_letters_out_of_the_model_input(client, tmp_path):

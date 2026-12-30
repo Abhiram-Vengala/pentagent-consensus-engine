@@ -26,6 +26,11 @@ const VERDICTS: Record<Exclude<Verdict, "none">, [string, string, string]> = {
     "No pass mark found"],
 };
 
+function Potential({ result, outOf }: { result: RunResult; outOf?: number }) {
+  if (!result.potential) return null;
+  return <p className="potential">Estimated potential score <b>{num(result.potential.total)}{outOf !== undefined && ` / ${num(outOf)}`}</b></p>;
+}
+
 function Headline({ result, verdict }: { result: RunResult; verdict: Exclude<Verdict, "none"> }) {
   const [title, text_, mark] = VERDICTS[verdict];
   const max = result.framework.scale?.max;
@@ -44,6 +49,7 @@ function Headline({ result, verdict }: { result: RunResult; verdict: Exclude<Ver
         <p><b>{num(result.indicative.total_median)}</b>{outOf !== undefined && <span> / {num(outOf)}</span>}</p>
         <strong>{mark}</strong>
         {needs && <small>This call needs {needs}</small>}
+        <Potential result={result} outOf={outOf} />
       </div>
     </section>
   );
@@ -87,12 +93,11 @@ function ProgrammeSummary({ result, report }: { result: RunResult; report: Progr
           <p><b>{num(report.total)}</b><span> / {num(report.total_max)}</span></p>
           <strong>Weighted total</strong>
           <small>Each area has its own pass mark</small>
+          <Potential result={result} outOf={report.total_max} />
         </div>
       </section>
-      {report.eligibility && (
-        <p className={`panel ${report.eligibility.problem ? "danger" : "caution"}`} role="status">
-          {report.eligibility.line}
-        </p>
+      {report.eligibility?.notice && (
+        <p className="panel danger" role="status">{report.eligibility.notice}</p>
       )}
       <div className="score-cards">
         {report.criteria.map((c, i) => (

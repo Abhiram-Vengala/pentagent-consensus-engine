@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pentagent.protocol import load_protocol
 
-from . import db, engine, evaluation, sources
+from . import potential, db, engine, evaluation, sources
 from . import profiles as profile_registry
 from .compat import semantic
 from .compat.check import check as run_check
@@ -20,7 +20,7 @@ from .net import Fetcher, SourceError
 from .opportunities.identifiers import parse_input
 from .opportunities.model import Opportunity
 from .opportunities.service import Opportunities
-from .programmes import eic
+from .programmes import prefill, eic
 from .programmes import registry as eic_registry
 
 log = logging.getLogger("casi")
@@ -187,8 +187,11 @@ class Casi:
             protocol = json.loads(json.dumps(framework["protocol"]))
             protocol["provenance"].update(framework_id=framework["id"], topic_id=item.topic_id,
                                           topic_sha256=item.content_sha256)
-            return load_protocol(protocol)
-        return load_protocol(evaluation.run_protocol(framework, item))
+        else:
+            protocol = evaluation.run_protocol(framework, item)
+        # the Chair also gives the estimate behind "estimated potential score", in the same call
+        protocol = {**protocol, "prompts": {**protocol.get("prompts", {}), "chair": potential.CHAIR_PROMPT}}
+        return load_protocol(protocol)
 
     # ---- documents ------------------------------------------------------------
 
@@ -286,20 +289,34 @@ class Casi:
             raise ApiError(409, "not_eic", "This applies to EIC proposals only.")
         return context
 
-    def set_eic_details(self, proposal_id: str, organisations: int, public_confirmed: bool,
+    def read_proposal(self, data: bytes) -> dict:
+        """For the confirmation screen: what the PDF already says. The file is read and dropped."""
+        if upload.sniff(data, "proposal.pdf") != "pdf":
+            raise ApiError(400, "wrong_type", "Upload your Part B as a PDF.")
+        try:
+            return prefill.read(data)
+        except Exception as exc:
+            raise ApiError(400, "unreadable_file", "The file could not be read.") from exc
+
+    def _draft_facts(self, draft: dict) -> dict:
+        try:
+            return prefill.read(Path(draft["stored_path"]).read_bytes())
+        except Exception:  # unknown stays unknown
+            return {"organisations": None, "budget_in_pdf": False}
+
+    def set_eic_details(self, proposal_id: str, organisations: int | None, public_confirmed: bool,
                         letter_ids: list[str]) -> dict:
         self._eic_context(proposal_id)
-        if not 1 <= organisations <= 200:
+        if organisations is None:
+            organisations = self._draft_facts(self._latest_draft(proposal_id))["organisations"]
+        if organisations is None or not 1 <= organisations <= 200:
             raise ApiError(400, "invalid_request", "Enter the number of organisations, from 1 to 200.")
-        if not public_confirmed:
-            raise ApiError(409, "confirm_public_required",
-                           "Confirm that the text is public or test text. Development models may keep it.")
         own = {d["id"] for d in self.documents(proposal_id) if d["role"] == LETTER}
         if set(letter_ids) - own:
             raise ApiError(400, "invalid_request", "A letter does not belong to this application.")
         with db.connect(self.db_path) as con:
             con.execute("INSERT OR REPLACE INTO eic_details VALUES (?,?,?,?,?)",
-                        (proposal_id, organisations, 1, json.dumps(letter_ids), db.now()))
+                        (proposal_id, organisations, int(public_confirmed), json.dumps(letter_ids), db.now()))
         letters = self._letter_count(proposal_id, letter_ids)
         return {"organisations": organisations, "letters": letters,
                 "letters_missing": max(organisations - letters, 0)}
@@ -310,11 +327,10 @@ class Casi:
                     if d["role"] == LETTER and d["id"] in set(letter_ids)})
 
     def eic_details(self, proposal_id: str) -> dict:
-        """The stored answers. Raises when the user has not confirmed the text is public or test text."""
+        """The stored answers. The screen no longer asks for a public-text tick (owner's decision)."""
         found = self._one("SELECT * FROM eic_details WHERE proposal_id=?", (proposal_id,))
-        if not found or not found["public_confirmed"]:
-            raise ApiError(409, "confirm_public_required",
-                           "Confirm that the text is public or test text before it is assessed.")
+        if not found:
+            raise ApiError(409, "eic_details_required", "The details for this call are missing.")
         return found
 
     def eic_checks(self, proposal_id: str, version_id: str) -> dict:
@@ -323,7 +339,8 @@ class Casi:
         draft = self._document(link["draft_id"]) if link else self._latest_draft(proposal_id)
         letters = self._letter_count(proposal_id, json.loads(details["letter_ids_json"]))
         data = eic_registry.rules(self._context_or_404(proposal_id)["topic_id"])
-        budget = any(d["role"] == BUDGET for d in self.documents(proposal_id))
+        budget = any(d["role"] == BUDGET for d in self.documents(proposal_id)) \
+            or self._draft_facts(draft)["budget_in_pdf"]
         return eic.eligibility(data, details["organisations"], letters,
                                eic.layout(json.loads(draft["extracted_json"]), data), budget)
 
@@ -600,7 +617,7 @@ class Casi:
         topic_id = self._context_or_404(proposal_id)["topic_id"]
         is_eic = eic_registry.is_eic(topic_id)
         if is_eic:
-            self.eic_details(proposal_id)  # the user's own tick; the request's confirm_public is not enough
+            self.eic_details(proposal_id)
             confirm_public = True
         report = report or self.run_compatibility(proposal_id)
         # The owner's decision for now: the user may override blocking structure items, and the run records it.

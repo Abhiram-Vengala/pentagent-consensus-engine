@@ -1,0 +1,77 @@
+{
+ "api/casi.py": {
+  "existed": true,
+  "installed": "161dd81a7d19fef8a5d99406f8496ae687f8099ea846359607525f0cc3561c7f",
+  "backup_sha256": "452e61bd3f7eaa6167e41a4ecb6fbf8e12ce28b943d908a6e92d6e1a10abe5b1"
+ },
+ "api/potential.py": {
+  "existed": false,
+  "installed": "896ac8f26e85335e82456abc76389a17f1cb3c0a0a9ad67d623639f5b8dc2699",
+  "backup_sha256": null
+ },
+ "api/programmes/eic.py": {
+  "existed": true,
+  "installed": "b71efc61bcaddbd298e70129bc8b1b46612f32f2778dd099dd6c9c89d183a226",
+  "backup_sha256": "86c0a3766990e15d79b224d8d1b71f37f6bd165d6aae308d9afff128a2121376"
+ },
+ "api/programmes/prefill.py": {
+  "existed": false,
+  "installed": "cf344e82ae833671f62be8f60d58d91e19b8b6e3b8a0165b9a93ada934617b72",
+  "backup_sha256": null
+ },
+ "api/routes_casi.py": {
+  "existed": true,
+  "installed": "a73f6abc2f8a25a38ce803c8d4ef89b8af7d256b82e6a7bca735fa1ddc4e043a",
+  "backup_sha256": "3a71613d52eb9244c57e35c5e7ad3fa0348d3aa221b4ea8b2220283fce9c8a5a"
+ },
+ "api/service.py": {
+  "existed": true,
+  "installed": "2af4584f8825ecb89865e1dcfaced2b9c4503cea6857ba47dc9c1ccb614f0151",
+  "backup_sha256": "e69a20405fbf93e76e3df1d0f013c59c5a5fdf6a3331fa69d5d1e2951cdb9a76"
+ },
+ "docs/CASI_APP.md": {
+  "existed": true,
+  "installed": "72f64b6d91c44927dce8f719fae4aedf2d359a2816632099a173224203d01bb3",
+  "backup_sha256": "14f68a2a87ca427ad3ddfeea8c759d4f8296d4839b80db7d1268659ba3cfd710"
+ },
+ "frontend/src/components/RequiredFiles.tsx": {
+  "existed": true,
+  "installed": "47422a4f01286d130825f32999159f5676cbb6ac8716003579f803dd80f771cf",
+  "backup_sha256": "d1d89f37bf1ff17a5de6b0fee2ad72ab17482d98cc68d04305c3cbaabcf34ed3"
+ },
+ "frontend/src/components/ResultSummary.tsx": {
+  "existed": true,
+  "installed": "c6921228e527a3230d51db557511183d7b437f3f320fb5df95b62fabb2203d34",
+  "backup_sha256": "5bfc856009c4f813bd71aabbe93aeb4704e9b99a9de7c935cd46683f62476115"
+ },
+ "frontend/src/screens/CallScreen.tsx": {
+  "existed": true,
+  "installed": "1f2aa8908c295af9779e94f79c65eb6bd70dd2e76528ec482137b939931c6c3c",
+  "backup_sha256": "f94e1276e409e81ee6568abe18f4193529a98edc958c3b7b44c59b1c3cbba954"
+ },
+ "frontend/src/styles.css": {
+  "existed": true,
+  "installed": "c1c4a784dfc508c4c23bd8fd14e77ef0cfb0a88c9771b38561cee8be73dcae0c",
+  "backup_sha256": "3a633f456301bb11cda9cf775d6491ed4bc0860619aa7037d04f32c96ff0930e"
+ },
+ "frontend/src/types.ts": {
+  "existed": true,
+  "installed": "8ff59422d9cc311f9bc1788c2a62dc2bb3c1e74e0cefbed2a0f97e0161d81361",
+  "backup_sha256": "b9f6f075c4e09b4eaf490c848243d5077f983c9631f0b0649a5c186b9d8478fc"
+ },
+ "prompts/chair_potential_v1.0.md": {
+  "existed": false,
+  "installed": "134748c7caf753a84c9d80ef58c2ed6f83b000f4cc143f397860a992217aab08",
+  "backup_sha256": null
+ },
+ "tests/test_eic_api.py": {
+  "existed": true,
+  "installed": "0bc0820357b851c8a80b0d3561bcad38c0c4d1a35415443e30b6982af711d8a6",
+  "backup_sha256": "8dbd06bcc0152c5504320718383fd224388e6fee5e9a34acac0055f7f3dcd697"
+ },
+ "tests/test_portal_pdf.py": {
+  "existed": false,
+  "installed": "18d1e6def485801caca4430548499ade8f8702737051301bebb6ffc3b3d688d8",
+  "backup_sha256": null
+ }
+}

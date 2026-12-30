@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import profiles as profile_registry
+from . import potential, profiles as profile_registry
 from .programmes import eic
 from .programmes import registry as eic_registry
 from . import db, engine, results
@@ -411,6 +411,9 @@ class Service:
 
     def _store_result(self, run_id: str, run_dir: Path, protocol) -> None:
         consensus = results.read_json(run_dir / "consensus" / "consensus.json")
+        chair_estimate = potential.take(consensus)  # also keeps that line out of what people read
+        if chair_estimate:
+            consensus["potential_estimate"] = chair_estimate
         framework = engine.framework_summary(protocol)
         evaluations = results.final_evaluations(run_dir)
         total = results.totals(consensus, framework, evaluations)
@@ -507,6 +510,15 @@ class Service:
             view["final_recommendation"] = reported["outcome"]
             view["indicative"] = {"total_median": reported["total"], "total_mean": reported["total"],
                                   "threshold": None}
+            current = {c["axis_id"]: c["score"] for c in reported["criteria"]}
+            total, weights = reported["total"], {c["axis_id"]: c["weight"] for c in reported["criteria"]}
+        else:
+            current = {c["axis_id"]: c["median"] for c in view["criteria"] if c["median"] is not None}
+            total = view["indicative"]["total_median"]
+            summed = "sum" in str(framework.get("aggregation") or "").lower()
+            weights = {axis: 1.0 if summed else 1.0 / len(current) for axis in current}
+        view["potential"] = potential.estimate(consensus.get("potential_estimate") or {}, current, total,
+                                               framework["scale"], weights) if run["status"] == "VALID" else None
         return {**self._header(run), "framework": framework, **view,
                 "cost": profile_registry.run_cost(Path(run["run_dir"])),
                 "traceability": self._traceability(engine.to_plain(protocol))}
@@ -531,6 +543,7 @@ class Service:
         if not path.exists():
             raise ApiError(404, "no_report", "This run has no report.")
         page = path.read_text(encoding="utf-8")
+        page = potential.strip_report(page)
         note = self._header(run)["structure_note"]
         if note:  # added when shown; the sealed file on disk is not changed
             page = re.sub(r"<body[^>]*>", lambda m: f"{m.group(0)}<p><strong>{note}</strong></p>", page, count=1)
