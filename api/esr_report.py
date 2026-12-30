@@ -12,6 +12,7 @@ and its first page says that it is not an official evaluation result.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import html
 import io
@@ -48,6 +49,7 @@ STATUS_WORDS = {
     "auto_extracted": "read automatically from the official documents; not yet checked by a person",
     "verified": "checked by a person against the official documents",
     "fallback_default": "a hand-written default, not taken from this call's official documents",
+    "transcribed": "copied from the official work programme and checked by code; not reviewed by a person",
 }
 STAGE_WORDS = {"full": "Full application", "stage1": "First stage of a two-stage call"}
 NOT_ASSESSED = (
@@ -184,6 +186,36 @@ def _dicts(value: Any) -> list[dict]:
 # ---- the report model -----------------------------------------------------------------------------
 
 
+def _present_eic(result: dict) -> dict:
+    """A copy of an EIC result in which the figures are the official ones: each criterion is the average or the
+    median of the evaluators, as that year's Work Programme says, and every total is weighted. The stored record is not changed."""
+    reported = result.get("programme_result")
+    if not reported or not reported.get("valid"):
+        return result
+    out = copy.deepcopy(result)
+    official = {c["axis_id"]: c for c in reported["criteria"]}
+    for c in out.get("criteria") or []:
+        c["median"] = official[c["axis_id"]]["score"]
+    consensus = out.get("consensus") or {}
+    for axis, entry in (consensus.get("thresholds") or {}).items():
+        if axis in official and isinstance(entry, dict):
+            entry["median_meets"] = official[axis]["meets"]
+    totals = {row["evaluator_id"]: round(sum(official[a]["weight"] * v for a, v in row["scores"].items()), 4)
+              for row in reported["evaluator_scores"]}
+    for e in out.get("evaluators") or []:
+        e["overall_score"] = totals.get(e["id"])
+    if isinstance(consensus.get("overall"), dict) and totals:
+        consensus["overall"].update(minimum=min(totals.values()), maximum=max(totals.values()))
+    out["measure"], out["weighted"] = reported.get("measure", "average"), True
+    return out
+
+
+def _total_line(result: dict, total: Any, overall_threshold: Any) -> str:
+    if result.get("weighted"):
+        return f"Weighted total score: {num(total, 2)} of 5 (no overall threshold; each criterion has its own)"
+    return f"Total score: {num(total, 2)} (Threshold: {num(overall_threshold)})"
+
+
 def build_audit_model(data: dict) -> dict:
     """The detailed record (one block per criterion with every reviewer's comment). data: {result, protocol, package, opportunity, framework_record, stage, record, generated}.
 
@@ -252,14 +284,17 @@ def build_audit_model(data: dict) -> dict:
     total, overall_threshold = indicative.get("total_median"), indicative.get("threshold")
     below = [c["name"] for c in criteria if isinstance(thresholds.get(c["axis_id"]), dict)
              and thresholds[c["axis_id"]].get("median_meets") is False]
-    block = [{"t": "score", "text": f"Total score: {num(total, 2)} (Threshold: {num(overall_threshold)})"},
-             {"t": "comment", "text": "Median of the five reviewers' totals"
-              + (f"; the mean is {num(indicative.get('total_mean'), 2)}." if indicative.get("total_mean") is not None
-                 else ".")}]
+    measure = result.get("measure") or "median"
+    block = [{"t": "score", "text": _total_line(result, total, overall_threshold)},
+             {"t": "comment", "text": (
+                 f"Weighted sum of each criterion's {measure} over the five reviewers." if result.get("weighted")
+                 else "Median of the five reviewers' totals"
+                 + (f"; the mean is {num(indicative.get('total_mean'), 2)}." if indicative.get("total_mean") is not None
+                    else "."))}]
     if thresholds:
         block.append({"t": "comment", "text": (
-            "By median score, criteria below their threshold: " + ", ".join(below) + "." if below
-            else "By median score, no criterion is below its threshold.")})
+            f"By {measure} score, criteria below their threshold: " + ", ".join(below) + "." if below
+            else f"By {measure} score, no criterion is below its threshold.")})
     if result.get("final_recommendation"):
         block.append({"t": "comment", "text": f"Outcome category (indicative): {one_line(result['final_recommendation'])}."})
     if result.get("structure_note"):
@@ -297,7 +332,9 @@ def build_audit_model(data: dict) -> dict:
         if known:
             listing = ", ".join(f"{k} {num(v, 1)}" for k, v in sorted(known.items()))
             low, high = min(known.values()), max(known.values())
-            line = f"Scores given: {listing}. Median {num(c.get('median'), 2)}, mean {num(c.get('mean'), 2)}."
+            line = (f"Scores given: {listing}. {result['measure'].title()} {num(c.get('median'), 2)}."
+                    if result.get("weighted") else
+                    f"Scores given: {listing}. Median {num(c.get('median'), 2)}, mean {num(c.get('mean'), 2)}.")
             comments.append(line)
             entry = thresholds.get(cid) if isinstance(thresholds.get(cid), dict) else {}
             if low != high:
@@ -309,7 +346,7 @@ def build_audit_model(data: dict) -> dict:
             else:
                 comments.append("All reviewers gave the same score.")
             if entry.get("median_meets") is False:
-                comments.append("The median score is below the threshold.")
+                comments.append(f"The {result.get('measure') or 'median'} score is below the threshold.")
 
         reviewer_pairs = []
         for e in evaluators:
@@ -384,7 +421,7 @@ def build_audit_model(data: dict) -> dict:
         row.append(num(e.get("overall_score"), 1))
         rows.append(row)
     if rows:
-        rows.append(["Median"] + [num(c.get("median"), 2) for c in criteria] + [num(total, 2)])
+        rows.append([(result.get("measure") or "median").title()] + [num(c.get("median"), 2) for c in criteria] + [num(total, 2)])
         cons += [{"t": "sub", "text": "The five reviewers' scores"}, {"t": "table", "head": head, "rows": rows}]
     overall = consensus.get("overall") if isinstance(consensus.get("overall"), dict) else {}
     confidence = one_line(result.get("confidence"))
@@ -599,7 +636,7 @@ def build_model(data: dict) -> dict:
     agreement = one_line(consensus.get("pci_rating"))
     label = one_line(overall.get("dci_label"))
     recommendation = one_line(result.get("final_recommendation") or chair.get("final_recommendation"))
-    head = [{"t": "score", "text": f"Total score: {num(total, 2)} (Threshold: {num(overall_threshold)})"}]
+    head = [{"t": "score", "text": _total_line(result, total, overall_threshold)}]
     rows = [("Outcome category (indicative)", recommendation or NOT_FOUND),
             ("Criteria below their threshold", ", ".join(below) if below else ("none" if thresholds else NOT_FOUND)),
             ("Confidence in this result", confidence or NOT_FOUND),
@@ -631,9 +668,10 @@ def build_model(data: dict) -> dict:
             word = _agreement_word(cid, name, chair, c)
             line = (f"Reviewer agreement: {word}. " if word else "") + (
                 f"Scores from {num(min(known.values()), 1)} to {num(max(known.values()), 1)} "
-                f"(median {num(c.get('median'), 2)}, mean {num(c.get('mean'), 2)})")
+                + (f"({result['measure']} {num(c.get('median'), 2)})" if result.get("weighted")
+                   else f"(median {num(c.get('median'), 2)}, mean {num(c.get('mean'), 2)})"))
             if entry.get("median_meets") is False:
-                line += "; the median is below the threshold"
+                line += f"; the {result.get('measure') or 'median'} is below the threshold"
             blocks.append({"t": "para", "text": line + "."})
         mine = keep[index]
         note = _disagreement_note(cid, known, entry, chair, scale_max) if known else ""
@@ -953,7 +991,7 @@ def assemble(service, run_id: str) -> dict:
     run = service.run_row(run_id)
     if run["status"] != "VALID":
         raise _unavailable(run)
-    result = service.run_result(run_id)
+    result = _present_eic(service.run_result(run_id))
     run_dir = Path(run["run_dir"])
     protocol = engine._read_inputs_file(run_dir, "protocol") or {}
     package = engine._read_inputs_file(run_dir, "package") or {}

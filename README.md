@@ -12,6 +12,9 @@ No UI, no Horizon Europe logic (those are Phases 2-3). See the project docs for 
     python -m pentagent verify runs/<run_id>      # tamper check
     python -m pentagent replay runs/<run_id>      # re-run from stored responses, 0 API calls
 
+## Funding programmes (CASI web app)
+Horizon Europe, plus EIC Pathfinder Open 2025, 2026 and the first stage of 2027. See `docs/CASI_APP.md`.
+
 ## Profiles
 - `profiles/fake.yaml`      deterministic fake providers (tests, daily development)
 - `profiles/dev-free.yaml`  free-tier slate (Gemini / Groq / Mistral / OpenRouter). Needs keys in `.env`

@@ -166,3 +166,44 @@ your computer and are not committed by git.
 - Call-specific rules (for example award exceptions) are shown, not applied.
 - Part A, administrative eligibility, supporting annexes and the "Improve" step are not included.
 - Accuracy compared with human evaluators has not been measured.
+
+## EIC Pathfinder Open: 2025, 2026 and the first stage of 2027
+
+| Call | Proposal | Criteria: pass mark, weight | Pages | Reviewers combined by | Extra documents |
+|---|---|---|---|---|---|
+| `HORIZON-EIC-2025-PATHFINDEROPEN-01` | full, sections 1-3 | Excellence 4, 60%; Impact 3.5, 20%; Implementation 3, 20% | 20 | median | none |
+| `HORIZON-EIC-2026-PATHFINDEROPEN-01` | full, sections 1-3 | Excellence 4, 50%; Impact 3.5, 30%; Implementation 3, 20% | 22 | average | detailed budget table |
+| `HORIZON-EIC-2027-PATHFINDEROPEN-01` | stage 1, sections 1-2 | Excellence 4, 60%; Impact 4, 40% | 10 | average | letters of commitment |
+
+Every other identifier starting with `HORIZON-EIC` is refused; none is scored with Horizon rules. The 2025 and
+2026 IDs are also recognised without the final `-01`.
+
+**Screens.** The upload screen is unchanged. After the call is identified, the confirmation screen also asks
+for the number of organisations, the call's extra documents and a tick saying the text is public or test text.
+The Part B must be a PDF.
+
+**Rules.** `data/programmes/eic/pathfinder-open-*.yaml` holds each call's criteria, pass marks, weights, page
+limit, minimum consortium and deadline, with a page and quotation from that year's Work Programme. They were
+checked against **text copies**. Check them against an official PDF with:
+
+    python -m api.programmes.check path\to\EIC-Work-Programme-2026.pdf 2026
+
+(leave out the year for 2027). Changes to a Work Programme are not detected automatically.
+
+**Score.** Five evaluators score each criterion. Code combines the five (table above) and takes the weighted
+sum. Each pass mark applies to that criterion's own figure. The Chair deliberates and writes; it gives no
+number and does not decide the outcome. The real process also has an evaluation committee that can change the
+score; this app does not imitate it. The 0-5 anchor wording in the prompts is Pentagent's own. Half-point steps
+are stated by the Work Programme for 2027 only; for 2025 and 2026 they are this app's choice.
+
+**Eligibility.** Letters and budget tables are counted, never read and never sent to a model. A missing document
+does not stop the run; the result says so. A full set never means "eligible". Countries are not checked. The
+page limit is measured from the Excellence heading to the end of the last limited section; a heading such as
+"Annex" or "4. Ethics" ends section 3. Pages over the limit are not assessed. If the headings are not found, the
+result says the limit was not checked. The 2025 and 2026 deadlines have passed, so those results are practice.
+
+**Not available.** The official Part B templates, the 2027 second stage, other EIC schemes, the
+section-by-section improve screen for EIC runs.
+
+**Confidential material.** Do not upload confidential applications, financial files or IP files. Files are
+stored unencrypted on this computer, and the proposal text goes to development model services that may keep it.

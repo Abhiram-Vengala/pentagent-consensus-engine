@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .. import db, sources
+from ..programmes import registry as eic_registry
 from ..errors import ApiError
 from ..net import SourceError
 from ..pdftext import strip_furniture
@@ -46,9 +47,12 @@ class Opportunities:
                 item = Opportunity.model_validate_json(path.read_text(encoding="utf-8"))
                 item.source = f"Saved snapshot from {item.fetched_at[:10]} ({item.source})"
                 known[item.topic_id] = item
-        return [known[k].with_status() for k in sorted(known)]
+        # an EIC record stored by an earlier version may carry a Horizon action type: never serve it
+        return [known[k].with_status() for k in sorted(known) if not eic_registry.is_eic(k)]
 
     def get(self, topic_id: str) -> Opportunity:
+        if eic_registry.is_eic(topic_id):
+            return eic_registry.opportunity(topic_id)
         key = match_key(topic_id)
         for item in self.all():
             if match_key(item.topic_id) == key:
@@ -101,6 +105,10 @@ class Opportunities:
         parsed = parse_input(text)
         if not parsed:
             raise ApiError(400, "not_found", "That is not a topic ID, call ID or Funding & Tenders Portal link.")
+        if eic_registry.is_eic(parsed.identifier):
+            found = eic_registry.opportunity(parsed.identifier)  # refuses every other EIC call
+            return {"kind": "topic", "identifier": parsed.identifier, "notes": [], "source": found.source,
+                    "fetched_at": found.fetched_at, "opportunity": found.model_dump()}
         keys = {match_key(v) for v in parsed.variants}
         notes: list[str] = []
 

@@ -75,6 +75,12 @@ class MappingsIn(BaseModel):
     mappings: list[MappingIn]
 
 
+class EicDetailsIn(BaseModel):
+    organisations: int
+    public_text_confirmed: bool = False
+    letter_ids: list[str] = []
+
+
 class CheckOptionsIn(BaseModel):
     semantic_profile: str = ""  # only used when CASI_SEMANTIC_MATCH=1
     confirm_public: bool = False
@@ -224,6 +230,12 @@ def documents(proposal_id: str, request: Request):
 @router.post("/proposals/{proposal_id}/documents", status_code=201)
 def add_document(proposal_id: str, request: Request, role: str = Form(...), file: UploadFile = File(...)):
     return casi(request).add_document(proposal_id, role, file.filename or "", read_upload(file))
+
+
+@router.post("/proposals/{proposal_id}/eic")
+def eic_details(proposal_id: str, body: EicDetailsIn, request: Request):
+    return casi(request).set_eic_details(proposal_id, body.organisations, body.public_text_confirmed,
+                                         body.letter_ids)
 
 
 @router.delete("/documents/{document_id}")

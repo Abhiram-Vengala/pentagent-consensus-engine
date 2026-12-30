@@ -154,6 +154,17 @@ export interface RunResult extends RunHeader {
   criteria: ResultCriterion[];
   evaluators: ResultEvaluator[];
   traceability: Traceability | null;
+  /** Present when a programme computes its own result (EIC). It replaces the generic verdict. */
+  programme_result?: ProgrammeResult | null;
+}
+export interface ProgrammeResult {
+  valid: boolean;
+  total: number | null;
+  total_max: number;
+  meets_thresholds: boolean | null;
+  below: string[];
+  criteria: { axis_id: string; name: string; score: number; threshold: number; weight: number; meets: boolean }[];
+  eligibility: { line: string; problem: boolean } | null;
 }
 export interface Traceability {
   status: string;
@@ -269,6 +280,8 @@ export interface FrameworkRecord {
   action_type: string;
   stage: string;
   period: string;
+  /** EIC only: what the call asks for besides the proposal. */
+  needs?: { letters: boolean; budget_table: boolean };
   criteria: {
     id: string; name: string; threshold: number | null; weight: number;
     aspects: string[]; aspect_pages: number[];
@@ -286,7 +299,7 @@ export interface FrameworkRecord {
 export interface DocumentInfo {
   id: string;
   version_no: number;
-  role: "draft" | "template";
+  role: "draft" | "template" | "commitment_letter";
   filename: string;
   sha256: string;
   size: number;

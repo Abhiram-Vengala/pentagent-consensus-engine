@@ -5,6 +5,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from ..errors import ApiError
+from ..programmes import registry as eic_registry
 from . import render, store, suggest
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -22,7 +24,13 @@ class SuggestIn(BaseModel):
 
 def register(app: FastAPI) -> None:
     def service(request: Request):
-        return request.app.state.service
+        found = request.app.state.service
+        run_id = request.path_params.get("run_id")
+        if run_id and found.casi:
+            context = found.casi.context(found.run_row(run_id)["proposal_id"])
+            if context and eic_registry.is_eic(context["topic_id"]):
+                raise ApiError(409, "unsupported_call", "The improve step is not available for EIC proposals yet.")
+        return found
 
     @app.get("/api/runs/{run_id}/improve")
     def improve(run_id: str, request: Request):

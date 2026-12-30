@@ -61,6 +61,8 @@ def to_opportunity(result: dict) -> Opportunity | None:
     ident = _first(meta, "identifier", "topicIdentifier").upper()
     if not ident:
         return None
+    if ident.startswith("HORIZON-EIC"):
+        return None  # EIC calls come only from api/programmes, never from a portal record with an action type
     description = _first(meta, "descriptionByte", "description")
     conditions = _plain(_first(meta, "topicConditions"))
     links = re.findall(r"""href\s*=\s*["'](https://[^"']+)["']""",

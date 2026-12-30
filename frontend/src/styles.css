@@ -483,3 +483,9 @@ button.link, .tile { background: none; border-color: transparent; color: var(--a
 .button.reasons { padding: 12px 34px; font-size: 16px; }
 .card.upgrade { border-top: 4px solid var(--ink); padding: 26px 24px; margin: 8px 0; }
 .upgrade h1 { display: block; margin-bottom: 14px; }
+.extras { text-align: left; max-width: 480px; margin: 14px auto; }
+.extras .field { display: block; margin: 0 0 10px; }
+.extras .letters { margin: 8px 0; padding-left: 18px; overflow-wrap: anywhere; }
+.extras .tick { display: block; margin: 14px 0 0; }
+.summary-download { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 6px; }
+.upgrade .summary-download h2 { font-size: 18px; margin: 10px 0 4px; }

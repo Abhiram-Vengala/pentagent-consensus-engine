@@ -76,6 +76,14 @@ CREATE TABLE IF NOT EXISTS proposal_context (
     proposal_id TEXT PRIMARY KEY REFERENCES proposals(id), topic_id TEXT NOT NULL, stage TEXT NOT NULL,
     job_id TEXT, framework_id TEXT
 );
+-- EIC only: what the user told us about the consortium, and the code checks frozen for each run.
+CREATE TABLE IF NOT EXISTS eic_details (
+    proposal_id TEXT PRIMARY KEY REFERENCES proposals(id), organisations INTEGER NOT NULL,
+    public_confirmed INTEGER NOT NULL, letter_ids_json TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS eic_run_checks (
+    run_id TEXT PRIMARY KEY, checks_json TEXT NOT NULL, created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS documents (
     id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL REFERENCES proposals(id), version_no INTEGER NOT NULL,
     role TEXT NOT NULL, filename TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL, mime TEXT NOT NULL,

@@ -13,6 +13,8 @@ from .. import db, sources
 from ..errors import ApiError
 from ..net import SourceError
 from ..opportunities.model import Opportunity
+from ..programmes import eic
+from ..programmes import registry as eic_registry
 from . import annexes, builder, rules
 
 STEPS = ["FETCH_TOPIC", "FETCH_WORK_PROGRAMME", "FETCH_ANNEXES", "FETCH_TEMPLATE", "EXTRACT_FRAMEWORK"]
@@ -68,6 +70,8 @@ class Frameworks:
 
     def start(self, topic_id: str, stage: str | None, refresh: bool = False) -> dict:
         opportunity = self.opportunities.get(topic_id)
+        if eic_registry.is_eic(opportunity.topic_id):
+            return self._eic_job(opportunity, stage)
         stage = stage or ("stage1" if opportunity.two_stage else "full")
         if stage not in builder.STAGES:
             raise ApiError(400, "invalid_request", "stage must be 'full' or 'stage1'.")
@@ -165,6 +169,36 @@ class Frameworks:
             mark(current, "failed", type(exc).__name__, state="FAILED",
                  error=f"{current}: unexpected {type(exc).__name__}")
 
+    @staticmethod
+    def wrong_stage(data: dict) -> str:
+        if data["stage"] == "stage1":
+            return "The second stage (full proposal) is not supported yet."
+        return f"EIC Pathfinder Open {data['wp_year']} has a single full application, not a first stage."
+
+    def _eic_job(self, opportunity: Opportunity, stage: str | None) -> dict:
+        """EIC rules come from a reviewed file, so there is nothing to fetch or extract."""
+        data = eic_registry.rules(opportunity.topic_id)
+        stage = stage or data["stage"]
+        if stage != data["stage"]:
+            raise eic_registry.unsupported(opportunity.topic_id, self.wrong_stage(data))
+        framework = self.build_eic(data)
+        job_id = f"job_{uuid.uuid4().hex[:12]}"
+        steps = [{"name": "EXTRACT_FRAMEWORK", "state": "done", "message": "Reviewed EIC rules"}]
+        with db.connect(self.db_path) as con:
+            con.execute("INSERT INTO rules_jobs VALUES (?,?,?,?,?,?,?,?,?)",
+                        (job_id, opportunity.topic_id, stage, "READY", json.dumps(steps), None, framework["id"],
+                         "{}", db.now()))
+        return self.job(job_id)
+
+    def build_eic(self, data: dict) -> dict:
+        key, protocol, record = eic.framework(data, db.now())
+        with db.connect(self.db_path) as con:
+            existing = db.row(con, "SELECT id FROM frameworks WHERE key=?", (key,))
+        if existing:
+            return self.get(existing["id"])
+        load_protocol(protocol)
+        return self._store(key, protocol, record, "transcribed")
+
     def job(self, job_id: str) -> dict:
         with db.connect(self.db_path) as con:
             row = db.row(con, "SELECT * FROM rules_jobs WHERE id=?", (job_id,))
@@ -254,6 +288,8 @@ class Frameworks:
         record, protocol = found["record"], found["protocol"]
         if found["status"] == "fallback_default":
             raise ApiError(409, "not_editable", "The fallback default is not built from sources.")
+        if record.get("eic"):
+            raise ApiError(409, "not_editable", "EIC rules are changed only in the reviewed rules file.")
         entry = next((c for c in record["criteria"] if c["id"] == criterion), None)
         if not entry:
             raise ApiError(404, "not_found", "No such criterion.")

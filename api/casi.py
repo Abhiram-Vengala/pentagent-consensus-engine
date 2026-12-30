@@ -20,9 +20,13 @@ from .net import Fetcher, SourceError
 from .opportunities.identifiers import parse_input
 from .opportunities.model import Opportunity
 from .opportunities.service import Opportunities
+from .programmes import eic
+from .programmes import registry as eic_registry
 
 log = logging.getLogger("casi")
 ROLES = ("draft", "template")
+LETTER = "commitment_letter"  # EIC only; counted, never read and never sent to a model
+BUDGET = "budget_table"
 UPLOAD_SOURCES = ("general_annexes", "work_programme")
 # Below this share of the template's mandatory numbered sections found, the draft is shown as not looking
 # like the template. It changes only what the user is told, never what is blocked.
@@ -126,6 +130,13 @@ class Casi:
     def create_proposal(self, topic_id: str, title: str, stage: str, framework_id: str | None) -> dict:
         item = self.opportunities.get(topic_id)
         title = " ".join(title.split())[:200] or item.title or item.topic_id
+        if eic_registry.is_eic(item.topic_id):
+            data = eic_registry.rules(item.topic_id)
+            if stage != data["stage"]:
+                raise eic_registry.unsupported(item.topic_id, self.frameworks.wrong_stage(data))
+            framework_id = framework_id or self.frameworks.build_eic(data)["id"]
+        if framework_id:
+            self._same_programme(item.topic_id, self.frameworks.get(framework_id))
         protocol_id = self.frameworks.get(framework_id)["protocol_id"] if framework_id else ""
         proposal_id = db.new_id("prop")
         with db.connect(self.db_path) as con:
@@ -136,8 +147,9 @@ class Casi:
         return {"proposal_id": proposal_id}
 
     def set_framework(self, proposal_id: str, framework_id: str) -> dict:
-        self._context_or_404(proposal_id)
+        context = self._context_or_404(proposal_id)
         framework = self.frameworks.get(framework_id)
+        self._same_programme(context["topic_id"], framework)
         with db.connect(self.db_path) as con:
             con.execute("UPDATE proposal_context SET framework_id=? WHERE proposal_id=?",
                         (framework_id, proposal_id))
@@ -156,12 +168,27 @@ class Casi:
         framework = self.frameworks.get(context["framework_id"])
         if framework["status"] == "rejected":
             raise ApiError(409, "framework_rejected", "This framework was rejected by a reviewer.")
+        self._same_programme(context["topic_id"], framework)
         return framework
+
+    @staticmethod
+    def _same_programme(topic_id: str, framework: dict) -> None:
+        """EIC calls take only EIC rules, and EIC rules fit only the supported EIC call."""
+        eic_call, eic_rules = eic_registry.is_eic(topic_id), bool(framework["record"].get("eic"))
+        if eic_call != eic_rules or (eic_call and (not eic_registry.is_supported(topic_id) or framework[
+                "protocol_id"] != eic_registry.protocol_id(eic_registry.rules(topic_id)))):
+            raise eic_registry.unsupported(topic_id, "These scoring rules do not belong to this call.")
 
     def protocol_for(self, proposal_id: str):
         context = self._context_or_404(proposal_id)
         item = self.opportunities.get(context["topic_id"])
-        return load_protocol(evaluation.run_protocol(self._framework(context), item))
+        framework = self._framework(context)
+        if framework["record"].get("eic"):  # no topic text to add: the call has none
+            protocol = json.loads(json.dumps(framework["protocol"]))
+            protocol["provenance"].update(framework_id=framework["id"], topic_id=item.topic_id,
+                                          topic_sha256=item.content_sha256)
+            return load_protocol(protocol)
+        return load_protocol(evaluation.run_protocol(framework, item))
 
     # ---- documents ------------------------------------------------------------
 
@@ -187,12 +214,26 @@ class Casi:
 
     def add_document(self, proposal_id: str, role: str, filename: str, data: bytes) -> dict:
         context = self._context_or_404(proposal_id)
-        if role not in ROLES:
-            raise ApiError(400, "invalid_request", "role must be 'draft' or 'template'.")
+        is_eic = eic_registry.is_eic(context["topic_id"])
+        need = eic_registry.needs(eic_registry.rules(context["topic_id"])) if is_eic else {}
+        extra = [name for name, key in ((LETTER, "letters"), (BUDGET, "budget_table")) if need.get(key)]
+        if role not in (["draft", *extra] if is_eic else ROLES):
+            raise ApiError(400, "invalid_request",
+                           "role must be " + " or ".join(f"'{r}'" for r in ["draft", *extra]) + "." if is_eic
+                           else "role must be 'draft' or 'template'.")
+        if role == BUDGET:
+            return self._add_attachment(proposal_id, BUDGET, filename, data, upload.sniff_table(data, filename))
         kind = upload.sniff(data, filename)
+        if role == LETTER:
+            if kind == "txt":
+                raise ApiError(400, "wrong_type", "Upload each letter as a PDF or Word file.")
+            return self._add_attachment(proposal_id, LETTER, filename, data, kind)
+        if is_eic and kind != "pdf":
+            raise ApiError(400, "wrong_type", "Upload your Part B as a PDF. EIC page limits cannot be "
+                                              "checked in other formats.")
         sha, path = upload.store(self.data_dir / "uploads" / proposal_id / role, data, filename)
         if role == "draft":
-            template = self._template_source(context, download=False, quiet=True)
+            template = None if is_eic else self._template_source(context, download=False, quiet=True)
             if template and template["sha256"] == sha:
                 raise ApiError(400, "template_as_draft", "This is the empty template, not your draft.")
         elif kind == "txt" and not filename.lower().endswith((".txt", ".md")):
@@ -223,6 +264,101 @@ class Casi:
                          upload.MIME[kind], str(path), status, json.dumps(warnings),
                          json.dumps(extracted, ensure_ascii=False) if extracted else None, db.now()))
         return self._document_view(self._document(document_id))
+
+    def _add_attachment(self, proposal_id: str, role: str, filename: str, data: bytes, kind: str) -> dict:
+        """A letter or a budget table: stored so it can be counted. No text is extracted: signed letters are
+        often scans, and neither has a place in a model request."""
+        sha, path = upload.store(self.data_dir / "uploads" / proposal_id / role, data, filename)
+        document_id = db.new_id("doc")
+        with db.connect(self.db_path) as con:
+            number = db.row(con, "SELECT COUNT(*) AS n FROM documents WHERE proposal_id=? AND role=?",
+                            (proposal_id, role))["n"] + 1
+            con.execute("INSERT INTO documents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (document_id, proposal_id, number, role, upload.safe_name(filename), sha, len(data),
+                         upload.MIME[kind], str(path), "READY", "[]", None, db.now()))
+        return self._document_view(self._document(document_id))
+
+    # ---- EIC ------------------------------------------------------------------
+
+    def _eic_context(self, proposal_id: str) -> dict:
+        context = self._context_or_404(proposal_id)
+        if not eic_registry.is_eic(context["topic_id"]):
+            raise ApiError(409, "not_eic", "This applies to EIC proposals only.")
+        return context
+
+    def set_eic_details(self, proposal_id: str, organisations: int, public_confirmed: bool,
+                        letter_ids: list[str]) -> dict:
+        self._eic_context(proposal_id)
+        if not 1 <= organisations <= 200:
+            raise ApiError(400, "invalid_request", "Enter the number of organisations, from 1 to 200.")
+        if not public_confirmed:
+            raise ApiError(409, "confirm_public_required",
+                           "Confirm that the text is public or test text. Development models may keep it.")
+        own = {d["id"] for d in self.documents(proposal_id) if d["role"] == LETTER}
+        if set(letter_ids) - own:
+            raise ApiError(400, "invalid_request", "A letter does not belong to this application.")
+        with db.connect(self.db_path) as con:
+            con.execute("INSERT OR REPLACE INTO eic_details VALUES (?,?,?,?,?)",
+                        (proposal_id, organisations, 1, json.dumps(letter_ids), db.now()))
+        letters = self._letter_count(proposal_id, letter_ids)
+        return {"organisations": organisations, "letters": letters,
+                "letters_missing": max(organisations - letters, 0)}
+
+    def _letter_count(self, proposal_id: str, letter_ids: list[str]) -> int:
+        """Different files only: the same letter uploaded twice counts once."""
+        return len({d["sha256"] for d in self.documents(proposal_id)
+                    if d["role"] == LETTER and d["id"] in set(letter_ids)})
+
+    def eic_details(self, proposal_id: str) -> dict:
+        """The stored answers. Raises when the user has not confirmed the text is public or test text."""
+        found = self._one("SELECT * FROM eic_details WHERE proposal_id=?", (proposal_id,))
+        if not found or not found["public_confirmed"]:
+            raise ApiError(409, "confirm_public_required",
+                           "Confirm that the text is public or test text before it is assessed.")
+        return found
+
+    def eic_checks(self, proposal_id: str, version_id: str) -> dict:
+        details = self.eic_details(proposal_id)
+        link = self._one("SELECT draft_id FROM version_links WHERE version_id=?", (version_id,))
+        draft = self._document(link["draft_id"]) if link else self._latest_draft(proposal_id)
+        letters = self._letter_count(proposal_id, json.loads(details["letter_ids_json"]))
+        data = eic_registry.rules(self._context_or_404(proposal_id)["topic_id"])
+        budget = any(d["role"] == BUDGET for d in self.documents(proposal_id))
+        return eic.eligibility(data, details["organisations"], letters,
+                               eic.layout(json.loads(draft["extracted_json"]), data), budget)
+
+    def _eic_report(self, proposal_id: str, context: dict) -> dict:
+        """In place of the Horizon template comparison: find the two sections and the page span."""
+        framework = self._framework(context)
+        draft = self._latest_draft(proposal_id)
+        if not draft["extracted_json"]:
+            raise ApiError(409, "draft_unreadable", "Your Part B could not be read. Upload it again as a PDF.")
+        rules = eic_registry.rules(context["topic_id"])
+        sections, found = eic.build_sections(json.loads(draft["extracted_json"]), rules)
+        data = eic.package_data(rules, proposal_id, self._title(proposal_id), draft, framework["id"], sections)
+        info = {"sections": len(sections), "omitted_empty": [], "est_tokens": 0, "injection_hits": [],
+                "problems": []}
+        if sections:
+            checked = engine.check_package(engine.make_package(data))
+            info.update(est_tokens=checked.get("est_tokens", 0),
+                        injection_hits=checked.get("injection_hits", []), problems=checked.get("problems", []))
+        report = {"id": db.new_id("rep"), "status": "passed",
+                  "counts": {"passed": 0, "needs_review": 0, "action_required": 0}, "sections": [],
+                  "criteria": [], "issues": [], "passed": [], "template_tables": [], "settings": {},
+                  "disclaimer": "EIC: only the section headings and the page span are checked.",
+                  "semantic": {"enabled": False, "status": "off", "suggestions": []},
+                  "eic": {k: found[k] for k in ("section_pages", "total_pages", "cut_after_page", "limit")},
+                  "package": info, "draft_id": draft["id"], "draft_filename": draft["filename"],
+                  "draft_version": draft["version_no"], "template_sha256": eic_registry.rules_sha256(rules),
+                  "framework_id": framework["id"], "created_at": db.now()}
+        with db.connect(self.db_path) as con:
+            con.execute("INSERT INTO compat_reports VALUES (?,?,?,?,?,?,?)",
+                        (report["id"], proposal_id, draft["id"], report["template_sha256"], framework["id"],
+                         json.dumps(report, ensure_ascii=False), report["created_at"]))
+        return report
+
+    def _title(self, proposal_id: str) -> str:
+        return self._one("SELECT title FROM proposals WHERE id=?", (proposal_id,))["title"]
 
     def delete_document(self, document_id: str) -> dict:
         row = self._document(document_id)
@@ -273,6 +409,8 @@ class Casi:
         return self._templates[sha]
 
     def template_state(self, context: dict) -> dict:
+        if eic_registry.is_eic(context["topic_id"]):
+            return {"available": False, "download_url": "", "error": eic_registry.rules(context["topic_id"])["template"]}
         item = self.opportunities.get(context["topic_id"])
         url = self.frameworks.template_url(item, context["stage"])
         source = self._template_source(context, download=False, quiet=True)
@@ -290,6 +428,8 @@ class Casi:
 
     def fetch_template(self, proposal_id: str) -> dict:
         context = self._context_or_404(proposal_id)
+        if eic_registry.is_eic(context["topic_id"]):
+            return self.template_state(context)
         self._template_source(context, download=True)
         return self.template_state(context)
 
@@ -386,6 +526,8 @@ class Casi:
     def run_compatibility(self, proposal_id: str, semantic_profile: str = "",
                           confirm_public: bool = False) -> dict:
         context = self._context_or_404(proposal_id)
+        if eic_registry.is_eic(context["topic_id"]):
+            return self._eic_report(proposal_id, context)  # no template and no model-based matching
         framework = self._framework(context)
         draft = self._latest_draft(proposal_id)
         source = self._template_source(context, download=True)
@@ -455,6 +597,11 @@ class Casi:
         if not profile_registry.known(profile):
             raise ApiError(400, "unknown_profile",
                            f"profile must be one of: {', '.join(engine.profile_names())}.")
+        topic_id = self._context_or_404(proposal_id)["topic_id"]
+        is_eic = eic_registry.is_eic(topic_id)
+        if is_eic:
+            self.eic_details(proposal_id)  # the user's own tick; the request's confirm_public is not enough
+            confirm_public = True
         report = report or self.run_compatibility(proposal_id)
         # The owner's decision for now: the user may override blocking structure items, and the run records it.
         # To block again, remove "and not proceed_anyway".
@@ -475,9 +622,14 @@ class Casi:
         self.runner._build_profile(profile, scenario, framework["protocol_id"])  # fails early: missing key
         draft = self._document(report["draft_id"])
         item = self.opportunities.get(context["topic_id"])
-        sections, _ = evaluation.build_sections(json.loads(draft["extracted_json"]), report["sections"])
-        package, _ = self.runner.checked_package(
-            self._package_data(proposal_id, draft, item, framework, sections))
+        if is_eic:
+            rules = eic_registry.rules(topic_id)
+            sections, _ = eic.build_sections(json.loads(draft["extracted_json"]), rules)
+            data = eic.package_data(rules, proposal_id, self._title(proposal_id), draft, framework["id"], sections)
+        else:
+            sections, _ = evaluation.build_sections(json.loads(draft["extracted_json"]), report["sections"])
+            data = self._package_data(proposal_id, draft, item, framework, sections)
+        package, _ = self.runner.checked_package(data)
         with db.connect(self.db_path) as con:
             latest = db.row(con, "SELECT * FROM proposal_versions WHERE proposal_id=? ORDER BY version DESC",
                             (proposal_id,))
@@ -523,4 +675,5 @@ def framework_view(framework: dict) -> dict:
     return {**{k: framework[k] for k in ("id", "status", "protocol_id", "protocol_sha256",
                                          "verified_by", "verified_at")},
             **{k: record[k] for k in ("action_type", "stage", "period", "criteria", "numbers", "scale",
-                                      "overall_threshold", "checks", "source", "extracted_at")}}
+                                      "overall_threshold", "checks", "source", "extracted_at")},
+            **({"needs": record["needs"]} if "needs" in record else {})}

@@ -1,0 +1,61 @@
+# EIC Pathfinder Open 2027, Stage 1 (short proposal). Every rule carries the page and words of the official
+# EIC Work Programme 2027 it comes from. Page numbers are the printed page numbers.
+# Change nothing here without re-reading the source and running:
+#     python -m api.programmes.check <the official Work Programme PDF>
+rules_version: "1.0"
+programme: Horizon Europe
+instrument: EIC
+scheme: pathfinder_open
+wp_year: 2027
+stage: stage1
+title: "EIC Pathfinder Open 2027: first stage (short proposal)"
+call_title: EIC Pathfinder Open
+topic_id: HORIZON-EIC-2027-PATHFINDEROPEN-01
+# NOT in the Work Programme. Forms reported by portal mirrors, accepted only so the call is recognised;
+# the user still confirms the call on screen.
+unverified_aliases:
+  - HORIZON-EIC-2027-PATHFINDEROPEN
+  - HORIZON-EIC-2027-PATHFINDEROPEN-TWO-STAGE
+deadline_date: "2027-02-25"
+deadline_utc: "2027-02-25T16:00:00Z"   # 17:00 Brussels (CET, UTC+1)
+source:
+  title: "European Innovation Council Work Programme 2027, C(2026)7629"
+  url: "https://eic.ec.europa.eu/document/download/ed9ab103-1ffb-4d5f-a6ad-168ac3b36900_en?filename=EIC-2027-Work-Programme.pdf"
+  checked_against: "Text copy of the official PDF, supplied by the project owner"
+  checked_copy_sha256: c7a3b32db160009cc6c752659efe48fae7d5aaeab5164d24fa496f952a889d4d
+  checked_on: "2026-12-29"
+template: "The Stage 1 Part B template was not available (it is inside the Portal submission system)."
+scale: {min: 0, max: 5, step: 0.5}
+overall_threshold: null                 # the Work Programme states none for Stage 1
+page_limit: 10
+minimum_organisations: 3
+rules:
+  topic_id: {page: 167, quote: "HORIZON-EIC-2027-PATHFINDEROPEN-01"}
+  deadline: {page: 30, quote: "the Stage 1 deadline, which is February 25, 2027, at 17h00 Brussels local time"}
+  page_limit: {page: 30, quote: "must consist of a maximum of 10 format A4 pages"}
+  excess_pages: {page: 170, quote: "excess pages will be automatically made invisible"}
+  letters: {page: 30, quote: "a letter of commitment from each organisation you plan to include in the consortium"}
+  letters_missing: {page: 30, quote: "will be considered incomplete and will therefore be ineligible"}
+  consortium: {page: 29, quote: "at least three legal entities, independent from each other"}
+  averaging: {page: 31, quote: "weighted sum of the two average scores from the two award criteria"}
+  scale: {page: 31, quote: "evaluators can make use of half points in their scoring"}
+criteria:
+  - id: excellence
+    name: Excellence
+    threshold: 4
+    weight: 0.6
+    page: 32
+    quote: "Excellence (Threshold: 4/5, weight 60%)"
+    aspects:
+      - "How convincing and well-defined are the vision of a radically new technology and the potential solutions it would enable in the long term?"
+      - "How novel and ambitious is the proposed science-towards-technology breakthrough with respect to the state-of-the-art and how feasible is it?"
+      - "To what extent are the proposed objectives specific and attainable? How relevant are they for achieving an experimental proof of concept or the validation in the lab of the technology to be developed?"
+  - id: impact
+    name: Impact
+    threshold: 4
+    weight: 0.4
+    page: 32
+    quote: "Impact (Threshold: 4/5, weight 40%"
+    aspects:
+      - "How significant, pressing, and critical is the global problem whose solution could be facilitated by the envisioned new technology?"
+      - "To what extent does the envisioned technology have the potential to provide the necessary building block(s) to contribute to the solution of the identified problem?"

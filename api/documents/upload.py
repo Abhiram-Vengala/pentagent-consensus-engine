@@ -12,7 +12,8 @@ from ..errors import ApiError
 MAX_UPLOAD = 25 * 1024 * 1024
 MAX_UNZIPPED = 200 * 1024 * 1024
 MIME = {"pdf": "application/pdf", "txt": "text/plain",
-        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 
 
 def safe_name(name: str) -> str:
@@ -47,6 +48,21 @@ def sniff(data: bytes, filename: str) -> str:
         except UnicodeDecodeError:
             pass
     raise ApiError(400, "wrong_type", "Upload a .docx or .pdf file.")
+
+
+def sniff_table(data: bytes, filename: str) -> str:
+    """For a budget table only: Excel as well as PDF or Word. The file is stored, never read."""
+    if data[:4] == b"PK\x03\x04" and len(data) <= MAX_UPLOAD:
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                if "xl/workbook.xml" in archive.namelist():
+                    return "xlsx"
+        except zipfile.BadZipFile:
+            pass
+    kind = sniff(data, filename)
+    if kind == "txt":
+        raise ApiError(400, "wrong_type", "Upload the budget table as an Excel, PDF or Word file.")
+    return kind
 
 
 def store(folder: Path, data: bytes, filename: str) -> tuple[str, Path]:

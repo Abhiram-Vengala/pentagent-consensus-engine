@@ -1,0 +1,75 @@
+# EIC Pathfinder Open 2025 (full proposal, one stage). Every rule carries the page and words of the official
+# EIC Work Programme 2025 it comes from. Page numbers are the printed page numbers.
+# Change nothing here without re-reading the source and running:
+#     python -m api.programmes.check <the official Work Programme PDF> 2025
+rules_version: "1.0"
+programme: Horizon Europe
+instrument: EIC
+scheme: pathfinder_open
+wp_year: 2025
+stage: full
+title: "EIC Pathfinder Open 2025: full proposal"
+call_title: EIC Pathfinder Open
+topic_id: HORIZON-EIC-2025-PATHFINDEROPEN-01
+# NOT in the Work Programme. A shorter form seen in proposals, accepted only so the call is recognised;
+# the user still confirms the call on screen.
+unverified_aliases:
+  - HORIZON-EIC-2025-PATHFINDEROPEN
+deadline_date: "2025-05-21"
+deadline_utc: "2025-05-21T15:00:00Z"   # 17:00 Brussels (CEST, UTC+2)
+source:
+  title: "European Innovation Council Work Programme 2025, C(2024)7451 amended by C(2025)4847"
+  url: "https://eic.ec.europa.eu/eic-2025-work-programme_en"
+  checked_against: "Text copy of the official PDF, supplied by the project owner"
+  checked_copy_sha256: 3369d2fdd0bda22c22fcc01b198b9f42fc4fdac7ed25b7f26a68370d390bdfcd
+  checked_on: "2026-12-30"
+template: "The 2025 Part B template was not checked (the official one is in the Portal submission system)."
+# The Work Programme states the maximum (5) and the thresholds. It does not state the score step for
+# Pathfinder Open 2025: half points are this tool's own choice.
+scale: {min: 0, max: 5, step: 0.5}
+overall_threshold: null                 # the Work Programme states none
+page_limit: 20
+minimum_organisations: 3
+aggregation: median
+letters_of_commitment: false            # not asked for by the Work Programme for this call
+budget_table_required: false
+rules:
+  topic_id: {page: 138, quote: "HORIZON-EIC-2025-PATHFINDEROPEN-01"}
+  deadline: {page: 25, quote: "The deadline for submitting your proposal is 21/05/2025 at 17h00 Brussels local time"}
+  page_limit: {page: 25, quote: "must consist of a maximum of 20 format A4 pages"}
+  excess_pages: {page: 140, quote: "Excess pages will be automatically made invisible"}
+  consortium: {page: 24, quote: "at least three legal entities, independent from each other"}
+  averaging: {page: 25, quote: "The score for each award criterion will be the median of the evaluators’ scores"}
+  weighting: {page: 25, quote: "weighted sum of the three median scores from the three award criteria"}
+criteria:
+  - id: excellence
+    name: Excellence
+    threshold: 4
+    weight: 0.6
+    page: 26
+    quote: "Excellence (Threshold: 4/5, weight 60%)"
+    aspects:
+      - "How convincing is the vision of a radically new technology and relevant potential solutions, towards which the project would contribute in the long term?"
+      - "How concrete, novel, and ambitious is the proposed science-towards-technology breakthrough with respect to the state-of-the-art? What advancement does it provide towards realising the envisioned technology?"
+      - "How concrete and plausible are the proposed objectives to reach the envisaged proof of principle? To what extent is the high-risk/high-gain research approach appropriate for achieving them? How sound is the proposed methodology, including the underlying concepts, models, assumptions, alternative directions and options, appropriate consideration of the gender dimension in research content, and the quality of open science practices?"
+      - "How relevant is the interdisciplinary approach from traditionally distant disciplines for achieving the proposed breakthrough?"
+  - id: impact
+    name: Impact
+    threshold: 3.5
+    weight: 0.2
+    page: 26
+    quote: "Impact (Threshold: 3.5/5, weight 20%"
+    aspects:
+      - "How significant are the potential transformative positive effects that the envisioned new technology would have to our economy, environment and society?"
+      - "To what extent does the envisioned new technology have potential for generating disruptive innovations in the future and for creating new markets? How adequate are the proposed measures for protection of results and any other exploitation measures to facilitate future translation of research results into innovations? How suitable are the proposed measures for involving and empowering key actors that have the potential to take the lead in translating research into innovations in the future?"
+      - "How suitable are the measures to maximise expected outcomes and impacts, including scientific publications, communication activities, for raising awareness about the project results’ potential to establish new markets and/or address global challenges?"
+  - id: implementation
+    name: Quality and efficiency of the implementation
+    threshold: 3
+    weight: 0.2
+    page: 27
+    quote: "Quality and efficiency of the implementation (Threshold 3/5, weight 20%)"
+    aspects:
+      - "How coherent and effective are the work plan (work packages, tasks, deliverables, milestones, timeline, etc.) and risk mitigation measures in order to achieve the project objectives?"
+      - "How appropriate and effective is the allocation of resources (comprising person-months and other cost items) to work packages and consortium members?"
+      - "To what extent do all the consortium members have the necessary capacity and high-quality expertise for performing the project tasks?"

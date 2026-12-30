@@ -19,6 +19,8 @@ def registry() -> dict:
 
 
 def period_of(identifier: str) -> str | None:
+    if re.match(r"HORIZON-?EIC(?![A-Z])", identifier or "", re.I):
+        return None  # the EIC has its own annual work programme; Horizon annexes and templates do not apply
     year = re.search(r"-(20\d\d)(?:-|$)", identifier)
     if not year:
         return None

@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import profiles as profile_registry
+from .programmes import eic
+from .programmes import registry as eic_registry
 from . import db, engine, results
 from .catalogue import Catalogue
 from .errors import ApiError, not_found
@@ -289,6 +291,13 @@ class Service:
         if scenario not in SCENARIOS:
             raise ApiError(400, "unknown_scenario", "scenario must be agree, disagree or omission.")
         version = self._version(version_id)
+        context = self._from_documents(version["proposal_id"])
+        eic_checks = None
+        if context and eic_registry.is_eic(context["topic_id"]):
+            # also covers re-runs and replays: the stored tick and the call checks apply to every run
+            eic_checks = self.casi.eic_checks(version["proposal_id"], version_id)
+            self.casi.protocol_for(version["proposal_id"])
+            confirm_public = True
         if override == SAME_AS_LAST:  # running the same text again keeps the note
             with self.connect() as con:
                 override = db.row(con, "SELECT o.action_required, o.needs_review FROM runs r LEFT JOIN "
@@ -308,7 +317,8 @@ class Service:
                 raise ApiError(409, "no_replay_source",
                                "No sealed run matches this exact text and framework. "
                                "Use Fake or Free live models.")
-            return self._queue_replay(version, Path(source["run_dir"]), "replay", override)
+            return self._keep_checks(self._queue_replay(version, Path(source["run_dir"]), "replay", override),
+                                     eic_checks)
         protocol = self.protocol_for(version["proposal_id"], version["protocol_id"])
         profile = self._build_profile(profile_name, scenario, version["protocol_id"])
         if profile_registry.needs_confirm_public(profile) and not confirm_public:
@@ -316,8 +326,17 @@ class Service:
                            "Development models may keep what you send. Confirm the text is synthetic "
                            "or already public.")
         package = self.build_package(json.loads(version["package_json"]))
-        return self._queue(version, package, protocol, profile, profile_name,
-                           seed=random.SystemRandom().randrange(1, 2**31), providers=None, override=override)
+        return self._keep_checks(
+            self._queue(version, package, protocol, profile, profile_name,
+                        seed=random.SystemRandom().randrange(1, 2**31), providers=None, override=override),
+            eic_checks)
+
+    def _keep_checks(self, started: dict, checks: dict | None) -> dict:
+        if checks:
+            with self.connect() as con:
+                con.execute("INSERT OR REPLACE INTO eic_run_checks VALUES (?,?,?)",
+                            (started["run_id"], json.dumps(checks), db.now()))
+        return started
 
     def _queue_replay(self, version: dict, source: Path, profile_name: str,
                       override: dict | None = None) -> dict:
@@ -397,13 +416,18 @@ class Service:
         total = results.totals(consensus, framework, evaluations)
         axes = {c["id"] for c in framework["criteria"]}
         status = "VALID" if consensus.get("status") == "VALID" else "INVALID"
+        recommendation = consensus.get("final_recommendation")
+        if eic.is_eic_protocol(framework["protocol_id"]):  # arithmetic in code, not the Chair's choice
+            reported = eic.report(engine.to_plain(protocol), evaluations, consensus, None)
+            total = {"total_median": reported["total"], "total_mean": reported["total"]}
+            recommendation = reported["outcome"]
         stage, _ = results.progress(results.read_events(run_dir))
         confidence = consensus.get("confidence")
         with self.connect() as con:
             con.execute(
                 "INSERT INTO run_results VALUES (?,?,?,?,?,?,?,?)",
                 (run_id, json.dumps(consensus, ensure_ascii=False),
-                 consensus.get("final_recommendation") if status == "VALID" else None,
+                 recommendation if status == "VALID" else None,
                  total["total_median"], total["total_mean"],
                  None if confidence is None else str(confidence),
                  consensus.get("pcs"), consensus.get("rounds_used")))
@@ -474,6 +498,15 @@ class Service:
         protocol = engine.load_protocol(used or run["protocol_id"])
         framework = engine.framework_summary(protocol)
         view = results.result_view(Path(run["run_dir"]), consensus, framework, self._evaluators(run))
+        if eic.is_eic_protocol(framework["protocol_id"]):
+            with self.connect() as con:
+                kept = db.row(con, "SELECT checks_json FROM eic_run_checks WHERE run_id=?", (run_id,))
+            reported = eic.report(engine.to_plain(protocol), results.final_evaluations(Path(run["run_dir"])),
+                                  consensus, json.loads(kept["checks_json"]) if kept else None)
+            view["programme_result"] = reported
+            view["final_recommendation"] = reported["outcome"]
+            view["indicative"] = {"total_median": reported["total"], "total_mean": reported["total"],
+                                  "threshold": None}
         return {**self._header(run), "framework": framework, **view,
                 "cost": profile_registry.run_cost(Path(run["run_dir"])),
                 "traceability": self._traceability(engine.to_plain(protocol))}

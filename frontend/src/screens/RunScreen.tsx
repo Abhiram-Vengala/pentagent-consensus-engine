@@ -67,7 +67,7 @@ export default function RunScreen() {
             <ResultTabs result={result.data} />
             <details className="progress-log"><summary>Run status</summary><StatusChip status={data.status} /></details>
           </>
-        ) : search.get("view") === "reasons" && result.data.status === "VALID" ? <Membership />
+        ) : search.get("view") === "reasons" && result.data.status === "VALID" ? <Membership runId={data.run_id} />
           : <ResultSummary result={result.data} />
       )}
     </>

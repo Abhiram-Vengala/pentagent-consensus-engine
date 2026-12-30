@@ -1,0 +1,102 @@
+{
+ "README.md": {
+  "existed": true,
+  "installed": "fc9b781e59d7be846fd28af711be5940e2d290df5ef8cdf266b457dfeee6b694",
+  "backup_sha256": "d24b65b9db1dcf9cee3ace371cc90ae0856b810ba0fcf1da07cb163466d083de"
+ },
+ "api/casi.py": {
+  "existed": true,
+  "installed": "08273426f2a539bc4d6157a8df4f0acf1326abedf05639a291bbff32b862fbd5",
+  "backup_sha256": "9c19cfef3636d5f56ad3331a269b8b4e68bb9143b9169d9b3d6cd30b705934be"
+ },
+ "api/documents/upload.py": {
+  "existed": true,
+  "installed": "1477f3150ea0fa92d2835f0b72b8112a42c601a8dffb3824f73594b7cb310686",
+  "backup_sha256": "f7ffcb4c4f1bb153e0d7374b8963b38b87b22aaf2d426209f7416b475f93e87f"
+ },
+ "api/esr_report.py": {
+  "existed": true,
+  "installed": "15a911ebc56a52910ef327658ecb32eca77b92b3e8bde96b8f98a0d212e54844",
+  "backup_sha256": "a286e28f89eacbb127baabd3c497139a47e76c3ab64ad2b411de9003d5c117b7"
+ },
+ "api/framework/service.py": {
+  "existed": true,
+  "installed": "8501a3011a38eb736cab227320296ce8ffd0176ab924a25f80cd482d5070a5ad",
+  "backup_sha256": "52f7a927d456f9805bef6e70999fb23ed4c9ee4b971c2a1b9792d4adc2ab5b64"
+ },
+ "api/programmes/check.py": {
+  "existed": true,
+  "installed": "cde011d43c44673dfcd88a6648b96f809cd2b349a7b83fecf4dff31de5aff482",
+  "backup_sha256": "63234196e5fd07f23e3b79b5e5384b8d7e11868eb776e8a1a406fd550b727b7b"
+ },
+ "api/programmes/eic.py": {
+  "existed": true,
+  "installed": "86c0a3766990e15d79b224d8d1b71f37f6bd165d6aae308d9afff128a2121376",
+  "backup_sha256": "408fa5e0689370a89f572a42411a82b1599d5666fbaa086ca04509811887671c"
+ },
+ "api/programmes/registry.py": {
+  "existed": true,
+  "installed": "e406d0dfcf033bb27bbeb6641ec3090f6ac31cd6bd1f873bde5f50f91ed9e40b",
+  "backup_sha256": "c9272076896a07a6bfc1104523eaf300a6f8fd699125b8d019c9468d2f4247e0"
+ },
+ "data/programmes/eic/pathfinder-open-2025.yaml": {
+  "existed": false,
+  "installed": "9c07b1f7b5c5a2116d6655642ea62234483819d2dbcf7cff2730a800c51fe8b1",
+  "backup_sha256": null
+ },
+ "data/programmes/eic/pathfinder-open-2026.yaml": {
+  "existed": false,
+  "installed": "3b16f43bbdcf3d7db1dce4b097e4ff502a16c6589ad5eb4f1c9f2e593c8b1264",
+  "backup_sha256": null
+ },
+ "docs/CASI_APP.md": {
+  "existed": true,
+  "installed": "c72a57c8b47baeab9c7d9882f07fe7d96dddaabfe4a5d99a8eef14d72736485f",
+  "backup_sha256": "787469a69b93e5bd872b7c13ff1698c1c554ef2ee1c589da0dae02eddc493c52"
+ },
+ "frontend/src/components/RequiredFiles.tsx": {
+  "existed": true,
+  "installed": "d1d89f37bf1ff17a5de6b0fee2ad72ab17482d98cc68d04305c3cbaabcf34ed3",
+  "backup_sha256": "6041c5926d5c69628be81706149a5abced95eff0f80878019f4ac656bb097496"
+ },
+ "frontend/src/components/ResultSummary.tsx": {
+  "existed": true,
+  "installed": "ed12e2479fbb65446aa08aad3d783b9a3af99f251e59e7649a16d2ce116ede81",
+  "backup_sha256": "4385797d5f49fb6452bc1610b3f881039a9716a9c2b9d35df389067cad5f6b85"
+ },
+ "frontend/src/screens/CallScreen.tsx": {
+  "existed": true,
+  "installed": "82e1205edb2cbee03438141cd90c13ec6bad655efb185502d359b80c92d7b8c5",
+  "backup_sha256": "64570f36a686ec1339d666ad3e0575554b1a713b7cf9437db2e7cc6aa3229aa9"
+ },
+ "frontend/src/types.ts": {
+  "existed": true,
+  "installed": "620eeaca50a47276a68fcefc903f33b44bff343d406601f6623b38c107397676",
+  "backup_sha256": "4f56780c1ccffbd3fab2eade093e03064a83a80afb58313c840938ab4a1be5e9"
+ },
+ "prompts/eic_pathfinder_full_v1.0.md": {
+  "existed": false,
+  "installed": "7408842b73b51171bea64e02c3eafd981a81fcdf24ec1eaf40ab0abc33d6681c",
+  "backup_sha256": null
+ },
+ "prompts/master_eic_pathfinder_full_v1.0.md": {
+  "existed": false,
+  "installed": "21cbaa71ba9d1f4f08a21421fc65d3b4eb3439f0d7541d1c63927ae2d33ed3de",
+  "backup_sha256": null
+ },
+ "tests/test_eic_api.py": {
+  "existed": true,
+  "installed": "8dbd06bcc0152c5504320718383fd224388e6fee5e9a34acac0055f7f3dcd697",
+  "backup_sha256": "075cecc15cb3cce672eb49899e8b3ddcd6d345a080ef9ef0d571e3bd98414577"
+ },
+ "tests/test_eic_full_years.py": {
+  "existed": false,
+  "installed": "6bee6ec793622bf1db87e61c8ebb1f159b5ad73bc18a27f19fd38fd56ef84fc8",
+  "backup_sha256": null
+ },
+ "tests/test_eic_rules.py": {
+  "existed": true,
+  "installed": "ff353abc8cb2a6b760bd38e4951df2db6d1891347dfcca682f9bf075bcc553fe",
+  "backup_sha256": "0cdd0565bcb31e0947487b27582efc0dfb003448307101b64c5ce27f4d651e2d"
+ }
+}

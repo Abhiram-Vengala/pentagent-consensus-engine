@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { num } from "../format";
-import type { RunResult } from "../types";
+import type { ProgrammeResult, RunResult } from "../types";
 
 type Verdict = "promising" | "weak" | "unmarked" | "none";
 
@@ -68,9 +68,59 @@ function ScoreCards({ result }: { result: RunResult }) {
   );
 }
 
+/** A programme's own result: its criteria, its arithmetic and its pass marks. One line on eligibility. */
+function ProgrammeSummary({ result, report }: { result: RunResult; report: ProgrammeResult }) {
+  const verdict = report.meets_thresholds ? "promising" : "weak";
+  const all = report.criteria.length === 2 ? "both" : "all";
+  const title = report.meets_thresholds ? `Your proposal meets ${all} pass marks.`
+    : "Your proposal is below a pass mark.";
+  return (
+    <>
+      <section className={`card lift verdict-card ${verdict}`}>
+        <div>
+          <h1>{title}</h1>
+          <p>{report.meets_thresholds
+            ? "Meeting the pass marks does not mean it would be funded."
+            : `Below the pass mark in: ${report.below.join(", ")}.`}</p>
+        </div>
+        <div className="total">
+          <p><b>{num(report.total)}</b><span> / {num(report.total_max)}</span></p>
+          <strong>Weighted total</strong>
+          <small>Each area has its own pass mark</small>
+        </div>
+      </section>
+      {report.eligibility && (
+        <p className={`panel ${report.eligibility.problem ? "danger" : "caution"}`} role="status">
+          {report.eligibility.line}
+        </p>
+      )}
+      <div className="score-cards">
+        {report.criteria.map((c, i) => (
+          <section className={`score-card k${i % 3}`} key={c.axis_id}>
+            <h2>{c.name}</h2>
+            <p><b>{num(c.score)}</b><span> / {num(report.total_max)}</span></p>
+            <div className="meterline" aria-hidden="true">
+              <i style={{ width: `${Math.min(100, (c.score / report.total_max) * 100)}%` }} />
+              <u style={{ left: `${(c.threshold / report.total_max) * 100}%` }} />
+            </div>
+            <small>Pass mark {num(c.threshold)}, weight {Math.round(c.weight * 100)}%</small>
+          </section>
+        ))}
+      </div>
+      <div className="actions middle">
+        <Link className="button reasons" to="?view=reasons">See detailed reasons</Link>
+      </div>
+      <p className="muted small center">AI assessment, not an official EU decision.
+        {result.profile === "fake" && " Test run with made-up scores."}</p>
+    </>
+  );
+}
+
 /** The free result: the verdict, the marks and one way to the reasons. Nothing else. */
 export default function ResultSummary({ result }: { result: RunResult }) {
-  const verdict = judge(result);
+  const report = result.programme_result;
+  if (report?.valid) return <ProgrammeSummary result={result} report={report} />;
+  const verdict = report ? "none" : judge(result);
   if (verdict === "none") {
     const again = result.flow === "documents" ? `/p/${result.proposal_id}/evaluate` : `/proposal/${result.proposal_id}`;
     return (
