@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { get, post, postForm } from "../api";
 import FileDrop from "../components/FileDrop";
-import RequiredFiles, { NO_EXTRAS, organisationCount } from "../components/RequiredFiles";
 import { ErrorBox, Loading } from "../components/States";
 import { flow } from "../flow";
 import type { DocumentInfo, FrameworkRecord, Job, Opportunity } from "../types";
@@ -16,19 +15,9 @@ export default function CallScreen() {
   const [file, setFile] = useState<File | null>(flow.file);
   const [askForFile] = useState(!flow.file);
   const [stage, setStage] = useState("");
-  const [extras, setExtras] = useState(NO_EXTRAS);
-  // EIC calls need more than the proposal. The server enforces every one of these again.
+  // For EIC the server reads what it needs from the PDF; nothing extra is asked here.
   const eic = /^HORIZON-EIC-/i.test(topicId);
   const notPdf = eic && !!file && !/\.pdf$/i.test(file.name);
-  // what the PDF already says is not asked again
-  const facts = useQuery({
-    queryKey: ["eic-read", file?.name, file?.size, file?.lastModified],
-    queryFn: () => postForm<{ organisations: number | null; budget_in_pdf: boolean }>("/eic/read", { file: file! }),
-    enabled: eic && !!file && !notPdf, staleTime: Infinity, retry: false,
-  });
-  const found = facts.data?.organisations ?? null;
-  const organisations = found ?? organisationCount(extras.organisations);
-  const ready = !eic || (organisations !== null && !facts.isFetching && !notPdf);
   const created = useRef<{ key: string; id: string } | null>(null);
 
   const topic = useQuery({
@@ -52,7 +41,6 @@ export default function CallScreen() {
     enabled: !!job?.framework_id, staleTime: 0,
   });
   const chosen = framework.data;
-  const needs = chosen?.needs ?? { letters: true, budget_table: false };
 
   const proceed = useMutation({
     mutationFn: async () => {
@@ -64,20 +52,7 @@ export default function CallScreen() {
       }
       const id = created.current.id;
       const document = await postForm<DocumentInfo>(`/proposals/${id}/documents`, { role: "draft", file: file! });
-      if (eic && document.status === "READY") {
-        const letterIds: string[] = [];
-        for (const letter of needs.letters ? extras.letters : []) {
-          const sent = await postForm<DocumentInfo>(`/proposals/${id}/documents`,
-            { role: "commitment_letter", file: letter });
-          letterIds.push(sent.id);
-        }
-        if (needs.budget_table && !facts.data?.budget_in_pdf && extras.budget) {
-          await postForm<DocumentInfo>(`/proposals/${id}/documents`,
-            { role: "budget_table", file: extras.budget });
-        }
-        await post(`/proposals/${id}/eic`,
-          { organisations, letter_ids: letterIds });
-      }
+      if (eic && document.status === "READY") await post(`/proposals/${id}/eic`, {});
       return { id, document };
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ["proposals"] }),
@@ -132,11 +107,6 @@ export default function CallScreen() {
         )}
         {unreadable && <p className="panel danger" role="alert">We couldn't read your file. Please choose another one.</p>}
         {notPdf && <p className="panel danger" role="alert">For this call, upload your Part B as a PDF.</p>}
-        {eic && chosen && !facts.isFetching && (
-          <RequiredFiles value={extras} busy={proceed.isPending} onChange={setExtras}
-            needs={{ letters: needs.letters, budget_table: needs.budget_table && !facts.data?.budget_in_pdf }}
-            askOrganisations={!!file && found === null} />
-        )}
         <ErrorBox error={started.error ?? polled.error ?? framework.error} onRetry={() => started.refetch()} />
         {(job?.state === "FAILED" || chosen?.status === "rejected") && (
           <p className="panel danger" role="alert">We couldn't prepare the scoring rules for this call.{" "}
@@ -146,7 +116,7 @@ export default function CallScreen() {
 
         <div className="actions middle">
           <button type="button" onClick={confirm}
-            disabled={!file || !chosen || !ready || chosen.status === "rejected" || proceed.isPending}>
+            disabled={!file || !chosen || notPdf || chosen.status === "rejected" || proceed.isPending}>
             {proceed.isPending ? "Uploading your file…" : "Yes, this is my call — continue"}
           </button>
           <button type="button" className="quiet" disabled={proceed.isPending}

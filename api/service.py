@@ -519,6 +519,8 @@ class Service:
             weights = {axis: 1.0 if summed else 1.0 / len(current) for axis in current}
         view["potential"] = potential.estimate(consensus.get("potential_estimate") or {}, current, total,
                                                framework["scale"], weights) if run["status"] == "VALID" else None
+        casi = getattr(self, "casi", None)
+        view["identity"] = casi.proposal_identity(run["version_id"]) if casi else None
         return {**self._header(run), "framework": framework, **view,
                 "cost": profile_registry.run_cost(Path(run["run_dir"])),
                 "traceability": self._traceability(engine.to_plain(protocol))}

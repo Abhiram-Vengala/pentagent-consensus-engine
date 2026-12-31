@@ -123,6 +123,18 @@ function ProgrammeSummary({ result, report }: { result: RunResult; report: Progr
 
 /** The free result: the verdict, the marks and one way to the reasons. Nothing else. */
 export default function ResultSummary({ result }: { result: RunResult }) {
+  const { name, acronym } = result.identity ?? { name: "", acronym: "" };
+  return (
+    <>
+      {(name || acronym) && (
+        <p className="proposal-id center">{acronym && <b>{acronym}</b>}{acronym && name && " · "}{name}</p>
+      )}
+      <Summary result={result} />
+    </>
+  );
+}
+
+function Summary({ result }: { result: RunResult }) {
   const report = result.programme_result;
   if (report?.valid) return <ProgrammeSummary result={result} report={report} />;
   const verdict = report ? "none" : judge(result);

@@ -156,6 +156,8 @@ export interface RunResult extends RunHeader {
   traceability: Traceability | null;
   /** The Chair's estimate of the total if the fixable weaknesses were fixed. */
   potential?: { total: number } | null;
+  /** The proposal's own name and acronym, when its first pages state them. */
+  identity?: { name: string; acronym: string } | null;
   /** Present when a programme computes its own result (EIC). It replaces the generic verdict. */
   programme_result?: ProgrammeResult | null;
 }

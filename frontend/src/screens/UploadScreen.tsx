@@ -91,6 +91,8 @@ export default function UploadScreen() {
         <h1>Evaluate your Horizon Europe proposal.</h1>
         <p>Upload your Horizon Europe Part B proposal. Pentagent will identify the funding opportunity, understand its
           requirements and evaluate your proposal.</p>
+        <p className="first-pass">Note: this is a first-pass evaluation, assuming that other mandatory conditions are
+          being met.</p>
       </div>
       <section className="card lift">
         <FileDrop file={file} onChange={change} />
@@ -130,6 +132,11 @@ export default function UploadScreen() {
             <ErrorBox error={programme.error} />
           </div>
         )}
+
+        <p className="disclaimer"><b>Confidentiality and disclaimer:</b> your proposal is processed by third-party AI
+          services to produce this evaluation, and they may keep what they receive. Upload only material you are
+          allowed to share. The result is an AI assessment, not an official EU evaluation, and does not guarantee
+          eligibility or funding.</p>
 
         {!manual && topics.length === 0 && (
           <div className="go">

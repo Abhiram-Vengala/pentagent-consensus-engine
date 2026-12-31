@@ -266,7 +266,7 @@ def build_audit_model(data: dict) -> dict:
         ("Proposal title", one_line(result.get("proposal_title")) or NOT_FOUND),
         ("Proposal version", f"v{result['version']}" if isinstance(result.get("version"), int) else NOT_FOUND),
         ("Proposal number", NOT_FOUND),
-        ("Proposal acronym", NOT_FOUND),
+        ("Proposal acronym", one_line((result.get("identity") or {}).get("acronym")) or NOT_FOUND),
         ("Duration", NOT_FOUND),
     ]
     about = [
@@ -992,6 +992,9 @@ def assemble(service, run_id: str) -> dict:
     if run["status"] != "VALID":
         raise _unavailable(run)
     result = _present_eic(service.run_result(run_id))
+    name = (result.get("identity") or {}).get("name")
+    if name:  # the proposal's own name, not the one the application was stored under
+        result = {**result, "proposal_title": name}
     run_dir = Path(run["run_dir"])
     protocol = engine._read_inputs_file(run_dir, "protocol") or {}
     package = engine._read_inputs_file(run_dir, "package") or {}

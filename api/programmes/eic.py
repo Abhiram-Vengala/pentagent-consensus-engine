@@ -252,7 +252,9 @@ def eligibility(data: dict, organisations: int | None, letters: int, found: dict
     issues += pages + closed if full else closed + pages
     unchecked = "organisation countries were not checked" if not need["letters"] else \
         "letters were counted, not read"
-    serious = {"too_few_organisations", "letters_missing", "budget_table_missing", "over_page_limit"}
+    # Only what changes what was assessed. Other mandatory conditions are assumed to be met, as the
+    # upload screen says.
+    serious = {"over_page_limit"}
     return {"notice": next((text for code, text in issues if code in serious), None),  # all the screen shows
             "line": issues[0][1] if issues else f"Eligibility was only partly checked: {unchecked}.",
             "problem": bool(issues), "issues": [code for code, _ in issues],

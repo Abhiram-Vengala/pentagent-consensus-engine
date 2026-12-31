@@ -178,10 +178,12 @@ your computer and are not committed by git.
 Every other identifier starting with `HORIZON-EIC` is refused; none is scored with Horizon rules. The 2025 and
 2026 IDs are also recognised without the final `-01`.
 
-**Screens.** The upload screen is unchanged. The confirmation screen asks only for what the PDF does not say:
-the number of organisations if it cannot be read from the participant list or participant codes, the budget
-table if no budget page is found (2026), and the letters of commitment (2027). There is no public-text tick
-(owner's decision): the app treats the text as confirmed. The Part B must be a PDF.
+**Screens.** The upload screen carries a first-pass note and a confidentiality and disclaimer statement (no
+tick box). The confirmation screen asks nothing extra for any call. Letters of commitment, budget tables and the
+number of organisations are not requested; other mandatory conditions are assumed to be met, and the only
+eligibility line a result can show is pages left out over the page limit. The Part B must be a PDF. The result
+and both downloadable reports show the proposal name and acronym when the first pages state them
+(`Acronym`, `Proposal title`).
 
 **What models see.** Pages before the Excellence heading (a Portal PDF's administrative forms) and a trailing
 receipt page are not sent, and e-mail addresses are removed. Names written inside Part B are sent.

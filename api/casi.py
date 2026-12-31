@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pentagent.protocol import load_protocol
 
-from . import potential, db, engine, evaluation, sources
+from . import db, engine, evaluation, identity, potential, sources
 from . import profiles as profile_registry
 from .compat import semantic
 from .compat.check import check as run_check
@@ -20,7 +20,7 @@ from .net import Fetcher, SourceError
 from .opportunities.identifiers import parse_input
 from .opportunities.model import Opportunity
 from .opportunities.service import Opportunities
-from .programmes import prefill, eic
+from .programmes import eic, prefill
 from .programmes import registry as eic_registry
 
 log = logging.getLogger("casi")
@@ -309,8 +309,10 @@ class Casi:
         self._eic_context(proposal_id)
         if organisations is None:
             organisations = self._draft_facts(self._latest_draft(proposal_id))["organisations"]
-        if organisations is None or not 1 <= organisations <= 200:
-            raise ApiError(400, "invalid_request", "Enter the number of organisations, from 1 to 200.")
+        if organisations is None:
+            organisations = 0  # not asked any more; 0 means unknown
+        elif not 1 <= organisations <= 200:
+            raise ApiError(400, "invalid_request", "The number of organisations must be from 1 to 200.")
         own = {d["id"] for d in self.documents(proposal_id) if d["role"] == LETTER}
         if set(letter_ids) - own:
             raise ApiError(400, "invalid_request", "A letter does not belong to this application.")
@@ -318,7 +320,7 @@ class Casi:
             con.execute("INSERT OR REPLACE INTO eic_details VALUES (?,?,?,?,?)",
                         (proposal_id, organisations, int(public_confirmed), json.dumps(letter_ids), db.now()))
         letters = self._letter_count(proposal_id, letter_ids)
-        return {"organisations": organisations, "letters": letters,
+        return {"organisations": organisations or None, "letters": letters,
                 "letters_missing": max(organisations - letters, 0)}
 
     def _letter_count(self, proposal_id: str, letter_ids: list[str]) -> int:
@@ -341,7 +343,7 @@ class Casi:
         data = eic_registry.rules(self._context_or_404(proposal_id)["topic_id"])
         budget = any(d["role"] == BUDGET for d in self.documents(proposal_id)) \
             or self._draft_facts(draft)["budget_in_pdf"]
-        return eic.eligibility(data, details["organisations"], letters,
+        return eic.eligibility(data, details["organisations"] or None, letters,
                                eic.layout(json.loads(draft["extracted_json"]), data), budget)
 
     def _eic_report(self, proposal_id: str, context: dict) -> dict:
@@ -376,6 +378,14 @@ class Casi:
 
     def _title(self, proposal_id: str) -> str:
         return self._one("SELECT title FROM proposals WHERE id=?", (proposal_id,))["title"]
+
+    def proposal_identity(self, version_id: str) -> dict | None:
+        """Name and acronym from the draft an evaluation used."""
+        link = self._one("SELECT draft_id FROM version_links WHERE version_id=?", (version_id,))
+        if not link:
+            return None
+        draft = self._document(link["draft_id"])
+        return identity.read(draft["stored_path"], json.loads(draft["extracted_json"] or "null"))
 
     def delete_document(self, document_id: str) -> dict:
         row = self._document(document_id)

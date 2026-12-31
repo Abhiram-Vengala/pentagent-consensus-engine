@@ -492,3 +492,7 @@ button.link, .tile { background: none; border-color: transparent; color: var(--a
 
 .potential { margin: 10px 0 0; font-size: 0.9rem; }
 .potential b { display: block; font-size: 1.4rem; }
+
+.first-pass { font-weight: 600; }
+.disclaimer { margin: 16px 0 0; font-size: 0.85rem; text-align: left; opacity: 0.8; }
+.proposal-id { margin: 0 0 14px; font-size: 1.05rem; }
