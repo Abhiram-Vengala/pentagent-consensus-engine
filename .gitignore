@@ -15,6 +15,7 @@ data/sources/
 data/uploads/
 probe_output.zip
 _backup_before_*/
+.eic-backups/
 
 # frontend
 frontend/node_modules/
